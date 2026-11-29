@@ -91,9 +91,9 @@ module.exports = async ({
     ]);
     assert(
       await evaluate(
-        `(()=>{const selected=document.querySelector('.workspace-tabs [aria-selected=true]');const secondary=document.querySelector('.workspace-section-sidebar [aria-current=page]');return getComputedStyle(selected).backgroundColor==='rgb(243, 191, 75)' && getComputedStyle(selected).textDecorationLine==='none' && getComputedStyle(secondary).backgroundColor==='rgb(243, 191, 75)' && !document.querySelector('details');})()`,
+        `(()=>{const selected=document.querySelector('.workspace-tabs [aria-selected=true]');const picker=document.querySelector('#workspace-section-picker');return getComputedStyle(selected).textDecorationLine.includes('underline') && getComputedStyle(selected).textDecorationColor==='rgb(217, 143, 6)' && picker.getBoundingClientRect().height>=44 && !document.querySelector('details');})()`,
       ),
-      'One dominant stage system, quiet section navigation, and no accordions',
+      'Underlined current stage and one visible section chooser',
     );
     await keyboardReach('.site-menu > [data-dropdown-toggle]');
     await key('Enter', 'Enter', 13);
@@ -154,12 +154,12 @@ module.exports = async ({
       })()`);
       assert(layout.width <= layout.viewport, `${device}/${page}: no document overflow`);
       assert.equal(layout.current, 1);
-      for (const item of width > 700 ? layout.nav : [])
+      for (const item of layout.nav.filter((item) => item.height > 0))
         assert(
           item.size >= 16 && item.height >= 44,
           `${device}/${page}: readable navigation and targets`,
         );
-      if (width <= 700) {
+      {
         assert.equal(
           await evaluate('document.getElementById("workspace-section-picker").value'),
           page,
@@ -215,9 +215,9 @@ module.exports = async ({
       }
       assert(
         await evaluate(
-          'getComputedStyle(document.getElementById("design-page-title")).fontFamily.startsWith("Georgia")',
+          'getComputedStyle(document.getElementById("design-page-title")).fontFamily.startsWith("Fraunces")',
         ),
-        `${device}/${page}: Georgia task headings`,
+        `${device}/${page}: Fraunces task headings`,
       );
       await accessibleScreen(`${device}/${page}`);
       await shot(`layout-${device}-build-${page}`);
@@ -271,24 +271,20 @@ module.exports = async ({
       );
       await require('./editor-controls-checks.cjs')({ evaluate, choose, scenarioMode });
     }
-    await keyboardReach(
-      width <= 700
-        ? '#workspace-section-picker'
-        : '.workspace-section-sidebar [data-design-page="subject"]',
-    );
+    await keyboardReach('#workspace-section-picker');
     const focus = await evaluate(
       '(()=>{const style=getComputedStyle(document.activeElement);return {color:style.outlineColor,width:parseFloat(style.outlineWidth)};})()',
     );
-    assert.equal(focus.color, 'rgb(30, 45, 89)');
+    assert.equal(focus.color, 'rgb(180, 109, 0)');
     assert(focus.width >= 3);
-    if (width <= 700) {
+    {
       await key('Home', 'Home', 36);
       assert.equal(
         await evaluate('document.getElementById("workspace-section-picker").value'),
         'start',
         'Mobile section navigation works from the keyboard',
       );
-    } else await key('Enter', 'Enter', 13);
+    }
     await choose('[data-workspace-panel="reason"]');
     for (const page of ['rationale', 'reasoning', 'rubric', 'checks']) {
       await choose(`[data-review-page="${page}"]`);

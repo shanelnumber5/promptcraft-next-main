@@ -1,0 +1,466 @@
+/* Story composition: one stage, one board surface, and mirrored speakers. */
+:root:root body[data-app-view] #app .focused-scene > .classroom {
+  container-type: size !important;
+  --scene-character-height: 85cqh;
+  --scene-floor: 16px;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+:root:root body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 30%);
+  gap: 0;
+  height: 100% !important;
+  width: 100%;
+  max-width: none;
+  padding: 0 var(--editorial-gutter);
+  align-items: center;
+}
+:root:root body[data-app-view] #app .focused-scene .speaker-panel > .cast {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  height: 100% !important;
+  min-height: 0 !important;
+  width: 100%;
+  overflow: visible !important;
+}
+:root:root body[data-app-view] #app .focused-scene .speaker-panel > .speech-bubble {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  align-self: center;
+  width: min(100%, 50vw);
+  max-width: none;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+:root:root body[data-app-view] #app .focused-scene .speech-bubble h2 {
+  margin: 0 0 16px;
+  font-size: 22px !important;
+}
+:root:root body[data-app-view] #app .focused-scene .speech-bubble p {
+  margin: 0 0 16px !important;
+  max-width: none;
+  font-size: clamp(28px, 2.2vw, 32px) !important;
+  line-height: 1.5;
+  text-align: left;
+}
+:root:root body[data-app-view] #app .focused-scene.camera--left .speaker-panel {
+  grid-template-columns: minmax(260px, 30%) minmax(0, 1fr);
+}
+:root:root body[data-app-view] #app .focused-scene.camera--left .speaker-panel > .cast {
+  grid-column: 1;
+}
+:root:root body[data-app-view] #app .focused-scene.camera--left .speaker-panel > .speech-bubble {
+  grid-column: 2;
+  justify-self: start;
+}
+:root:root body[data-app-view] #app .focused-scene.focus--dialogue.camera--left > .classroom {
+  background:
+    linear-gradient(270deg, #102647da 0%, #1026479c 60%, #10264726 100%),
+    url('../../assets/backgrounds/classroom.webp') center/cover no-repeat !important;
+}
+:root:root
+  body[data-app-view]
+  #app
+  .focused-scene
+  :is(.speaker-panel .character, .smartboard-cast .character) {
+  position: absolute !important;
+  inset: auto !important;
+  left: 50% !important;
+  bottom: var(--scene-floor) !important;
+  height: var(--scene-character-height) !important;
+  width: calc(var(--scene-character-height) * 0.707) !important;
+  max-width: none !important;
+  margin: 0 !important;
+  transform: translateX(-50%) !important;
+}
+:root:root body[data-app-view] #app .focused-scene .character img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  transform: none !important;
+}
+:root:root body[data-app-view] #app .focused-scene .character figcaption {
+  display: none;
+}
+:root:root body[data-app-view] #app .focused-scene .smartboard-stage,
+:root:root
+  body[data-app-view]
+  #app
+  .focused-scene
+  .smartboard-stage:has(.choices, .smartboard--reading) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 12%) minmax(0, 76%) minmax(0, 12%);
+  align-items: stretch;
+  gap: 0;
+  width: 100% !important;
+  max-width: none;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0;
+}
+:root:root body[data-app-view] #app .focused-scene .smartboard-stage .smartboard-cast,
+:root:root
+  body[data-app-view]
+  #app
+  .focused-scene
+  .smartboard-stage:has(.choices, .smartboard--reading)
+  .smartboard-cast {
+  display: block !important;
+  position: relative !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: hidden !important;
+}
+:root:root body[data-app-view] #app .focused-scene .smartboard-stage-board {
+  height: calc(100% - 32px) !important;
+  max-height: none !important;
+  min-height: 0;
+  align-self: center;
+  overflow: visible !important;
+}
+:root:root body[data-app-view] #app .focused-scene .smartboard {
+  height: 100% !important;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+:root:root body[data-app-view] #app .focused-scene .smartboard .board-screen {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 24px !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #f6f1e7 !important;
+  color: #1e2d59 !important;
+}
+:root:root body[data-app-view] #app .focused-scene .smartboard .board-heading {
+  display: block !important;
+  width: 100%;
+  max-width: none !important;
+  margin: 0 0 20px !important;
+  flex: none;
+}
+:root:root body[data-app-view] #app .focused-scene .smartboard .board-heading > div {
+  width: 100%;
+  max-width: none;
+}
+:root:root body[data-app-view] #app .focused-scene .smartboard .board-heading h2 {
+  margin: 0 !important;
+  max-width: none;
+  font: 700 36px/1.15 var(--reference-display) !important;
+  color: #1e2d59 !important;
+  text-align: center !important;
+}
+:root:root
+  body[data-app-view]
+  #app
+  .focused-scene
+  .smartboard
+  :is(.board-text, .board-note, .board-quote, .reference-comparison, .handoff) {
+  padding: 0 !important;
+  margin: 16px 0 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 20px !important;
+  line-height: 1.5;
+}
+:root:root body[data-app-view] #app .focused-scene .smartboard--reading .board-screen {
+  text-align: center;
+}
+:root:root body[data-app-view] #app .focused-scene .smartboard--reading .board-quote {
+  font: 400 clamp(36px, 3vw, 44px) / 1.35 var(--reference-display) !important;
+  text-align: center !important;
+  max-width: 35ch;
+  margin: 20px auto 0 !important;
+}
+:root:root body[data-app-view] #app .focused-scene .smartboard .service-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+  margin: 20px 0;
+  padding: 0;
+}
+:root:root body[data-app-view] #app .focused-scene .smartboard .service-flow li {
+  display: grid;
+  grid-template-rows: 140px 64px minmax(52px, auto) auto;
+  align-items: start;
+  justify-items: start;
+  gap: 12px;
+  padding: 0 !important;
+  margin: 0;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+:root:root body[data-app-view] #app .focused-scene .smartboard .service-flow .lemonade-visual {
+  width: 180px !important;
+  max-width: 100%;
+  height: 140px !important;
+  margin: 0;
+}
+:root:root body[data-app-view] #app .focused-scene .smartboard .service-flow .flow-number {
+  position: static !important;
+  display: block;
+  font: 700 52px/1 var(--reference-display) !important;
+  color: #704600 !important;
+  height: 52px;
+  margin: 0 0 12px !important;
+  padding: 0;
+  background: transparent !important;
+  border: 0;
+}
+:root:root
+  body[data-app-view]
+  #app
+  .focused-scene
+  .smartboard
+  .service-flow
+  :is(strong, li > span:last-child) {
+  font-size: 20px !important;
+  line-height: 1.5;
+}
+:root:root body[data-app-view] #app .focused-scene .smartboard .service-flow strong {
+  margin: 0;
+}
+:root:root body[data-app-view] #app .focused-scene .smartboard .choices {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+:root:root body[data-app-view] #app .focused-scene .smartboard .choices legend {
+  margin: 0 0 12px;
+  font-size: 18px !important;
+  line-height: 1.4;
+}
+:root:root body[data-app-view] #app .focused-scene .choice-list {
+  gap: 10px;
+}
+:root:root body[data-app-view] #app .focused-scene .smartboard .choices .choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 4px 0 4px 12px !important;
+  border: 0 !important;
+  border-left: 4px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #1e2d59 !important;
+  font: 400 18px/1.4 var(--reference-body) !important;
+}
+:root:root
+  body[data-app-view]
+  #app
+  .focused-scene
+  .smartboard
+  .choice:is(.is-correct, :focus-within) {
+  border-left-color: #d98f06 !important;
+}
+:root:root body[data-app-view] #app .focused-scene .choice input {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  margin: 4px 0 0;
+  accent-color: #1e2d59;
+}
+:root:root body[data-app-view] #app .focused-scene .choice-copy {
+  display: grid;
+  gap: 4px;
+}
+:root:root body[data-app-view] #app .focused-scene .choice-result {
+  font-size: 18px;
+}
+:root:root body[data-app-view] #app .focused-scene .choice-reason {
+  font-size: 18px;
+  line-height: 1.4;
+}
+:root:root body[data-app-view] #app .focused-scene .choice.is-muted {
+  color: #444b59 !important;
+}
+:root:root body[data-app-view] #app .focused-scene .smartboard .choices .feedback.has-feedback {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  min-height: 0;
+  margin: 16px 0 0;
+  background: transparent !important;
+}
+:root:root body[data-app-view] #app .focused-scene .feedback-turn {
+  margin: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+:root:root body[data-app-view] #app .focused-scene .feedback-turn :is(strong, p) {
+  font-size: 18px !important;
+  color: #1e2d59 !important;
+}
+:root:root body[data-app-view] #app .focused-scene .feedback-turn p {
+  margin: 8px 0 0 !important;
+  line-height: 1.4;
+}
+:root:root body[data-app-view] #app .closing-experience .service-flow li {
+  grid-template-rows: 64px minmax(52px, auto) auto;
+}
+:root:root body[data-app-view] #app .closing-experience .scene-actions {
+  position: relative;
+}
+:root:root body[data-app-view] #app .closing-experience .navigation-hint {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 0;
+}
+:root:root body[data-app-view] #app .closing-experience .closing-restart {
+  position: static;
+  transform: none;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 0;
+  background: transparent;
+  font-size: 18px;
+  text-decoration: underline;
+  color: #1e2d59 !important;
+  -webkit-text-fill-color: #1e2d59 !important;
+}
+@media (max-width: 700px) {
+  :root:root body[data-app-view]:has(.closing-experience) {
+    --task-footer-height: 160px;
+  }
+  :root:root body[data-app-view] #app .closing-experience .scene-actions {
+    height: 156px !important;
+    min-height: 156px !important;
+    max-height: 156px !important;
+    flex-basis: 156px;
+    grid-template-rows: 72px 56px;
+    gap: 8px 12px;
+  }
+}
+@media (max-width: 1000px), (max-height: 650px) {
+  :root:root body[data-app-view] #app .focused-scene:not(.focus--dialogue) > .classroom {
+    container-type: normal !important;
+    overflow: auto !important;
+    display: block !important;
+  }
+  :root:root body[data-app-view] #app .focused-scene .smartboard-stage,
+  :root:root
+    body[data-app-view]
+    #app
+    .focused-scene
+    .smartboard-stage:has(.choices, .smartboard--reading) {
+    display: block !important;
+    height: auto !important;
+    min-height: 100% !important;
+    padding: 16px var(--editorial-gutter);
+  }
+  :root:root body[data-app-view] #app .focused-scene .smartboard-stage .smartboard-cast,
+  :root:root
+    body[data-app-view]
+    #app
+    .focused-scene
+    .smartboard-stage:has(.choices, .smartboard--reading)
+    .smartboard-cast {
+    display: none !important;
+  }
+  :root:root body[data-app-view] #app .focused-scene .smartboard-stage-board,
+  :root:root body[data-app-view] #app .focused-scene .smartboard,
+  :root:root body[data-app-view] #app .focused-scene .smartboard .board-screen {
+    height: auto !important;
+    min-height: 100% !important;
+    max-height: none !important;
+  }
+}
+@media (max-width: 700px) {
+  :root:root body[data-app-view] #app .focused-scene.focus--dialogue > .classroom {
+    container-type: normal !important;
+    overflow: auto !important;
+    display: block !important;
+    --scene-character-height: min(55vh, 360px);
+  }
+  :root:root body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel {
+    height: auto !important;
+    min-height: 100%;
+    padding-block: 20px;
+  }
+  :root:root body[data-app-view] #app .focused-scene .speaker-panel > .speech-bubble {
+    width: 100%;
+  }
+  :root:root body[data-app-view] #app .focused-scene .smartboard .service-flow {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  :root:root body[data-app-view] #app .focused-scene .smartboard .service-flow li {
+    grid-template-rows: 140px 64px auto auto;
+  }
+  :root:root body[data-app-view] #app .focused-scene .smartboard .choices .feedback.has-feedback {
+    grid-template-columns: 1fr;
+  }
+  :root:root body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel,
+  :root:root body[data-app-view] #app .focused-scene.focus--dialogue.camera--left .speaker-panel {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto 160px;
+    min-width: 0;
+    max-width: 100%;
+    gap: 12px;
+    --scene-character-height: 160px;
+  }
+  :root:root body[data-app-view] #app .focused-scene .speaker-panel > .cast,
+  :root:root body[data-app-view] #app .focused-scene.camera--left .speaker-panel > .cast {
+    grid-column: 1 !important;
+    grid-row: 2;
+    min-width: 0;
+    width: 100%;
+    height: 160px !important;
+    overflow: hidden !important;
+  }
+  :root:root body[data-app-view] #app .focused-scene .speaker-panel > .speech-bubble,
+  :root:root body[data-app-view] #app .focused-scene.camera--left .speaker-panel > .speech-bubble {
+    grid-column: 1 !important;
+    grid-row: 1;
+    min-width: 0;
+    width: 100%;
+  }
+  :root:root body[data-app-view] #app .focused-scene .speech-bubble p {
+    font-size: 28px !important;
+  }
+  :root:root body[data-app-view] #app .focused-scene .smartboard .board-heading h2 {
+    font-size: 30px !important;
+  }
+  :root:root body[data-app-view] #app .focused-scene .smartboard--reading .board-quote {
+    font-size: 36px !important;
+  }
+}
+@media (min-width: 701px) and (max-height: 650px) {
+  :root:root body[data-app-view] #app .focused-scene.focus--dialogue > .classroom {
+    container-type: normal !important;
+    overflow: auto !important;
+    display: block !important;
+    --scene-character-height: 240px;
+  }
+  :root:root body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel {
+    height: auto !important;
+    min-height: 280px;
+    padding-block: 20px;
+  }
+}

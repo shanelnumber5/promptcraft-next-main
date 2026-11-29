@@ -180,7 +180,11 @@ const assert = require('node:assert/strict');
   );
 
   const checks = renderReview(state, { pending: false }, 'checks');
-  assert(checks.includes(state.design.revision) && checks.includes('id="check-activity"') && !checks.includes('href="#check-activity"'));
+  assert(
+    checks.includes(state.design.revision) &&
+      checks.includes('id="check-activity"') &&
+      !checks.includes('href="#check-activity"'),
+  );
   assert(
     checks.includes('data-action="preview-guide"') &&
       checks.includes('data-action="download-guide"'),
@@ -224,7 +228,7 @@ const assert = require('node:assert/strict');
   assert(!html.includes('data-action="continue-to-maya"'), 'Maya waits for the review request');
   assert(!html.includes('Your first review will begin automatically.'));
   assert(html.includes('data-design-page="draft"'), 'Back returns to the working draft');
-  assert(html.indexOf('workspace-ai-disclosure') < html.indexOf('workspace-review-feedback'));
+  assert(html.indexOf('workspace-ai-disclosure') > html.indexOf('workspace-review-feedback'));
   state.babbage.mode = 'dev';
   assert(
     renderReview(state, { pending: false }, 'rationale').includes('No AI analysis or API call.'),
@@ -433,16 +437,16 @@ const assert = require('node:assert/strict');
     'Clarification does not imply a finished draft',
   );
   assert(
-    questionHtml.indexOf('data-action="send-clarification"') > questionHtml.indexOf('<footer'),
-    'Draft action is in the footer',
+    questionHtml.indexOf('data-action="send-clarification"') < questionHtml.indexOf('<footer'),
+    'The clarification action stays next to its content',
   );
   assert(
     questionHtml.includes('Clarify your activity') && questionHtml.includes('Question 1 of 1'),
   );
   assert(!questionHtml.includes('You will not need to confirm each question separately'));
   assert(
-    questionHtml.indexOf('workspace-ai-disclosure') < questionHtml.indexOf('class="ai-status"'),
-    'Disclosure precedes Babbage commentary',
+    questionHtml.indexOf('workspace-ai-disclosure') > questionHtml.indexOf('class="ai-status"'),
+    'Disclosure follows the content and actions',
   );
   questioning.design.revision = '';
   delete questioning.workspace.selectedDirection;
@@ -466,7 +470,9 @@ const assert = require('node:assert/strict');
     'work',
   );
   assert(
-    suggested.includes('data-action="apply-ai"') && suggested.includes('Select Use this draft'),
+    suggested.includes('data-action="apply-ai"') &&
+      suggested.includes('draft-comparison') &&
+      suggested.includes('Babbage’s draft'),
   );
   assert.equal(
     chosen.design.revision,

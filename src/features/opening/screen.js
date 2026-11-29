@@ -98,7 +98,20 @@ export function renderChoices(choice, answer) {
     : option
       ? renderSingleFeedback(option.feedback)
       : '<div class="feedback feedback--narrative" aria-hidden="true"></div>';
-  return `<fieldset class="choices"><legend>${e(choice.question)}</legend><div class="choice-list">${choice.options.map((o) => `<label class="choice${o.id === answer ? ' is-selected' : ''}"><input type="radio" name="scene-choice" value="${e(o.id)}"${o.id === answer ? ' checked' : ''}><span>${e(o.label)}</span></label>`).join('')}</div>${option?.correct ? feedback.replace('has-feedback', 'has-feedback feedback--correct') : feedback}</fieldset>`;
+  const choices = choice.options
+    .map((item) => {
+      const selected = item.id === answer;
+      const correct = Boolean(option && item.correct);
+      const wrong = Boolean(option && selected && !item.correct);
+      const result = correct
+        ? '<strong class="choice-result"><span aria-hidden="true">✓</span> Correct</strong>'
+        : wrong
+          ? '<strong class="choice-result"><span aria-hidden="true">×</span> Not quite</strong>'
+          : '';
+      return `<label class="choice${selected ? ' is-selected' : ''}${correct ? ' is-correct' : wrong ? ' is-incorrect' : option ? ' is-muted' : ''}"><input type="radio" name="scene-choice" value="${e(item.id)}"${selected ? ' checked' : ''}><span class="choice-copy">${result}<span>${e(item.label)}</span>${wrong ? `<span class="choice-reason">${e(item.resultReason || 'Consider which reply tests the group’s reasoning against the facts.')}</span>` : ''}</span></label>`;
+    })
+    .join('');
+  return `<fieldset class="choices${option ? ' choices--answered' : ''}"><legend>${e(choice.question)}</legend><div class="choice-list">${choices}</div>${option?.correct ? feedback.replace('has-feedback', 'has-feedback feedback--correct') : feedback}</fieldset>`;
 }
 
 export function renderScene(scenario, scene, state, index, options = {}) {

@@ -18,6 +18,12 @@ module.exports = async ({ send, evaluate, waitFor, shot, key, keyboardReach, sce
     deviceScaleFactor: 1,
     mobile: false,
   });
+  // End the previous mounted journey before installing a new saved fixture.
+  // Its debounced rubric refresh must not overwrite this independent project.
+  await send('Page.navigate', { url: 'http://127.0.0.1:8783/?view=home' });
+  await waitFor(
+    'document.readyState==="complete" && !!document.querySelector(".reference-home-heading")',
+  );
   await evaluate(`(async()=>{
     const {readWorkspace,saveWorkspace}=await import('/src/features/workspace/storage.js');
     const {readScenarioStudio,saveScenarioStudio}=await import('/src/features/workspace/scenario-storage.js');
@@ -30,7 +36,9 @@ module.exports = async ({ send, evaluate, waitFor, shot, key, keyboardReach, sce
   await send('Page.navigate', { url: 'http://127.0.0.1:8783/?view=' + route });
   await waitFor('!!document.querySelector(".workspace-tabs")');
   const click = (selector) =>
-    evaluate(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});const dropdown=el.closest('[data-dropdown]');if(dropdown?.querySelector('.dropdown-panel').hidden)dropdown.querySelector('[data-dropdown-toggle]').click();el.click();})()`);
+    evaluate(
+      `(()=>{const el=document.querySelector(${JSON.stringify(selector)});const dropdown=el.closest('[data-dropdown]');if(dropdown?.querySelector('.dropdown-panel').hidden)dropdown.querySelector('[data-dropdown-toggle]').click();el.click();})()`,
+    );
   const fill = (selector, value) =>
     evaluate(
       `(()=>{const el=document.querySelector(${JSON.stringify(selector)});el.value=${JSON.stringify(value)};el.dispatchEvent(new Event('input',{bubbles:true}));})()`,
@@ -58,6 +66,25 @@ module.exports = async ({ send, evaluate, waitFor, shot, key, keyboardReach, sce
   assert.equal(titles.includes('The lemonade example'), scenarioMode);
   assert.equal(titles.includes('Adapt the teaching moves'), scenarioMode);
   assert(titles.includes('Assessment rubric'));
+  assert.equal(
+    await evaluate('document.querySelectorAll(".guide-preview-index button").length'),
+    titles.length,
+  );
+  await evaluate('document.querySelectorAll("[data-guide-section]")[1].click()');
+  await waitFor('!!document.querySelector("iframe[data-ready]")');
+  assert.equal(
+    await evaluate('document.getElementById("guide-section").value'),
+    '1',
+    'Desktop index selects a section',
+  );
+  assert.equal(
+    await evaluate(
+      'document.querySelector(".guide-preview-index [aria-current]").dataset.guideSection',
+    ),
+    '1',
+  );
+  await evaluate('document.querySelectorAll("[data-guide-section]")[0].click()');
+  await waitFor('!!document.querySelector("iframe[data-ready]")');
   await keyboardReach('[data-guide-next]');
   await key('Enter', 'Enter', 13);
   await waitFor('!!document.querySelector("iframe[data-ready]")');
@@ -128,20 +155,24 @@ module.exports = async ({ send, evaluate, waitFor, shot, key, keyboardReach, sce
   await waitFor('document.readyState==="complete" && !!document.querySelector(".toc")');
   assert(
     await evaluate(
-      'getComputedStyle(document.querySelector("h1")).fontFamily.startsWith("Georgia")',
+      'getComputedStyle(document.querySelector("h1")).fontFamily.startsWith("Fraunces")',
     ),
   );
   assert(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
-  assert.deepEqual(await evaluate(`(()=>{
+  assert.deepEqual(
+    await evaluate(`(()=>{
     const issues=[];
     const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
     while(walker.nextNode()) {
       const node=walker.currentNode,el=node.parentElement;
       if(!node.textContent.trim() || el.closest('style,script,svg') || !el.getBoundingClientRect().height)continue;
-      if(parseFloat(getComputedStyle(el).fontSize)<16)issues.push(node.textContent.trim());
+      if(parseFloat(getComputedStyle(el).fontSize)<18)issues.push(node.textContent.trim());
     }
     return issues;
-  })()`),[],'Downloaded guide text is at least 12 points');
+  })()`),
+    [],
+    'Downloaded guide text is at least 18px',
+  );
   await shot(route + '-download-offline');
   const csv = await evaluate(
     'decodeURIComponent(document.querySelector(".rubric-download a").href.split(",").slice(1).join(","))',
@@ -187,7 +218,9 @@ module.exports = async ({ send, evaluate, waitFor, shot, key, keyboardReach, sce
   );
   await click('[data-guide-close]');
   await waitFor('!document.querySelector("dialog[open]")');
-  await evaluate(`(()=>{const entry=document.querySelectorAll('.guide-entry')[${index}];if(entry.querySelector('.dropdown-panel').hidden)entry.querySelector('[data-dropdown-toggle]').click();entry.querySelector('a').click();})()`);
+  await evaluate(
+    `(()=>{const entry=document.querySelectorAll('.guide-entry')[${index}];if(entry.querySelector('.dropdown-panel').hidden)entry.querySelector('[data-dropdown-toggle]').click();entry.querySelector('a').click();})()`,
+  );
   await waitFor(
     `new URLSearchParams(location.search).get('view')===${JSON.stringify(route)} && !!document.querySelector('.workspace-tabs')`,
   );

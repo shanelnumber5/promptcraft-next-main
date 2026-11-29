@@ -62,7 +62,9 @@ module.exports = async ({ send, evaluate, waitFor, accessibleScreen, shot, key }
       'Restart restores focus',
     );
     await send('Page.navigate', { url: 'http://127.0.0.1:8783/?view=home' });
-    await waitFor('document.readyState === "complete" && !!document.querySelector(".home-hero")');
+    await waitFor(
+      'document.readyState === "complete" && !!document.querySelector(".reference-home-heading")',
+    );
     await evaluate(`document.querySelector('.public-navigation a[href="?view=about"]').click()`);
     assert(
       await evaluate(

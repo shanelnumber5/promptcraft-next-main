@@ -1,7 +1,7 @@
 import { savedFeedbackNotes } from './feedback-conversation.js';
 import { renderRubricTable, rubricCSV, rubricForState } from '../workspace/rubric.js';
 import { renderGuideHelp } from '../../shared/guide-help.js';
-import { guideStyles } from './guide-styles.js';
+import { guideStyles, guideFontStyles } from './guide-styles.js';
 import { renderAssignmentDirections } from '../../shared/directions.js';
 import { teacherSetup } from '../setup/content.js';
 import { escapeHTML as e } from '../../shared/html.js';
@@ -9,27 +9,28 @@ import { scenarioGuideSections } from '../opening/guide-content.js';
 import { designRoute } from '../workspace/routes.js';
 import { designEvidence, renderDesignRationale } from '../../shared/design-evidence.js';
 
-// Bake the final guide theme into downloads so preview and offline HTML agree.
-// The theme is authored in editorial-fixes.css, not another inline override layer.
-function editorialGuideStyles() {
-  if (typeof document === 'undefined' || !document.styleSheets) return '';
-  const rules = [], seen = new Set();
-  const visit = (sheet) => {
-    if (!sheet || seen.has(sheet)) return;
-    seen.add(sheet);
-    try {
-      for (const rule of sheet.cssRules) {
-        if (rule.styleSheet) visit(rule.styleSheet);
-        else if (rule.cssText.includes('guide-export')) rules.push(rule.cssText);
-        else if (rule.type === 5 && /Fraunces|Manrope/.test(rule.style.fontFamily)) {
-          rules.push(rule.cssText.replace(/url\(["']?([^"')]+)["']?\)/g,
-            (_, url) => `url("${new URL(url, sheet.href || document.baseURI).href}")`));
-        }
-      }
-    } catch { /* A third-party stylesheet is not part of the guide theme. */ }
-  };
-  [...document.styleSheets].forEach(visit);
-  return rules.join('\n');
+let embeddedFonts = '',
+  fontPromise;
+export function prepareGuideFonts() {
+  return (fontPromise ??= Promise.all(
+    ['fraunces', 'manrope'].map(async (name) => {
+      const response = await fetch(new URL(`../../../assets/fonts/${name}.ttf`, import.meta.url), {
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!response.ok) throw Error('Font unavailable');
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      let binary = '';
+      for (let index = 0; index < bytes.length; index += 8192)
+        binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
+      return 'data:font/ttf;base64,' + btoa(binary);
+    }),
+  )
+    .then((fonts) => {
+      embeddedFonts = guideFontStyles(fonts);
+    })
+    .catch(() => {
+      /* System serif/sans remain usable offline. */
+    }));
 }
 
 export function renderConversationNotes(notes) {
@@ -208,15 +209,36 @@ export function createGuide(
     'using-guide',
   ];
   sections.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  const contentsLabels = {
+    'lemonade-example': 'Lemonade example',
+    'scenario-guidance': 'Teaching moves',
+    'your-assignment': 'Your activity',
+    'assignment-rubric': 'Rubric',
+    'design-sources': 'References',
+    'using-guide': 'Using your guide',
+  };
   const contents = sections
-    .map((section) => '<li><a href="#' + section.id + '">' + e(section.title) + '</a></li>')
+    .map(
+      (section) =>
+        '<li><a href="#' +
+        section.id +
+        '">' +
+        e(contentsLabels[section.id] || section.title) +
+        '</a></li>',
+    )
     .join('');
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(assignmentTitle || 'PromptCraft assignment guide')}</title>
-<style>${guideStyles}${editorialGuideStyles()}</style></head>
+<style>${embeddedFonts}${guideStyles}</style></head>
 
 
-<body data-app-view="guide-export"${workspace ? ' class="workspace-guide"' : ''}><main><header><div class="guide-brand">${logo ? `<img src="${e(logo)}" alt="PromptCraft Babbage emblem">` : ''}<div><div class="wordmark">Prompt<span>Craft</span></div><small>The Prompt Lab · Great Falls College MSU</small></div></div><div class="guide-heading"><h1>${isScenario ? 'Course Guide · Guided scenario' : workspace ? e(assignmentTitle || 'Course Guide · Your activity') : 'Discussion guide'}</h1><p>${approved ? 'Your approved version' : 'Draft preview · Not yet approved'}</p><p>${isScenario ? 'Your scenario example, teaching guidance, activity directions, and assessment rubric.' : 'Your activity directions and assessment rubric.'}</p></div></header>${`<nav class="toc" aria-labelledby="contents-title"><h2 id="contents-title">In this guide</h2><ol>${contents}</ol></nav>`}${sections.map((section) => `<div class="guide-section" id="${section.id}">${section.body}</div>`).join('')}</main></body></html>`;
+<body data-app-view="guide-export"${workspace ? ' class="workspace-guide"' : ''}><main><header><div class="guide-brand">${logo ? `<img src="${e(logo)}" alt="PromptCraft Babbage emblem">` : ''}<div><div class="wordmark">Prompt<span>Craft</span></div><small>The Prompt Lab · Great Falls College MSU</small></div></div><div class="guide-heading"><p class="guide-label">Course Guide</p><h1>${e(assignmentTitle || workspace?.selectedDirection?.title || teacher?.subject || 'Your activity')}</h1><p>${approved ? 'Your approved version' : 'Draft preview · Not yet approved'}</p><p>${isScenario ? 'Your scenario example, teaching guidance, activity directions, and assessment rubric.' : 'Your activity directions and assessment rubric.'}</p></div></header><nav class="toc" aria-labelledby="contents-title"><h2 id="contents-title">In this guide</h2><ul>${contents}</ul></nav>${sections
+    .map((section) => {
+      const heading =
+        section.body.match(/<h2\b[^>]*>[\s\S]*?<\/h2>/)?.[0] || `<h2>${e(section.title)}</h2>`;
+      return `<div class="guide-section" id="${section.id}"><section class="guide-section-grid"><header>${heading}</header><div class="guide-section-body">${section.body.replace(heading, '')}</div></section></div>`;
+    })
+    .join('')}</main></body></html>`;
 }
 
 export function downloadGuide(design, options) {

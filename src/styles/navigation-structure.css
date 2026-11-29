@@ -40,21 +40,7 @@ body[data-app-view='workspace']
   flex: none;
   min-width: 20px;
 }
-body[data-app-view='workspace'] #app #workspace-panel .studio-secondary-actions {
-  justify-content: flex-start;
-  gap: 24px;
-  border-top: 1px solid #1e2d59;
-  margin-inline: 24px var(--editorial-gutter);
-  padding-inline: 0;
-}
-body[data-app-view='workspace']
-  #app
-  #workspace-panel
-  .studio-secondary-actions
-  .workspace-save-status {
-  flex: none;
-  margin-left: auto;
-}
+
 body[data-app-view][data-info-reader] .info-book {
   grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr) minmax(220px, 1.2fr);
   gap: clamp(24px, 3vw, 48px);
@@ -70,7 +56,7 @@ body[data-app-view] .info-shell .info-sidebar button {
 }
 .info-topic-number {
   font:
-    400 16px/1.4 Arial,
+    400 18px/1.4 Arial,
     Helvetica,
     sans-serif;
 }
@@ -106,17 +92,6 @@ body[data-app-view='lab'] #app .lab-filters :is(input, select) {
   body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs {
     justify-content: space-between;
     gap: 12px;
-  }
-  body[data-app-view='workspace'] #app #workspace-panel .studio-secondary-actions {
-    gap: 12px;
-    margin-inline: 24px;
-  }
-  body[data-app-view='workspace']
-    #app
-    #workspace-panel
-    .studio-secondary-actions
-    .workspace-save-status {
-    flex: 1;
   }
 }
 @media (max-width: 700px) {
@@ -174,7 +149,7 @@ body[data-app-view][data-info-reader] > header.app-header .public-navigation a {
   border: 1px solid #1e2d59;
   border-radius: 0;
   font:
-    400 16px/1.4 Arial,
+    400 18px/1.4 Arial,
     Helvetica,
     sans-serif;
   white-space: nowrap;
@@ -244,7 +219,7 @@ body[data-app-view] #site-menu-panel .site-menu-group :is(a, button):focus-visib
     background: #fff;
     color: #1e2d59;
     font:
-      400 16px/1.4 Arial,
+      400 18px/1.4 Arial,
       Helvetica,
       sans-serif;
   }
@@ -271,9 +246,7 @@ body[data-app-view='workspace']
   .workspace-section-sidebar {
   padding: 24px 24px 24px var(--editorial-gutter);
 }
-body[data-app-view='workspace'] #app #workspace-panel .workspace-action-bar {
-  border: 0 !important;
-}
+
 @media (min-width: 761px) and (max-width: 1000px) {
   body[data-app-view='workspace']
     #app

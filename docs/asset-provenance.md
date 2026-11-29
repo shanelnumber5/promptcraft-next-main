@@ -2,13 +2,14 @@
 
 The original PromptCraft and campus-photo repositories are separate reference sources and have not been edited.
 
-| Active asset | Source |
-| --- | --- |
-| `assets/backgrounds/classroom.png` | AI-edited classroom plate; see [classroom prompt](classroom-image-prompt.md) |
-| Twenty realistic Maya and Pixel portraits | Owner-supplied artwork catalogued in [artwork integration](characters/artwork-integration.md) |
-| `assets/brand/babbage-mark.svg` | Original PromptCraft emblem |
-| `assets/brand/gfc-river-otters.png` | Supplied college identity artwork |
-| `favicon.ico` | Original P626 icon retained in P628 |
+| Active asset                              | Source                                                                                                                                                                        |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `assets/backgrounds/classroom.png`        | AI-edited classroom plate; see [classroom prompt](classroom-image-prompt.md)                                                                                                  |
+| Twenty realistic Maya and Pixel portraits | Owner-supplied artwork catalogued in [artwork integration](characters/artwork-integration.md)                                                                                 |
+| `assets/brand/babbage-mark.svg`           | Original PromptCraft emblem                                                                                                                                                   |
+| `assets/brand/gfc-river-otters.png`       | Supplied college identity artwork                                                                                                                                             |
+| `favicon.ico`                             | Original P626 icon retained in P628                                                                                                                                           |
+| `assets/fonts/fraunces.ttf`               | [Google Fonts Fraunces variable font](https://github.com/google/fonts/tree/main/ofl/fraunces), distributed under the [SIL Open Font License](asset-licenses/fraunces-OFL.txt) |
 
 The classroom revision used the previous classroom plate as an edit target and campus `16-study-lounge.jpg` as a furniture proportion reference. Earlier unused classroom copies were removed from this working repository during cleanup. Original source images remain in their source repositories.
 

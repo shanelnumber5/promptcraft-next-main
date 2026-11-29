@@ -41,9 +41,15 @@ body:has(dialog[open]) {
   margin: 0;
   flex: none;
 }
-.reference-header button { min-width:64px; white-space:nowrap; }
-@media (max-width:700px) {
-  body[data-app-view] .reference-header h2 { font-size:22px; min-width:0; }
+.reference-header button {
+  min-width: 64px;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  body[data-app-view] .reference-header h2 {
+    font-size: 22px;
+    min-width: 0;
+  }
 }
 .reference-tabs {
   display: flex;
@@ -67,7 +73,7 @@ body:has(dialog[open]) {
 .reference-content select {
   width: 100%;
   padding: 10px;
-  font-size: 16px;
+  font-size: 18px;
 }
 .reference-entry {
   line-height: 1.5;
@@ -82,7 +88,7 @@ body:has(dialog[open]) {
 .reference-entry blockquote {
   margin: 12px 0;
   padding: 16px;
-  
+
   background: #fff8e8;
 }
 .reference-entry a {
@@ -92,7 +98,7 @@ body:has(dialog[open]) {
 .reference-note {
   border-top: 1px solid var(--border);
   padding-top: 12px;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.5;
 }
 @media (min-width: 601px) and (max-width: 900px) {
@@ -100,21 +106,21 @@ body:has(dialog[open]) {
     gap: 12px;
   }
   .brand,
-.brand > span {
+  .brand > span {
     min-width: 0;
   }
   .brand strong {
     font-size: 24px;
   }
   .brand small {
-    font-size: 16px;
+    font-size: 18px;
   }
   .header-actions {
     gap: 8px;
     flex-shrink: 0;
   }
   .app-header .restart-module {
-    font-size: 16px;
+    font-size: 18px;
     padding: 8px 10px;
   }
 }
@@ -129,7 +135,7 @@ body:has(dialog[open]) {
   .header-actions .restart-module {
     padding: 6px 8px;
     min-height: 30px;
-    font-size: 16px;
+    font-size: 18px;
   }
   .reference-label-wide {
     display: none;
@@ -148,8 +154,8 @@ body:has(dialog[open]) {
   }
 }
 body[data-app-view] .reference-dialog {
-  width: min(900px,calc(100vw - 32px));
-  height: min(560px,calc(100dvh - 32px));
+  width: min(900px, calc(100vw - 32px));
+  height: min(560px, calc(100dvh - 32px));
   max-height: calc(100dvh - 32px);
   padding: 0;
   border: 0;
@@ -167,7 +173,7 @@ body[data-app-view] .reference-header {
   flex-shrink: 0;
 }
 body[data-app-view] .reference-header h2 {
-  font-family: Georgia,'Times New Roman',serif;
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: 28px;
   font-weight: 400;
   color: #fff;
@@ -179,7 +185,7 @@ body[data-app-view] .reference-header button {
   border-radius: var(--button-radius);
   background: transparent;
   color: #fff;
-  font-size: 16px;
+  font-size: 18px;
 }
 body[data-app-view] .reference-header button:hover {
   background: #17396f;
@@ -199,7 +205,7 @@ body[data-app-view] .reference-tabs button {
   color: #fff;
   border: 0;
   border-radius: var(--button-radius);
-  font-size: 16px;
+  font-size: 18px;
 }
 body[data-app-view] .reference-tabs button[aria-pressed='true'] {
   background: var(--gold);
@@ -207,7 +213,7 @@ body[data-app-view] .reference-tabs button[aria-pressed='true'] {
 }
 body[data-app-view] .reference-content {
   display: grid;
-  grid-template-columns: 190px minmax(0,1fr);
+  grid-template-columns: 190px minmax(0, 1fr);
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -223,7 +229,7 @@ body[data-app-view] .reference-topics nav {
 body[data-app-view] .reference-topics button {
   min-height: 44px;
   padding: 10px 12px;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.4;
   font-weight: 400;
   text-align: left;
@@ -240,7 +246,7 @@ body[data-app-view] .reference-topics button[aria-current] {
   color: #fff;
   font-weight: 600;
 }
-body[data-app-view] .reference-content :is(.reference-picker-label,#reference-picker) {
+body[data-app-view] .reference-content :is(.reference-picker-label, #reference-picker) {
   display: none;
 }
 body[data-app-view] .reference-entry {
@@ -248,36 +254,36 @@ body[data-app-view] .reference-entry {
   min-width: 0;
 }
 body[data-app-view] .reference-entry h3 {
-  font-family: Georgia,'Times New Roman',serif;
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: 25px;
   font-weight: 400;
   line-height: 1.25;
   margin: 0 0 16px;
 }
 body[data-app-view] .reference-entry p {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.55;
   margin: 0 0 18px;
 }
 body[data-app-view] .reference-entry blockquote {
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.55;
   background: #fff;
   border: 0;
-  
+
   margin: 0 0 18px;
   padding: 14px 18px;
   white-space: pre-line;
 }
 body[data-app-view] .reference-entry .reference-citation {
   color: var(--ink);
-  font-size: 16px;
+  font-size: 18px;
 }
 body[data-app-view] .reference-entry a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--navy);
   text-underline-offset: 4px;
@@ -289,12 +295,12 @@ body[data-app-view] .reference-note {
   background: var(--gold);
   color: var(--pc-on-accent);
   padding: 12px 24px;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.45;
 }
 @media (max-width: 700px) {
   body[data-app-view] .reference-dialog {
-    height: min(620px,calc(100dvh - 24px));
+    height: min(620px, calc(100dvh - 24px));
     width: calc(100vw - 24px);
     max-width: calc(100vw - 24px);
     max-height: calc(100dvh - 24px);
@@ -330,7 +336,7 @@ body[data-app-view] .reference-note {
   }
   body[data-app-view] .reference-content .reference-picker-label {
     display: block;
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 400;
     margin-bottom: 6px;
   }
@@ -341,12 +347,12 @@ body[data-app-view] .reference-note {
     font-size: 24px;
   }
   body[data-app-view] .reference-entry blockquote {
-    font-size: 16px;
+    font-size: 18px;
     padding: 12px;
   }
   body[data-app-view] .reference-note {
     padding: 10px 16px;
-    font-size: 16px;
+    font-size: 18px;
   }
 }
 body[data-app-view='play'] .design-shell--review .review-tabs.reference-tabs {
@@ -363,14 +369,17 @@ body[data-app-view='play'] .design-shell--review .review-tabs.reference-tabs but
   flex: 0 1 auto;
   font-weight: 400;
 }
-body[data-app-view='play'] .design-shell--review .review-tabs.reference-tabs button[aria-pressed='true'] {
+body[data-app-view='play']
+  .design-shell--review
+  .review-tabs.reference-tabs
+  button[aria-pressed='true'] {
   background: var(--gold);
   color: var(--pc-on-accent);
 }
 body[data-app-view='play'] .design-shell--review .review-reference-content .reference-topics {
   overflow: auto;
 }
-@media (max-width:700px) {
+@media (max-width: 700px) {
   body[data-app-view='play'] .design-shell--review .review-tabs.reference-tabs {
     padding: 10px;
     gap: 4px;
@@ -378,6 +387,6 @@ body[data-app-view='play'] .design-shell--review .review-reference-content .refe
   body[data-app-view='play'] .design-shell--review .review-tabs.reference-tabs button {
     flex: 1;
     padding: 8px 6px;
-    font-size: 16px;
+    font-size: 18px;
   }
 }

@@ -22,7 +22,7 @@
 }
 .directions-toolbar button {
   padding: 8px 12px;
-  font-size: 16px;
+  font-size: 18px;
 }
 .directions-editor {
   min-height: 240px;
@@ -44,7 +44,7 @@
   padding: 12px 0;
   margin-top: 12px;
   border-top: 1px solid var(--border);
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.5;
 }
 .design-evidence summary {
@@ -88,9 +88,7 @@
 .babbage-history {
   margin-top: 20px;
 }
-.guide-preview-loading {
-  padding: 20px;
-}
+
 .setup-step--assignment .setup-fields {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto;
@@ -261,11 +259,11 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .scene-actions,
-.setup-actions {
+  .setup-actions {
     flex-wrap: wrap;
   }
   .scene-actions .nav-button,
-.setup-actions .nav-button {
+  .setup-actions .nav-button {
     height: auto;
     min-height: 50px;
     max-width: 100%;
@@ -292,7 +290,7 @@
   }
   .babbage-prompt:has(.pixel-suggests-portrait) p {
     padding-bottom: 0;
-    font-size: 16px;
+    font-size: 18px;
   }
   .classroom {
     padding: 14px 12px;
@@ -325,11 +323,11 @@
     margin-bottom: 6px;
   }
   .speech-bubble p {
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.45;
   }
   .service-flow,
-.summary-tabs {
+  .summary-tabs {
     grid-template-columns: 1fr;
   }
   .service-flow--roles li {

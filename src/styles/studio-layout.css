@@ -35,7 +35,7 @@ body[data-app-view]:is([data-app-view='workspace'], [data-app-view='play'])
   > header.app-header
   .brand
   small {
-  font-size: 16px;
+  font-size: 18px;
 }
 body[data-app-view]:is([data-app-view='workspace'], [data-app-view='play'])
   > header.app-header
@@ -46,7 +46,7 @@ body[data-app-view]:is([data-app-view='workspace'], [data-app-view='play'])
   box-shadow: none;
   min-height: 44px;
   padding: 8px;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 400;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -82,7 +82,7 @@ body[data-app-view='workspace'] #app .workspace-tabs button:focus-visible {
   outline-offset: -4px;
 }
 .studio-stage-number {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 400;
 }
 body[data-app-view='workspace'] #app .workspace-heading {
@@ -90,7 +90,7 @@ body[data-app-view='workspace'] #app .workspace-heading {
 }
 body[data-app-view='workspace'] #app .workspace-heading h1 {
   font:
-    400 16px/1.4 Georgia,
+    400 18px/1.4 Georgia,
     'Times New Roman',
     serif !important;
 }
@@ -149,7 +149,7 @@ body[data-app-view='workspace']
   color: #1e2d59;
 }
 .studio-section-number {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 400;
   min-width: 12px;
 }
@@ -160,7 +160,7 @@ body[data-app-view='workspace']
 body[data-app-view='workspace'] #app .studio-step {
   margin: 0 0 6px;
   font:
-    400 16px/1.4 Arial,
+    400 18px/1.4 Arial,
     Helvetica,
     sans-serif;
 }
@@ -206,7 +206,7 @@ body[data-app-view='workspace']
   background: transparent;
   padding: 0;
   margin: 20px 0;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.5;
 }
 .studio-optional-link {
@@ -281,76 +281,7 @@ body[data-app-view='workspace']
     padding: 6px;
   }
 }
-body[data-app-view='workspace'] #app #workspace-panel .workspace-action-bar {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  flex: none;
-  padding: 0;
-  height: auto;
-  min-height: 116px;
-  max-height: none;
-  overflow: visible;
-  gap: 0;
-  background: #fff;
-}
-.studio-secondary-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  padding: 0 16px;
-  min-height: 44px;
-}
-body[data-app-view='workspace'] #app #workspace-panel .studio-secondary-actions button {
-  min-height: 44px;
-  height: auto;
-  margin: 0;
-  padding: 6px 0;
-  border: 0;
-  background: transparent;
-  color: #1e2d59;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  font-weight: 400;
-  white-space: normal;
-}
-body[data-app-view='workspace']
-  #app
-  #workspace-panel
-  .studio-secondary-actions
-  .workspace-save-status {
-  flex: 1 1 140px;
-  margin: 0;
-  color: #1e2d59;
-  text-align: right;
-  font:
-    400 16px/1.4 Arial,
-    Helvetica,
-    sans-serif;
-  white-space: normal;
-}
-.studio-navigation {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 16px;
-  min-height: 72px;
-  background: #d98f06;
-}
-.studio-back,
-.studio-next {
-  min-width: 0;
-}
-body[data-app-view='workspace'] #app #workspace-panel .studio-navigation button {
-  margin: 0;
-  min-height: 48px;
-  white-space: normal;
-}
-body[data-app-view='workspace'] #app #workspace-panel .studio-navigation button.primary {
-  margin: 0;
-}
+
 body[data-app-view='workspace'] #app .assessment-level-grid article,
 body[data-app-view='workspace'] #app .rubric-rating {
   border: 0;
@@ -370,7 +301,7 @@ body[data-app-view='workspace'] #app .rubric-rating header {
     border-bottom: 1px solid #b9c2d2;
   }
   body[data-app-view='workspace'] #app .workspace-section-mobile label {
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 400;
   }
   body[data-app-view='workspace'] #app .workspace-section-main .studio-step {
@@ -382,19 +313,6 @@ body[data-app-view='workspace'] #app .rubric-rating header {
     #workspace-panel
     .workspace-project-menu {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .studio-secondary-actions {
-    gap: 4px 16px;
-  }
-  .studio-navigation {
-    gap: 12px;
-  }
-  .studio-back,
-  .studio-next {
-    max-width: 70%;
-  }
-  body[data-app-view='workspace'] #app .studio-secondary-actions .workspace-save-status {
-    text-align: left;
   }
 }
 
@@ -425,7 +343,7 @@ body[data-app-view='workspace'] #app #workspace-panel .workspace-check-item {
     padding: 0;
     width: auto;
     text-align: center;
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.4;
   }
   body:is([data-app-view='play'], [data-app-view='workspace'])
@@ -534,7 +452,7 @@ body[data-app-view='workspace'] #app #workspace-panel .workspace-requirements .r
     background: #fff;
   }
   body[data-app-view='workspace'] #app .workspace-section-mobile label {
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 400;
     flex: none;
     margin: 0;
@@ -557,13 +475,6 @@ body[data-app-view='workspace'] #app #workspace-panel .workspace-requirements .r
   body[data-app-view='workspace'] #app #workspace-panel .design-page-heading h2 {
     font-size: 22px;
     margin: 0;
-  }
-  body[data-app-view='workspace'] #app .studio-navigation {
-    padding: 8px 12px;
-    min-height: 64px;
-  }
-  body[data-app-view='workspace'] #app #workspace-panel .workspace-action-bar {
-    min-height: 108px;
   }
 }
 
@@ -599,12 +510,6 @@ body[data-app-view='workspace'] #app #workspace-panel .workspace-requirements .r
 }
 
 /* Include padding in the shared footer's target sizes, independent of legacy rules. */
-body[data-app-view='workspace']
-  #app
-  #workspace-panel
-  :is(.studio-secondary-actions, .studio-navigation, .studio-secondary-actions button) {
-  box-sizing: border-box;
-}
 
 @media (max-height: 450px) {
   body[data-app-view='workspace'] #app #workspace-panel .design-page-fields {

@@ -36,7 +36,7 @@ body[data-app-view] .maya-dialog[data-state='loading'] .babbage-loading {
   padding: 10px 16px;
   min-height: 44px;
   font:
-    700 16px/1.4 Arial,
+    700 18px/1.4 Arial,
     sans-serif;
 }
 body[data-app-view] .maya-dialog[data-state='loading'] > header {
@@ -83,11 +83,7 @@ body[data-app-view] #app #workspace-panel .review-actions > button {
   min-width: 0;
   order: 1;
 }
-body[data-app-view] #app #workspace-panel .review-actions > .workspace-save-status {
-  order: 2;
-  flex: 1 1 100px;
-  white-space: normal;
-}
+
 body[data-app-view] #app #workspace-panel .review-actions > button.primary {
   order: 0;
   margin-left: 0;
@@ -134,10 +130,6 @@ body[data-app-view] #app #workspace-panel .workspace-teaching-suggestion textare
   resize: vertical;
 }
 @media (max-width: 600px) {
-  body[data-app-view] #app #workspace-panel .review-actions > .workspace-save-status {
-    flex-basis: 100%;
-    order: 4;
-  }
   .ai-waiting-dialog,
   body[data-app-view] .maya-dialog[data-state='loading'] {
     padding: 20px;
@@ -157,7 +149,7 @@ body[data-app-view] .maya-dialog[data-state='loading'] > header button {
   padding: 10px 16px;
   min-height: 44px;
   font:
-    700 16px/1.4 Arial,
+    700 18px/1.4 Arial,
     sans-serif;
 }
 body[data-app-view] .maya-dialog[data-state='loading'] .maya-stage {
@@ -245,7 +237,7 @@ body[data-app-view]
   .babbage-loading-note {
   display: block;
   margin-top: 12px;
-  font-size: 16px;
+  font-size: 18px;
 }
 body[data-app-view] :is(.ai-waiting-dialog, .maya-dialog[data-state='loading']) .babbage-progress {
   height: 8px;
@@ -255,7 +247,7 @@ body[data-app-view] :is(.ai-waiting-dialog, .maya-dialog[data-state='loading']) 
   color: #405674;
   padding: 12px 16px;
   border-left: 3px solid #f2c14e;
-  font-size: 16px;
+  font-size: 18px;
 }
 /* Draft evidence is a quiet scene reference, separate from the spoken bubble. */
 body[data-app-view] .maya-dialog .maya-stage > .maya-draft-reference {
@@ -274,7 +266,7 @@ body[data-app-view] .maya-dialog .maya-stage > .maya-draft-reference {
   background: rgb(255 255 255 / 0.94);
   color: #405674;
   font:
-    400 16px/1.45 Arial,
+    400 18px/1.45 Arial,
     Helvetica,
     sans-serif;
 }
@@ -286,7 +278,7 @@ body[data-app-view] .maya-dialog .maya-dialogue label {
   display: block;
   margin: 14px 0 6px;
   font:
-    700 16px/1.4 Arial,
+    700 18px/1.4 Arial,
     Helvetica,
     sans-serif;
 }
@@ -302,7 +294,7 @@ body[data-app-view] .maya-dialog .maya-dialogue textarea {
   background: #fff;
   color: #12355b;
   font:
-    400 16px/1.5 Arial,
+    400 18px/1.5 Arial,
     Helvetica,
     sans-serif;
 }
@@ -320,7 +312,7 @@ body[data-app-view] .maya-dialog .maya-scene-nav button {
     left: 12px;
     width: calc(100% - 24px);
     max-height: 80px;
-    font-size: 16px;
+    font-size: 18px;
   }
 }
 /* The shared waiting box follows the main navy frame and right-side actions. */
@@ -463,7 +455,7 @@ body[data-app-view]
   :is(.ai-waiting-dialog, .maya-dialog[data-state='loading'])
   .babbage-loading-note {
   font:
-    400 16px/1.5 Arial,
+    400 18px/1.5 Arial,
     Helvetica,
     sans-serif;
 }
@@ -486,13 +478,13 @@ body[data-app-view]
 }
 body[data-app-view] #app #workspace-panel .babbage-questions label {
   font:
-    700 16px/1.5 Arial,
+    700 18px/1.5 Arial,
     Helvetica,
     sans-serif !important;
 }
 body[data-app-view] #app #workspace-panel .babbage-questions :is(p, textarea),
 body[data-app-view] #app #workspace-panel .babbage-feedback .feedback-prose {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.6;
 }
 .babbage-presence {
@@ -510,7 +502,7 @@ body[data-app-view] #app #workspace-panel .babbage-feedback .feedback-prose {
 }
 .babbage-presence figcaption {
   font:
-    400 16px/1.4 Arial,
+    400 18px/1.4 Arial,
     sans-serif;
   color: #405674;
 }
@@ -525,83 +517,13 @@ body[data-app-view] #app #workspace-panel .babbage-feedback .feedback-prose {
   margin-bottom: 18px;
   color: #405674;
   font:
-    400 16px/1.4 Arial,
+    400 18px/1.4 Arial,
     sans-serif;
 }
 body[data-app-view] #app #workspace-panel [data-build-page='sharing'] textarea,
 body[data-app-view] #app #workspace-panel [data-build-page='intentions'] textarea {
   height: 100px;
   min-height: 80px;
-}
-body[data-app-view] .guide-preview {
-  border: 2px solid #12355b;
-  background: #fff;
-  padding: 0;
-}
-body[data-app-view] .guide-preview[open] {
-  display: flex;
-  flex-direction: column;
-  width: min(1100px, calc(100vw - 32px));
-  height: calc(100dvh - 40px);
-  max-height: calc(100dvh - 40px);
-}
-body[data-app-view] .guide-preview-toolbar {
-  flex: none;
-  padding: 12px 20px;
-}
-.guide-preview-section-picker {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  flex: none;
-  padding: 12px 20px;
-  background: #f2f2f2;
-  color: #1e2d59;
-}
-.guide-preview-section-picker label {
-  font-weight: 700;
-}
-.guide-preview-section-picker select {
-  flex: 1 1 200px;
-  min-width: 0;
-  width: 100%;
-  min-height: 44px;
-  border: 2px solid #1e2d59;
-  border-radius: 4px;
-  padding: 8px 12px;
-  font: inherit;
-  color: #1e2d59;
-  background: #fff;
-}
-body[data-app-view] .guide-preview iframe {
-  flex: 1 1 0;
-  min-height: 0;
-  height: auto;
-  border: 0;
-  width: 100%;
-  background: #fff;
-}
-.guide-preview-actions {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 20px;
-  background: #f2c14e;
-  color: #12355b;
-}
-.guide-preview-actions button {
-  min-height: 44px;
-  padding: 8px 14px;
-  color: #12355b;
-  background: #fff;
-  border: 2px solid #12355b;
-  border-radius: 4px;
-  font:
-    700 16px/1.4 Arial,
-    sans-serif;
 }
 
 /* Compact collaborator header and readable, bounded feedback pages. */
@@ -631,7 +553,7 @@ body[data-app-view] #app .babbage-presence img {
 }
 body[data-app-view] #app #workspace-panel .workspace-ai-disclosure {
   font:
-    400 16px/1.45 Arial,
+    400 18px/1.45 Arial,
     sans-serif;
   margin: 0 0 16px;
   max-width: 72ch;
@@ -669,7 +591,7 @@ body[data-app-view] #app #workspace-panel .babbage-question legend {
   padding: 0 4px;
   color: #12355b;
   font:
-    700 16px/1.5 Arial,
+    700 18px/1.5 Arial,
     sans-serif;
 }
 body[data-app-view] #app #workspace-panel .babbage-question label.clarification-choice {
@@ -682,7 +604,7 @@ body[data-app-view] #app #workspace-panel .babbage-question label.clarification-
   border-radius: 4px;
   background: #fff;
   font:
-    400 16px/1.5 Arial,
+    400 18px/1.5 Arial,
     sans-serif !important;
   cursor: pointer;
 }
@@ -737,7 +659,7 @@ body[data-app-view] #app #workspace-panel .workspace-ai-disclosure {
   background: #f5f9fc;
   color: #405674;
   font:
-    400 16px/1.5 Arial,
+    400 18px/1.5 Arial,
     sans-serif;
 }
 body[data-app-view] #app #workspace-panel .workspace-ai-disclosure p {
@@ -784,12 +706,12 @@ body[data-app-view] #app .babbage-presence img {
   flex-direction: column;
   gap: 8px;
   font:
-    700 16px/1.5 Arial,
+    700 18px/1.5 Arial,
     sans-serif;
 }
 .rubric-parameters :is(input, textarea) {
   font:
-    400 16px/1.5 Arial,
+    400 18px/1.5 Arial,
     sans-serif;
   padding: 10px;
   min-width: 0;
@@ -804,7 +726,7 @@ body[data-app-view] #app .babbage-presence img {
   border-collapse: collapse;
   table-layout: fixed;
   font:
-    400 16px/1.5 Arial,
+    400 18px/1.5 Arial,
     sans-serif;
   color: #12355b;
 }
@@ -840,7 +762,7 @@ body[data-app-view] #app .babbage-presence img {
   color: #12355b;
 }
 .assignment-rubric p {
-  font-size: 16px;
+  font-size: 18px;
   margin: 10px 0 0;
 }
 .rubric-stale {
@@ -883,7 +805,7 @@ body[data-app-view='workspace']
 .assessment-point-total input {
   width: 120px;
   padding: 10px;
-  font-size: 16px;
+  font-size: 18px;
 }
 .assessment-criteria-list {
   margin: 24px 0;
@@ -907,7 +829,7 @@ body[data-app-view='workspace']
   min-width: 0;
   box-sizing: border-box;
   padding: 12px;
-  font-size: 16px;
+  font-size: 18px;
 }
 .assessment-level-grid {
   display: grid;
@@ -939,7 +861,7 @@ body[data-app-view='workspace']
   padding: 14px;
   margin: 0;
   font:
-    400 16px/1.5 Arial,
+    400 18px/1.5 Arial,
     sans-serif;
 }
 @media (max-width: 750px) {
@@ -961,7 +883,7 @@ body[data-app-view='workspace']
   background: #eef4f9;
   border: 1px solid #12355b;
   border-radius: 4px;
-  font: bold 16px Arial;
+  font: bold 18px Arial;
   color: #12355b;
 }
 .rubric-descriptor {
@@ -974,9 +896,7 @@ body[data-app-view='workspace']
   border-radius: 4px;
   font-weight: bold;
 }
-.guide-preview-toolbar {
-  flex-wrap: wrap;
-}
+
 @media print {
   .rubric-download {
     display: none;
@@ -1039,7 +959,7 @@ body[data-app-view='workspace']
   border: 2px solid #12355b;
   border-radius: 6px;
   padding: 16px;
-  font: 17px/1.5 Arial;
+  font: 18px/1.5 Arial;
 }
 .workspace-popup-choice input {
   width: 22px;
@@ -1059,7 +979,7 @@ body[data-app-view='workspace']
 .workspace-popup-body textarea {
   box-sizing: border-box;
   width: 100%;
-  font: 17px/1.5 Arial;
+  font: 18px/1.5 Arial;
   padding: 12px;
 }
 .rubric-criterion-editor {
@@ -1191,7 +1111,7 @@ body[data-app-view] #app .workspace-welcome-actions > * {
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-  font: 16px/1.6 Arial;
+  font: 18px/1.6 Arial;
   color: #12355b;
 }
 .workspace-popup--rubric .assignment-rubric caption {
@@ -1253,13 +1173,7 @@ body[data-app-view] #app .closing-experience .scene-actions {
   padding: 12px max(24px, calc((100vw - 1180px) / 2)) !important;
   box-sizing: border-box;
 }
-.guide-preview-actions {
-  padding: 12px 24px !important;
-  gap: 16px;
-}
-.guide-preview-actions button {
-  flex-shrink: 0;
-}
+
 @media (max-width: 760px) {
   body[data-app-view] #app .workspace-section-frame--sidebar {
     grid-template-columns: 1fr !important;
@@ -1286,18 +1200,9 @@ body[data-app-view] #app .closing-experience .scene-actions {
     height: calc(100dvh - 12px);
   }
   .workspace-popup-footer button {
-    font-size: 16px;
+    font-size: 18px;
   }
-  .guide-preview-toolbar {
-    gap: 10px;
-    padding: 12px;
-  }
-  .guide-preview-toolbar button {
-    font-size: 16px;
-  }
-  .guide-preview-actions {
-    padding: 12px !important;
-  }
+
   body[data-app-view] #app .partner-heading .babbage-presence {
     flex-basis: 96px;
     width: 96px !important;
@@ -1333,53 +1238,10 @@ body[data-app-view] #app .partner-heading .babbage-presence img {
 }
 
 /* Dialog controls wrap inside the same navy/gold frame at every viewport. */
-body[data-app-view] .guide-preview :is(.guide-preview-toolbar, .guide-preview-actions) {
-  min-width: 0;
-  flex-wrap: wrap;
-}
-body[data-app-view] .guide-preview .guide-preview-toolbar button {
-  min-width: 0;
-  max-width: 100%;
-  white-space: normal;
-  margin: 0;
-}
-body[data-app-view] .guide-preview .guide-preview-actions button {
-  flex: 1 1 100px;
-  min-width: 0;
-  max-width: 100%;
-  white-space: normal;
-}
-body[data-app-view] .guide-preview .guide-preview-actions [data-guide-page] {
-  font-size: 16px;
-}
+
 .workspace-popup--rubric :is(input, textarea) {
   border: 2px solid #1e2d59;
 }
 body[data-app-view='lab'] .lab-footer > p {
   color: #111111;
-}
-@media (max-width: 700px) {
-  body[data-app-view='workspace']
-    .workspace-shell--focused
-    #workspace-panel
-    .workspace-action-bar
-    > :is(button, a) {
-    flex: 1 1 130px;
-  }
-  body[data-app-view='workspace']
-    .workspace-shell--focused
-    #workspace-panel
-    .workspace-action-bar
-    > .workspace-save-status {
-    flex-basis: 100%;
-    white-space: normal;
-  }
-  body[data-app-view] .guide-preview .guide-preview-toolbar strong {
-    flex-basis: 100%;
-  }
-  body[data-app-view] .guide-preview .guide-preview-actions [data-guide-page] {
-    order: -1;
-    flex-basis: 100%;
-    text-align: center;
-  }
 }

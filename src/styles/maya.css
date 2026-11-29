@@ -1,7 +1,7 @@
 /* Component styles and responsive states; no late consistency override layers. */
 .maya-dialog {
-  width: min(1100px,calc(100vw - 32px));
-  height: min(760px,calc(100dvh - 32px));
+  width: min(1100px, calc(100vw - 32px));
+  height: min(760px, calc(100dvh - 32px));
   max-height: calc(100dvh - 32px);
   padding: 0;
   overflow: auto;
@@ -9,7 +9,7 @@
   border-radius: 16px;
   color: var(--ink);
   background: white;
-  font-size: 16px;
+  font-size: 18px;
 }
 .maya-dialog[open] {
   display: flex;
@@ -35,7 +35,7 @@
 }
 .maya-dialog header p {
   margin: 3px 0 0;
-  font-size: 16px;
+  font-size: 18px;
   color: var(--muted);
 }
 .maya-dialog header button {
@@ -50,7 +50,9 @@
   padding: 24px;
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(#081a3655,#081a3688),url('../../assets/backgrounds/classroom.webp') center/cover;
+  background:
+    linear-gradient(#081a3655, #081a3688),
+    url('../../assets/backgrounds/classroom.webp') center/cover;
 }
 .maya-actor {
   position: absolute;
@@ -75,7 +77,7 @@
   justify-content: center;
 }
 .maya-state {
-  width: min(100%,540px);
+  width: min(100%, 540px);
   padding: 28px;
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -90,7 +92,7 @@
 }
 .maya-state p {
   margin: 0;
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.5;
 }
 .maya-dialogue {
@@ -125,7 +127,7 @@
   flex-shrink: 0;
 }
 .maya-body [data-maya-status] {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.4;
   color: var(--muted);
   margin: 0 0 8px;
@@ -148,13 +150,13 @@
   gap: 8px;
 }
 .maya-actions button {
-  font-size: 16px;
+  font-size: 18px;
   padding: 8px 12px;
   min-height: 44px;
 }
 .maya-notice {
   margin-top: 8px;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.4;
   color: var(--muted);
 }
@@ -165,7 +167,7 @@
 .maya-notice p {
   margin: 8px 0;
 }
-@media (max-width:600px) {
+@media (max-width: 600px) {
   .maya-dialog {
     width: calc(100vw - 16px);
     height: calc(100dvh - 16px);
@@ -178,7 +180,7 @@
     font-size: 28px;
   }
   .maya-dialog header p {
-    font-size: 16px;
+    font-size: 18px;
   }
   .maya-dialog header button {
     padding: 8px 12px;
@@ -205,7 +207,7 @@
     margin-bottom: 10px;
   }
   .maya-dialogue p {
-    font-size: 17px;
+    font-size: 18px;
     line-height: 1.5;
   }
   .maya-body {
@@ -220,17 +222,18 @@ body[data-app-view] .maya-invitation button[data-action='pause-maya'] {
   border-color: transparent;
   font-weight: 400;
 }
-body[data-app-view] :is(.maya-dialog,.guide-preview) {
+
+body[data-app-view] .maya-dialog {
   border-radius: 6px;
 }
 body[data-app-view] .maya-dialog.maya-dialog--novel {
   position: fixed;
-  inset: var(--maya-header-height,80px) 0 0;
+  inset: var(--maya-header-height, 80px) 0 0;
   margin: 0;
   width: 100vw;
   max-width: none;
-  height: calc(100dvh - var(--maya-header-height,80px));
-  max-height: calc(100dvh - var(--maya-header-height,80px));
+  height: calc(100dvh - var(--maya-header-height, 80px));
+  max-height: calc(100dvh - var(--maya-header-height, 80px));
   border: 0;
   border-radius: 0;
   background: #faf9f5;
@@ -254,7 +257,7 @@ body[data-app-view] .maya-dialog--novel header button {
   border: 1px solid #fff;
   border-radius: var(--button-radius);
   padding: 8px 12px;
-  font-size: 16px;
+  font-size: 18px;
   min-height: 44px;
 }
 body[data-app-view] .maya-dialog--novel .maya-stage {
@@ -274,12 +277,15 @@ body[data-app-view] .maya-dialog--novel .maya-dialogue {
   box-shadow: none;
 }
 body[data-app-view] .maya-dialog--novel .maya-dialogue h3 {
-  font: 400 32px/1.2 Georgia,'Times New Roman',serif;
+  font:
+    400 32px/1.2 Georgia,
+    'Times New Roman',
+    serif;
   color: #f4bf38;
   margin: 0 0 16px;
 }
 body[data-app-view] .maya-dialog--novel .maya-dialogue p {
-  font-size: max(16px, clamp(20px,2vw,26px));
+  font-size: max(18px, clamp(20px, 2vw, 26px));
   line-height: 1.55;
   color: #fff;
 }
@@ -289,7 +295,7 @@ body[data-app-view] .maya-dialog--novel[data-speaker='pixel'] .maya-actor {
 }
 body[data-app-view] .maya-dialog--novel[data-speaker='pixel'] .maya-dialogue {
   width: 52%;
-  margin-left: clamp(24px,4vw,56px);
+  margin-left: clamp(24px, 4vw, 56px);
 }
 body[data-app-view] .maya-dialog--novel .maya-body {
   background: var(--gold);
@@ -319,7 +325,7 @@ body[data-app-view] .maya-dialog--novel .maya-actions:has([data-maya-ask][hidden
 }
 body[data-app-view] .maya-dialog--novel .maya-reading-note {
   margin: 8px 0 0;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.4;
   color: var(--pc-on-accent);
   text-align: center;
@@ -332,18 +338,18 @@ body[data-app-view] .maya-dialog--novel .maya-reading-note {
     align-items: end;
   }
   body[data-app-view] .maya-dialog--novel .maya-actor,
-body[data-app-view] .maya-dialog--novel[data-speaker='pixel'] .maya-actor {
+  body[data-app-view] .maya-dialog--novel[data-speaker='pixel'] .maya-actor {
     width: 180px;
     height: 185px;
   }
   body[data-app-view] .maya-dialog--novel .maya-dialogue,
-body[data-app-view] .maya-dialog--novel[data-speaker='pixel'] .maya-dialogue {
+  body[data-app-view] .maya-dialog--novel[data-speaker='pixel'] .maya-dialogue {
     width: 100%;
     margin-left: 0;
     padding: 18px;
   }
   body[data-app-view] .maya-dialog--novel .maya-dialogue p {
-    font-size: 17px;
+    font-size: 18px;
   }
   body[data-app-view] .maya-dialog--novel .maya-dialogue h3 {
     font-size: 32px;
@@ -354,7 +360,7 @@ body[data-app-view] .maya-dialog--novel[data-speaker='pixel'] .maya-dialogue {
   body[data-app-view] .maya-dialog--novel .maya-scene-nav button {
     min-width: 0;
     flex: 1;
-    font-size: 16px;
+    font-size: 18px;
     padding: 8px 12px;
   }
 }
@@ -364,7 +370,7 @@ body[data-app-view] .maya-dialog--novel .maya-dialogue {
 @media (max-width: 600px) {
   body[data-app-view] .maya-dialog--novel .maya-stage {
     display: grid;
-    grid-template-columns: minmax(0,1fr);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 185px auto;
     align-content: center;
     gap: 8px;
@@ -372,7 +378,7 @@ body[data-app-view] .maya-dialog--novel .maya-dialogue {
     padding: 16px 12px;
   }
   body[data-app-view] .maya-dialog--novel .maya-actor,
-body[data-app-view] .maya-dialog--novel[data-speaker='pixel'] .maya-actor {
+  body[data-app-view] .maya-dialog--novel[data-speaker='pixel'] .maya-actor {
     position: relative;
     left: auto;
     right: auto;
@@ -393,7 +399,7 @@ body[data-app-view] .maya-dialog--novel[data-speaker='pixel'] .maya-actor {
 body[data-app-view] .maya-dialog--novel .maya-scene-label {
   display: inline-block;
   color: #fff;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -413,7 +419,7 @@ body[data-app-view] .maya-dialog--novel .maya-dialogue :is(h3, p, strong, em) {
   color: #fff;
 }
 body[data-app-view] .maya-dialog:not(.maya-dialog--novel) .maya-dialogue {
-  background: #F2F2F2;
+  background: #f2f2f2;
   color: var(--navy);
 }
 body[data-app-view] .maya-dialog:not(.maya-dialog--novel) .maya-dialogue :is(h3, p, strong) {
@@ -440,14 +446,16 @@ body[data-app-view] .maya-dialog--novel .maya-body [data-maya-next] {
   background: var(--navy);
   border: 2px solid #fff;
 }
-body[data-app-view] .maya-dialog :is([data-maya-close], [data-maya-back], [data-maya-next]):focus-visible {
+body[data-app-view]
+  .maya-dialog
+  :is([data-maya-close], [data-maya-back], [data-maya-next]):focus-visible {
   outline: 3px solid #111;
   outline-offset: 3px;
-  box-shadow: 0 0 0 5px #F2F2F2;
+  box-shadow: 0 0 0 5px #f2f2f2;
 }
 @media (max-width: 700px) {
   body[data-app-view] .maya-dialog--novel .maya-dialogue,
-body[data-app-view] .maya-dialog:not(.maya-dialog--novel) .maya-dialogue {
+  body[data-app-view] .maya-dialog:not(.maya-dialog--novel) .maya-dialogue {
     width: 100%;
     max-width: 100%;
     margin-inline: 0;

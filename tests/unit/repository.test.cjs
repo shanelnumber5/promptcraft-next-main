@@ -19,7 +19,11 @@ for (const file of sources) {
         `Missing import in ${file}: ${match[1]}`,
       );
   }
-  for (const match of text.matchAll(/url\(['"]?([^'"\)]+)['"]?\)/g)) {
+  // Stylesheet URLs are CSS syntax. JavaScript may contain generated url(...)
+  // template strings that cannot be resolved as repository file references.
+  for (const match of (file.endsWith('.css') ? text : '').matchAll(
+    /url\(['"]?([^'"\)]+)['"]?\)/g,
+  )) {
     if (/^(#|data:|https?:)/.test(match[1])) continue;
     const target = path.resolve(path.dirname(file), match[1].split(/[?#]/)[0]);
     assert.ok(fs.existsSync(target), `Missing stylesheet reference in ${file}: ${match[1]}`);
@@ -34,10 +38,15 @@ for (const file of sources) {
 }
 for (const asset of filesIn(path.join(root, 'assets'))) {
   // Retained source artwork must have an optimized counterpart actually in use.
-  const optimized = asset.endsWith('.png') ? asset.replace(/\.png$/, '.webp')
-    : asset.endsWith(`${path.sep}babbage-mark.svg`) ? asset.replace('babbage-mark.svg', 'babbage-mark-small.svg') : null;
-  assert.ok(usedAssets.has(asset) || (optimized && usedAssets.has(optimized)),
-    `Unreferenced asset: ${path.relative(root, asset)}`);
+  const optimized = asset.endsWith('.png')
+    ? asset.replace(/\.png$/, '.webp')
+    : asset.endsWith(`${path.sep}babbage-mark.svg`)
+      ? asset.replace('babbage-mark.svg', 'babbage-mark-small.svg')
+      : null;
+  assert.ok(
+    usedAssets.has(asset) || (optimized && usedAssets.has(optimized)),
+    `Unreferenced asset: ${path.relative(root, asset)}`,
+  );
 }
 const entry = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const match of entry.matchAll(/(?:src|href)="([^"#]+)"/g)) {

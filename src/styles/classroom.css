@@ -63,14 +63,14 @@ body:has(.experience) #app {
   line-height: 1.4;
 }
 .facts {
-  font-size: 17px;
+  font-size: 18px;
   margin: 8px 0;
 }
 .facts li + li {
   margin-top: 5px;
 }
 .board-note {
-  font-size: 16px;
+  font-size: 18px;
   margin-top: 10px;
   padding-top: 8px;
 }
@@ -83,10 +83,10 @@ body:has(.experience) #app {
   gap: 5px;
 }
 .service-flow strong {
-  font-size: 17px;
+  font-size: 18px;
 }
 .service-flow li > span:last-child {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.35;
 }
 .board-frame {
@@ -132,7 +132,7 @@ body:has(.experience) #app {
 }
 .character figcaption {
   bottom: 10px;
-  font-size: 16px;
+  font-size: 18px;
 }
 .dialogue {
   padding: 12px 20px;
@@ -146,12 +146,12 @@ body:has(.experience) #app {
   gap: 10px;
 }
 .choice {
-  font-size: 16px;
+  font-size: 18px;
   padding: 10px;
   line-height: 1.35;
 }
 .feedback {
-  font-size: 16px;
+  font-size: 18px;
   min-height: 0;
   padding: 8px 0;
 }
@@ -166,19 +166,19 @@ body:has(.experience) #app {
 .navigation-hint {
   width: auto;
   order: initial;
-  font-size: 16px;
+  font-size: 18px;
 }
 .nav-button {
   min-height: 46px;
   padding: 8px 16px;
-  font-size: 17px;
+  font-size: 18px;
 }
 .handoff {
   padding: 8px 14px;
   margin-bottom: 10px;
 }
 .handoff p {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.4;
   margin-top: 4px;
 }
@@ -199,24 +199,24 @@ body:has(.experience) #app {
     margin-bottom: 8px;
   }
   .eyebrow {
-    font-size: 16px;
+    font-size: 18px;
   }
   .board-note {
-    font-size: 16px;
+    font-size: 18px;
     margin-top: 7px;
     padding-top: 6px;
   }
   .board-text,
-.board-quote,
-.facts {
-    font-size: 16px;
+  .board-quote,
+  .facts {
+    font-size: 18px;
   }
   .service-flow li {
     padding: 7px;
   }
   .service-flow strong,
-.service-flow li > span:last-child {
-    font-size: 16px;
+  .service-flow li > span:last-child {
+    font-size: 18px;
   }
   .speech-bubble {
     margin-top: 10px;
@@ -226,11 +226,11 @@ body:has(.experience) #app {
     padding: 9px 16px;
   }
   .choice {
-    font-size: 16px;
+    font-size: 18px;
     padding: 8px;
   }
   .feedback {
-    font-size: 16px;
+    font-size: 18px;
     padding: 6px 0;
   }
 }
@@ -250,11 +250,11 @@ body:has(.experience) #app {
     margin-right: 0;
   }
   .character,
-.character--right {
+  .character--right {
     width: 30%;
   }
   .character figcaption {
-    font-size: 16px;
+    font-size: 18px;
     padding: 3px 6px;
     bottom: 4px;
   }
@@ -268,15 +268,15 @@ body:has(.experience) #app {
     padding: 7px;
   }
   .service-flow strong,
-.service-flow li > span:last-child {
-    font-size: 16px;
+  .service-flow li > span:last-child {
+    font-size: 18px;
   }
   .navigation-hint {
     display: none;
   }
   .chapter-line {
     flex-direction: row;
-    font-size: 16px;
+    font-size: 18px;
     padding: 6px 12px;
   }
   .dialogue {
@@ -288,7 +288,7 @@ body:has(.experience) #app {
   .choice {
     gap: 6px;
     padding: 7px;
-    font-size: 16px;
+    font-size: 18px;
   }
   .choice input {
     width: 18px;
@@ -296,10 +296,10 @@ body:has(.experience) #app {
     flex-basis: 18px;
   }
   .choices legend {
-    font-size: 16px;
+    font-size: 18px;
   }
   .feedback {
-    font-size: 16px;
+    font-size: 18px;
     padding: 6px 0;
   }
 }
@@ -319,7 +319,7 @@ body:has(.experience) #app {
     font-size: 21px;
   }
   .chapter-line {
-    font-size: 16px;
+    font-size: 18px;
     gap: 8px;
   }
   .board-heading h2 {
@@ -327,19 +327,19 @@ body:has(.experience) #app {
     margin-bottom: 8px;
   }
   .eyebrow {
-    font-size: 16px;
+    font-size: 18px;
   }
   .lemonade-icon {
     display: none;
   }
   .board-text,
-.board-quote,
-.facts {
-    font-size: 16px;
+  .board-quote,
+  .facts {
+    font-size: 18px;
     line-height: 1.35;
   }
   .board-note {
-    font-size: 16px;
+    font-size: 18px;
     margin-top: 6px;
     padding-top: 6px;
   }
@@ -347,14 +347,14 @@ body:has(.experience) #app {
     font-size: 28px;
   }
   .speech-bubble p {
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.35;
   }
   .handoff p {
-    font-size: 16px;
+    font-size: 18px;
   }
   .nav-button {
-    font-size: 16px;
+    font-size: 18px;
     padding: 7px 12px;
   }
   .scene-actions .primary {
@@ -490,7 +490,7 @@ body:has(.experience) #app {
   margin: 0;
 }
 .speech-bubble p {
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.4;
 }
 .character,
@@ -512,7 +512,7 @@ body:has(.experience) #app {
     padding: 10px 12px;
   }
   .speech-bubble p {
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.35;
   }
 }
@@ -538,7 +538,7 @@ body:has(.experience) #app {
     left: auto;
   }
   .speech-bubble p {
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.35;
   }
   .smartboard {
@@ -549,7 +549,7 @@ body:has(.experience) #app {
     height: auto;
   }
   .character,
-.character--right {
+  .character--right {
     height: 125px;
   }
 }

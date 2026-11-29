@@ -138,7 +138,7 @@ const assert = require('node:assert/strict');
     checks.includes('data-action="preview-guide"') &&
       checks.includes('data-action="download-guide"'),
   );
-  assert(checks.includes('Continue with Pixel'));
+  assert(checks.includes('Hear Pixel'));
   const beforeGuide = JSON.stringify(state);
   const guide = createGuide(state.design, guideOptions(state));
   for (const text of [

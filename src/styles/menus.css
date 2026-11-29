@@ -13,7 +13,7 @@ body[data-app-view] #site-menu-toggle {
   color: #1e2d59 !important;
   text-decoration: none !important;
   font:
-    700 16px/1.4 Arial,
+    700 18px/1.4 Arial,
     Helvetica,
     sans-serif;
 }
@@ -60,7 +60,7 @@ body[data-app-view] #site-menu-panel :is(a, button) {
   background: white !important;
   color: #1e2d59 !important;
   font:
-    400 16px/1.4 Arial,
+    400 18px/1.4 Arial,
     Helvetica,
     sans-serif;
   text-align: left;
@@ -80,8 +80,7 @@ body[data-app-view] .dropdown-panel :is(a, button):focus-visible {
   outline: 3px solid #1e2d59 !important;
   outline-offset: -3px;
 }
-body[data-app-view] .dropdown > button[data-dropdown-toggle],
-body[data-app-view] #app #workspace-panel .studio-secondary-actions .dropdown > button {
+body[data-app-view] .dropdown > button[data-dropdown-toggle] {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
@@ -92,7 +91,7 @@ body[data-app-view] #app #workspace-panel .studio-secondary-actions .dropdown > 
   background: #d8edfc !important;
   color: #1e2d59 !important;
   font:
-    700 16px/1.4 Arial,
+    700 18px/1.4 Arial,
     Helvetica,
     sans-serif;
   text-decoration: none;
@@ -141,18 +140,9 @@ body[data-app-view]:not([data-app-view='']) > header.app-header .header-actions 
 body[data-app-view] .app-footer {
   padding: 6px 16px;
   min-height: 32px;
-  font-size: 16px;
+  font-size: 18px;
 }
-.studio-progress {
-  flex: 1;
-  min-width: 0;
-  text-align: center;
-  font:
-    400 16px/1.4 Arial,
-    Helvetica,
-    sans-serif;
-  color: #111;
-}
+
 body[data-app-view][data-app-view='workspace'] #app {
   margin: 12px auto;
   padding: 0;
@@ -206,9 +196,6 @@ body[data-app-view] .story-toolbar {
   }
   body[data-app-view]:not([data-app-view='']) > header.app-header .brand strong {
     font-size: 20px;
-  }
-  .studio-progress {
-    display: none;
   }
 }
 

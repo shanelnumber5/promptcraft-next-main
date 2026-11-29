@@ -1,0 +1,528 @@
+/* Reading and editing layouts: align content to the shared gutter, use the
+   available width, and reserve scrolling for content that cannot fit. */
+:root:root body[data-app-view] {
+  --reference-display: Fraunces, Georgia, serif;
+}
+:root:root body[data-app-view] :is(button, input, textarea, select, label, legend, small) {
+  font-size: 18px !important;
+}
+:root:root body[data-app-view] #app :is(p, li, dd, dt, .studio-progress, .workspace-save-status) {
+  font-size: 18px;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .workspace-section-frame--review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.review-step-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  padding: 8px var(--editorial-gutter);
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .review-step-links {
+  background: #f6f1e7;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .review-step-links button {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 8px 0;
+  color: #1e2d59 !important;
+  font-weight: 400;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .review-step-links
+  button[aria-current] {
+  text-decoration: underline !important;
+  text-decoration-color: #d98f06 !important;
+  text-decoration-thickness: 3px !important;
+  text-underline-offset: 6px;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .review-card
+  > .design-page-heading
+  h2 {
+  font-size: 44px !important;
+}
+.review-inline-actions .workspace-project-actions {
+  display: flex !important;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin: 16px 0 8px;
+}
+.review-inline-actions .workspace-project-actions button {
+  width: auto;
+  margin: 0;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .workspace-ai-review {
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .review-inline-actions
+  .workspace-project-actions {
+  margin: 12px 0 8px !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  height: auto;
+}
+.review-step-links button,
+.reading-tabs button,
+.text-link {
+  min-height: 44px;
+  width: auto;
+  border: 0;
+  border-radius: 0;
+  padding: 8px 0;
+  background: transparent;
+  color: #1e2d59;
+  font-size: 18px;
+  text-align: left;
+}
+.review-step-links button[aria-current],
+.reading-tabs button[aria-current],
+.text-link {
+  text-decoration: underline;
+  text-decoration-color: #d98f06;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .review-content {
+  display: block;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  :is(.review-comparison, .draft-comparison, .chosen-idea-layout) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 64px);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  align-items: start;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  :is(.review-comparison, .draft-comparison, .chosen-idea-layout)
+  > section {
+  min-width: 0;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  :is(.review-comparison, .draft-comparison)
+  h3 {
+  font: 700 32px/1.2 var(--reference-display) !important;
+  margin: 0 0 20px !important;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .chosen-idea-title {
+  font: 700 44px/1.15 var(--reference-display) !important;
+  margin: 0 0 20px;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  :is(.partner-content, .review-content)
+  :is(
+    .workspace-reading,
+    .babbage-feedback,
+    .feedback-prose,
+    .workspace-review-feedback,
+    .reading-section
+  ) {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  align-self: start;
+  justify-self: start;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  :is(.partner-content, .review-content)
+  :is(p, li) {
+  font-size: 18px !important;
+  line-height: 1.5;
+  margin: 0 0 14px !important;
+  max-width: none;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  :is(.partner-content, .review-content)
+  :is(p, .workspace-ai-review, .workspace-ai-disclosure) {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .partner-card--notes
+  .babbage-feedback
+  h3 {
+  font: 700 32px/1.2 var(--reference-display);
+  margin: 0 0 20px;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .partner-inline-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: 20px 0 12px;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .partner-inline-actions button {
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 0;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .partner-inline-actions
+  button:not(.primary) {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .workspace-ai-disclosure {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  margin: 16px 0 0;
+  border: 0;
+  background: transparent;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .workspace-ai-disclosure p {
+  font-size: 18px !important;
+  max-width: 85ch;
+}
+.reading-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0 0 16px;
+}
+.reading-section {
+  overflow-wrap: anywhere;
+}
+.reading-section :is(p, li) {
+  line-height: 1.5;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .reading-section h4 {
+  font-size: 24px !important;
+  margin: 12px 0;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .reading-section :is(ol, ul) {
+  padding-left: 24px;
+  margin: 8px 0;
+}
+.review-start-over {
+  margin: 0;
+  flex: none;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .review-start-over button {
+  position: static !important;
+  inset: auto !important;
+  display: inline-flex !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 44px;
+  min-width: 0;
+  padding: 8px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #1e2d59 !important;
+  font-size: 18px !important;
+  text-indent: 0;
+  transform: none;
+  white-space: normal;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .review-card
+  > .design-page-heading {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .review-card .studio-task-heading {
+  min-width: 0;
+}
+
+/* One criterion at a time; metadata and descriptors have separate columns. */
+:root:root body[data-app-view='workspace'] #app #workspace-panel .rubric-builder {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+.rubric-introduction {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+}
+.rubric-introduction p {
+  flex: 1;
+}
+.rubric-introduction button {
+  flex: none;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .rubric-criterion-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 16px;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .rubric-criterion-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 40px;
+  width: 100%;
+}
+.rubric-criterion-details,
+.rubric-criterion-ratings {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .rubric-criterion-editor label {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  min-width: 0;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .rubric-criterion-editor
+  :is(textarea, input) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 54px !important;
+  height: 66px;
+  max-height: none;
+  margin: 0;
+  padding: 6px 0;
+  border: 0 !important;
+  border-bottom: 1px solid #1e2d59 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font: 400 18px/1.4 var(--reference-body);
+  resize: vertical;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .rubric-criterion-editor input {
+  height: 48px;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .rubric-rating {
+  display: grid;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel [data-rubric-notice]:empty {
+  display: none;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  :is(.rubric-stale, .assessment-warning) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .assessment-setup
+  :is(input, textarea) {
+  border: 0 !important;
+  border-bottom: 1px solid #1e2d59 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+/* Keep the loading text inside the dialog and its progress genuinely busy. */
+:root:root body[data-app-view] .ai-waiting-dialog .babbage-loading {
+  grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.2fr);
+  gap: 40px;
+}
+:root:root body[data-app-view] .babbage-loading-copy {
+  min-width: 0;
+  max-width: 100%;
+}
+:root:root body[data-app-view] .babbage-loading-heading strong {
+  display: block;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  font-size: clamp(32px, 3.2vw, 48px) !important;
+  line-height: 1.2;
+}
+:root:root body[data-app-view] .ai-waiting-dialog .babbage-engine {
+  min-width: 0;
+  max-width: 100%;
+}
+:root:root body[data-app-view] .babbage-engine .engine-gear {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: engine-turn 5s linear infinite;
+}
+:root:root body[data-app-view] .babbage-engine .engine-gear--reverse {
+  animation-direction: reverse;
+}
+:root:root body[data-app-view] .babbage-progress {
+  overflow: hidden;
+}
+:root:root body[data-app-view] .babbage-progress span {
+  width: 38% !important;
+  animation: analysis-progress 1.6s ease-in-out infinite !important;
+  transform: translateX(-110%);
+}
+@keyframes analysis-progress {
+  to {
+    transform: translateX(370%);
+  }
+}
+@media (max-width: 760px) {
+  :root:root
+    body[data-app-view='workspace']
+    #app
+    #workspace-panel
+    .review-card
+    > .design-page-heading {
+    display: block !important;
+    padding-block: 12px 8px !important;
+  }
+  :root:root
+    body[data-app-view='workspace']
+    #app
+    #workspace-panel
+    .review-card
+    .studio-task-heading {
+    width: 100%;
+  }
+  :root:root
+    body[data-app-view='workspace']
+    #app
+    #workspace-panel
+    .review-card
+    > .design-page-heading
+    h2 {
+    font-size: 30px !important;
+  }
+  :root:root body[data-app-view='workspace'] #app #workspace-panel .review-step-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+  }
+  :root:root
+    body[data-app-view='workspace']
+    #app
+    #workspace-panel
+    :is(.review-comparison, .draft-comparison, .chosen-idea-layout, .rubric-criterion-editor) {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .review-step-links {
+    gap: 4px 20px;
+  }
+  .rubric-introduction {
+    display: block;
+  }
+  :root:root body[data-app-view='workspace'] #app #workspace-panel .rubric-criterion-nav {
+    flex-wrap: wrap;
+  }
+  :root:root body[data-app-view] .ai-waiting-dialog .babbage-loading {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+@media (max-width: 760px) and (max-height: 600px) {
+  /* Compact numbered links leave room for the heading and a usable body. */
+  :root:root body[data-app-view='workspace'] #app #workspace-panel .review-step-links {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 12px;
+    padding-block: 0;
+  }
+  :root:root body[data-app-view='workspace'] #app #workspace-panel .review-step-links button {
+    min-width: 44px;
+  }
+  .review-step-links button:not([aria-current]) .review-step-label {
+    display: none;
+  }
+  :root:root
+    body[data-app-view='workspace']
+    #app
+    #workspace-panel
+    .review-card
+    > .design-page-heading {
+    padding-block: 8px !important;
+  }
+  :root:root
+    body[data-app-view='workspace']
+    #app
+    #workspace-panel
+    .review-card
+    > .design-page-heading
+    h2 {
+    font-size: 28px !important;
+  }
+  :root:root
+    body[data-app-view='workspace']
+    #app
+    #workspace-panel
+    .review-card
+    > .design-page-fields {
+    padding-block: 8px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root body[data-app-view] .babbage-engine .engine-gear {
+    animation: none !important;
+  }
+  :root:root body[data-app-view] .babbage-progress span {
+    animation: none !important;
+    transform: none;
+    width: 100% !important;
+  }
+}

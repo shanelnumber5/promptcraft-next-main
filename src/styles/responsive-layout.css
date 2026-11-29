@@ -1,0 +1,344 @@
+/* Shared layout ownership: studio actions and guide preview.
+   Keep these components here instead of adding overrides to feature files. */
+body[data-app-view] {
+  --layout-gap: clamp(12px, 2vw, 24px);
+}
+
+body[data-app-view] #app :is(p, dd, li, h1, h2, h3, h4),
+body[data-app-view] dialog :is(p, h2, h3) {
+  overflow-wrap: anywhere;
+}
+
+/* Content and navigation occupy separate grid tracks. The footer's intrinsic
+   height accounts for wrapped labels, save errors, and enlarged text. */
+body[data-app-view='workspace'] #app #workspace-panel .workspace-page {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+body[data-app-view='workspace'] #app .workspace-shell--focused {
+  max-height: var(--workspace-available-height, 100%) !important;
+}
+
+/* Dialog rows size to their actual controls; only the document scrolls. */
+body[data-app-view='workspace'] #app #workspace-panel .workspace-action-bar {
+  grid-row: 3;
+  display: block;
+  position: relative;
+  inset: auto;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  flex: none;
+  margin: 0;
+  padding: 12px var(--editorial-gutter) max(12px, env(safe-area-inset-bottom));
+  border: 0;
+  background: var(--reference-paper);
+}
+body[data-app-view='workspace'] #app #workspace-panel .studio-navigation {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(120px, auto);
+  align-items: center;
+  gap: 12px var(--layout-gap);
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 56px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+.studio-back {
+  grid-column: 1;
+}
+.studio-progress {
+  grid-column: 2;
+  text-align: center;
+}
+.workspace-save-status {
+  grid-column: 3;
+}
+.studio-next {
+  grid-column: 4;
+  justify-self: end;
+}
+.studio-back,
+.studio-next {
+  min-width: 0;
+  max-width: 100%;
+}
+.studio-next:empty {
+  display: none;
+}
+.studio-progress,
+.workspace-save-status {
+  font: 400 18px/1.5 var(--reference-body);
+  color: var(--reference-muted);
+  margin: 0;
+  white-space: normal;
+}
+body[data-app-view='workspace'] #app #workspace-panel .studio-navigation button {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--reference-navy);
+  font: 700 18px/1.5 var(--reference-body);
+  word-break: normal;
+  overflow-wrap: normal;
+  white-space: normal;
+}
+body[data-app-view='workspace'] #app #workspace-panel .studio-back button {
+  padding-inline: 0;
+}
+body[data-app-view='workspace'] #app #workspace-panel .studio-navigation button.primary {
+  background: var(--reference-navy);
+  color: white;
+}
+body[data-app-view='workspace'] #app #workspace-panel .studio-navigation button:disabled {
+  opacity: 1;
+  color: #3d4454;
+  background: transparent;
+}
+
+body[data-app-view] dialog.guide-preview {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(1600px, calc(100% - 32px));
+  max-width: calc(100% - 32px);
+  height: calc(100dvh - 32px);
+  max-height: calc(100dvh - 32px);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--reference-paper);
+  overflow: hidden;
+}
+body[data-app-view] dialog.guide-preview:not([open]) {
+  display: none;
+}
+body[data-app-view] .guide-preview-toolbar,
+body[data-app-view] .guide-preview-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 12px 20px;
+  min-width: 0;
+  border: 0;
+}
+body[data-app-view] .guide-preview-toolbar {
+  grid-row: 1;
+  background: var(--reference-navy);
+  color: white;
+}
+body[data-app-view] .guide-preview-toolbar strong {
+  margin-right: auto;
+}
+body[data-app-view] .guide-preview-actions {
+  grid-row: 3;
+  justify-content: space-between;
+  background: var(--reference-paper);
+}
+body[data-app-view] .guide-preview :is(button, select) {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--reference-navy);
+  font: 400 18px/1.5 var(--reference-body);
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+body[data-app-view] .guide-preview-toolbar :is(strong, button) {
+  color: white;
+  -webkit-text-fill-color: white;
+}
+body[data-app-view] .guide-preview-index {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px;
+}
+body[data-app-view] .guide-preview-index button {
+  text-align: left;
+}
+body[data-app-view] .guide-preview-index button[aria-current] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--reference-gold);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+body[data-app-view] .guide-preview-section-picker {
+  display: none;
+}
+body[data-app-view] .guide-preview iframe {
+  grid-column: 2;
+  grid-row: 2;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  border: 0;
+  background: white;
+}
+
+@media (max-width: 900px) {
+  body[data-app-view='workspace'] #app #workspace-panel .studio-navigation {
+    grid-template-columns: auto minmax(0, 1fr) minmax(120px, auto);
+    gap: 8px 16px;
+  }
+  .workspace-save-status {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    text-align: right;
+  }
+  .studio-back,
+  .studio-progress,
+  .studio-next {
+    grid-row: 2;
+  }
+  .studio-next {
+    grid-column: 3;
+  }
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-action-bar {
+    padding-block: 8px max(8px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 700px) {
+  body[data-app-view='workspace'] #app #workspace-panel .studio-navigation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studio-next {
+    grid-column: 2;
+  }
+  .studio-progress {
+    display: none;
+  }
+  body[data-app-view] dialog.guide-preview {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+  body[data-app-view] .guide-preview-toolbar strong {
+    flex-basis: 100%;
+  }
+  body[data-app-view] .guide-preview-index {
+    display: none;
+  }
+  body[data-app-view] .guide-preview-section-picker {
+    display: flex;
+    grid-row: 2;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 20px;
+    min-width: 0;
+  }
+  body[data-app-view] .guide-preview-section-picker label {
+    flex: none;
+    font-size: 18px;
+  }
+  body[data-app-view] .guide-preview-section-picker select {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 8px;
+    background: white;
+  }
+  body[data-app-view] .guide-preview iframe {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  body[data-app-view] .guide-preview-actions {
+    grid-row: 4;
+    gap: 4px 12px;
+  }
+  body[data-app-view] .guide-preview-actions [data-guide-page] {
+    flex-basis: 100%;
+    order: -1;
+    text-align: center;
+  }
+
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-section-mobile {
+    flex-wrap: wrap;
+  }
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-section-mobile select {
+    flex: 1 1 180px;
+    max-width: 100%;
+  }
+}
+
+@media (max-height: 500px) {
+  /* Let the field area scroll past the toolbar instead of collapsing the editor. */
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-writing,
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-writing > .setup-field {
+    min-height: 210px !important;
+    height: auto !important;
+    flex: none;
+  }
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-writing #revision {
+    min-height: 120px !important;
+  }
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-writing .field-help,
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-writing #revision-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  body[data-app-view] dialog.guide-preview {
+    height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+  body[data-app-view] .guide-preview-toolbar,
+  body[data-app-view] .guide-preview-actions {
+    padding-block: 4px;
+  }
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-page > .design-page-heading {
+    padding-block: 8px !important;
+  }
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-page > .design-page-heading h2 {
+    font-size: 28px !important;
+  }
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-section-mobile {
+    padding-block: 4px;
+  }
+}
+@media (min-width: 701px) and (max-height: 500px) {
+  body[data-app-view='workspace'] #app #workspace-panel .studio-navigation {
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(120px, auto);
+    min-height: 44px;
+  }
+  .studio-back,
+  .studio-next,
+  .studio-progress,
+  .workspace-save-status {
+    grid-row: 1;
+  }
+  .studio-progress {
+    grid-column: 2;
+  }
+  .workspace-save-status {
+    grid-column: 3;
+  }
+  .studio-next {
+    grid-column: 4;
+  }
+}

@@ -29,7 +29,7 @@
 .babbage-prompt {
   background: #fffaed;
   border: 0;
-  
+
   border-radius: 0 8px 8px 0;
 }
 .pixel-suggests-portrait {
@@ -81,7 +81,7 @@
   box-shadow: none;
   text-decoration: underline;
   text-underline-offset: 4px;
-  font-size: 16px;
+  font-size: 18px;
 }
 .babbage-mode-actions button:hover,
 .final-review-links button:hover,
@@ -101,13 +101,13 @@
 .babbage-history .babbage-turn {
   padding: 14px 16px;
   border: 0;
-  
+
   border-radius: 0;
   background: #f7f9fb;
 }
 .babbage-history .babbage-turn--user {
   background: #fffaed;
-  
+
   margin-left: 16px;
 }
 .babbage-history p {
@@ -200,7 +200,7 @@
 .guide-access-actions button {
   width: auto;
   white-space: nowrap;
-  font-size: 16px;
+  font-size: 18px;
 }
 .guide-access {
   padding: 20px;
@@ -225,7 +225,7 @@
   color: #095b80;
   text-decoration: underline;
   text-underline-offset: 4px;
-  font-size: 16px;
+  font-size: 18px;
 }
 .closing-experience .dialogue {
   height: auto;
@@ -247,7 +247,7 @@
   color: #12264d;
 }
 .closing-board-recap p {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.6;
   margin: 0 0 12px;
 }
@@ -257,7 +257,6 @@
   padding-top: 2px;
 }
 .closing-goal {
-  
   padding-left: 12px;
 }
 .closing-experience .service-flow li {
@@ -379,7 +378,7 @@
 }
 .babbage-loading-note {
   display: block;
-  font-size: 16px;
+  font-size: 18px;
   color: #c2d9e8;
   margin-top: 8px;
 }
@@ -489,7 +488,7 @@
   background: transparent;
   border-color: #a3bfd3;
   color: #fff;
-  font-size: 16px;
+  font-size: 18px;
   padding: 8px 14px;
 }
 .app-header .restart-module:hover:enabled {
@@ -516,7 +515,7 @@
 }
 .restart-dialog p {
   margin: 0 0 24px;
-  font-size: 16px;
+  font-size: 18px;
 }
 .restart-dialog form {
   display: flex;

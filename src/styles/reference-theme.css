@@ -2,16 +2,9 @@
    Shared component selectors apply to every scenario; state and service logic stay separate. */
 @font-face {
   font-family: Fraunces;
-  src: url('../../assets/fonts/fraunces-400.ttf') format('truetype');
+  src: url('../../assets/fonts/fraunces.ttf') format('truetype');
+  font-weight: 100 900;
   font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: Fraunces;
-  src: url('../../assets/fonts/fraunces-700.ttf') format('truetype');
-  font-style: normal;
-  font-weight: 700;
   font-display: swap;
 }
 @font-face {
@@ -35,7 +28,7 @@ body[data-app-view] {
   --reference-ink: #182342;
   --reference-muted: #3d4454;
   --reference-rule: #18234238;
-  --reference-display: Fraunces, Georgia, serif;
+  --reference-display: Georgia, 'Times New Roman', serif;
   --reference-body: Manrope, Arial, sans-serif;
   --font: var(--reference-body);
   --font-body: var(--reference-body);
@@ -46,7 +39,9 @@ body[data-app-view] {
   background: var(--reference-paper) !important;
 }
 body[data-app-view] :is(button, input, textarea, select),
-body[data-app-view] #app :is(p, li, dt, dd, label, legend, th, td, button, input, textarea, select) {
+body[data-app-view]
+  #app
+  :is(p, li, dt, dd, label, legend, th, td, button, input, textarea, select) {
   font-family: var(--reference-body) !important;
 }
 body[data-app-view] :is(button, a, input, textarea, select):focus-visible {
@@ -92,7 +87,7 @@ body[data-app-view] #site-menu-toggle {
   padding: 10px 0 !important;
   min-width: 44px;
   color: var(--reference-navy) !important;
-  font-size: 16px !important;
+  font-size: 18px !important;
 }
 body[data-app-view] .app-footer,
 body[data-app-view='home'] .app-footer {
@@ -144,7 +139,7 @@ body[data-app-view='home'] #app .reference-home-heading h1 {
   display: block;
 }
 .reference-home-lead p {
-  font: 400 clamp(17px, 1.6vw, 21px) / 1.6 var(--reference-body);
+  font: 400 clamp(18px, 1.6vw, 21px) / 1.6 var(--reference-body);
   max-width: 40ch;
   margin: 0 0 24px;
 }
@@ -154,7 +149,7 @@ body[data-app-view='home'] #app .reference-home a.primary {
   color: white !important;
   border: 0;
   padding: 16px 24px;
-  font: 700 16px/1.4 var(--reference-body);
+  font: 700 18px/1.4 var(--reference-body);
   text-decoration: none;
   min-height: 52px;
   width: auto;
@@ -197,7 +192,7 @@ body[data-app-view='home'] #app .reference-path {
   letter-spacing: -0.035em;
 }
 .reference-path > span {
-  font: 400 16px/1.55 var(--reference-body);
+  font: 400 18px/1.55 var(--reference-body);
   color: var(--reference-muted);
 }
 .reference-path:hover strong,
@@ -263,7 +258,7 @@ body[data-app-view='home'] #app .reference-path {
   left: 0;
   right: 0;
   text-align: center;
-  font-size: 16px;
+  font-size: 18px;
   color: var(--reference-muted);
 }
 .brass-cw,
@@ -291,8 +286,7 @@ body[data-app-view='workspace']
     .workspace-section-sidebar,
     .workspace-section-main,
     .design-page-fields,
-    .design-page-heading,
-    .workspace-action-bar
+    .design-page-heading
   ) {
   background: var(--reference-paper) !important;
   border-radius: 0;
@@ -309,7 +303,7 @@ body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs button[ari
   background: transparent !important;
   color: var(--reference-navy) !important;
   min-height: 54px;
-  font: 400 16px/1.4 var(--reference-body);
+  font: 400 18px/1.4 var(--reference-body);
   padding: 14px 0;
   text-decoration: none;
 }
@@ -327,7 +321,7 @@ body[data-app-view='workspace'] #app #workspace-panel .workspace-section-sidebar
   padding-top: 32px !important;
 }
 body[data-app-view='workspace'] #app #workspace-panel .workspace-section-sidebar button {
-  font: 400 16px/1.5 var(--reference-body);
+  font: 400 18px/1.5 var(--reference-body);
   min-height: 44px;
   padding: 10px 0;
   color: var(--reference-muted) !important;
@@ -367,11 +361,11 @@ body[data-app-view='workspace']
 }
 body[data-app-view='workspace'] #app #workspace-panel :is(label, legend) {
   font-family: var(--reference-body);
-  font-size: 16px !important;
+  font-size: 18px !important;
   line-height: 1.5;
 }
 body[data-app-view='workspace'] #app #workspace-panel :is(.workspace-field-help, .field-help) {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.5;
   color: var(--reference-muted);
 }
@@ -395,41 +389,9 @@ body[data-app-view='workspace'] #app #workspace-panel .workspace-check-item {
   border-bottom: 1px solid var(--reference-rule) !important;
   padding: 20px 0;
 }
-body[data-app-view='workspace'] #app #workspace-panel .studio-secondary-actions {
-  border: 0;
-  margin-top: 0;
-  padding-block: 8px;
-  min-height: 40px;
-}
-body[data-app-view='workspace'] #app #workspace-panel .studio-navigation {
-  border-top: 1px solid var(--reference-rule);
-  padding-top: 16px;
-  padding-bottom: 16px;
-  background: var(--reference-paper) !important;
-  gap: 16px;
-}
-body[data-app-view='workspace'] #app #workspace-panel .studio-navigation button.primary {
-  background: var(--reference-navy) !important;
-  color: white !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  padding: 14px 24px;
-  min-height: 50px;
-  font-weight: 700;
-}
-body[data-app-view='workspace'] #app #workspace-panel .studio-navigation .studio-back button {
-  border: 0 !important;
-  background: transparent !important;
-  text-decoration: underline;
-  text-underline-offset: 5px;
-  padding: 12px 0;
-}
-body[data-app-view='workspace'] #app #workspace-panel .workspace-save-status {
-  font: 400 16px/1.4 var(--reference-body);
-  color: var(--reference-muted);
-}
+
 body[data-app-view='workspace'] #app #workspace-panel .workspace-ai-disclosure {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.5;
   background: transparent !important;
   border: 0 !important;
@@ -477,7 +439,7 @@ body[data-app-view] .info-topic-number {
 }
 body[data-app-view] .info-shell .info-sidebar button {
   display: block !important;
-  font-size: 16px;
+  font-size: 18px;
 }
 body[data-app-view='lab'] #app .lab-card {
   display: grid;
@@ -499,7 +461,7 @@ body[data-app-view='lab'] #app .lab-card h2 {
 }
 body[data-app-view='lab'] #app .lab-card p {
   margin: 0;
-  font-size: 16px;
+  font-size: 18px;
 }
 body[data-app-view='lab'] #app .lab-card .lab-button {
   align-self: start;
@@ -656,7 +618,7 @@ body[data-app-view] #app .focused-scene .scene-actions button.primary {
     font-size: 30px;
   }
   .reference-path > span {
-    font-size: 16px;
+    font-size: 18px;
   }
   .reference-home-lead p {
     font-size: 18px;
@@ -706,7 +668,7 @@ body[data-app-view] .app-header .public-navigation a.public-nav-button {
   border-radius: 0 !important;
   box-shadow: none !important;
   padding: 8px 0 !important;
-  font: 400 16px/1.5 var(--reference-body);
+  font: 400 18px/1.5 var(--reference-body);
   text-decoration: none !important;
   min-height: 40px;
 }
@@ -737,14 +699,15 @@ body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs button[ari
   text-decoration-thickness: 3px !important;
   text-underline-offset: 7px !important;
 }
-body[data-app-view='workspace'] #app #workspace-panel .studio-secondary-actions {
-  background: var(--reference-paper) !important;
-}
+
 body[data-app-view] #app .focused-scene:not(.focus--dialogue) .classroom:after {
   display: none !important;
 }
 
-body[data-app-view][data-info-reader] > header.app-header .public-navigation a.public-nav-button:is([aria-current="page"], :hover) {
+body[data-app-view][data-info-reader]
+  > header.app-header
+  .public-navigation
+  a.public-nav-button:is([aria-current='page'], :hover) {
   background: transparent !important;
   color: var(--reference-navy) !important;
   text-decoration: underline !important;

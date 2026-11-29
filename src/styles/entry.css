@@ -153,7 +153,7 @@ body[data-app-view='home'] .home-studio .home-path h2 {
 body[data-app-view='home'] .home-studio .home-path-description {
   display: block;
   font:
-    400 clamp(16px, 1.5vw, 20px) / 1.5 Arial,
+    400 clamp(18px, 1.5vw, 20px) / 1.5 Arial,
     Helvetica,
     sans-serif;
   color: #1e2d59;
@@ -176,7 +176,7 @@ body[data-app-view='home'] .home-studio .home-action {
   border-radius: 0;
   text-decoration: none;
   font:
-    700 16px/1.4 Arial,
+    700 18px/1.4 Arial,
     Helvetica,
     sans-serif;
   word-break: normal;
@@ -208,7 +208,7 @@ body[data-app-view='home'] .home-explore .home-jump {
   min-height: 48px;
   padding: 12px 20px;
   font:
-    700 16px/1.4 Arial,
+    700 18px/1.4 Arial,
     Helvetica,
     sans-serif;
   color: #1e2d59;
@@ -217,7 +217,7 @@ body[data-app-view='home'] .home-explore .home-jump {
 }
 .home-explore p {
   font:
-    400 16px/1.5 Arial,
+    400 18px/1.5 Arial,
     Helvetica,
     sans-serif;
   margin: 0;

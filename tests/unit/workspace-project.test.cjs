@@ -125,11 +125,7 @@ const assert = require('node:assert/strict');
       'Approved milestone',
     ])
       assert(!guide.includes(removed), 'Workspace Guide omits redundant sections');
-    for (const text of [
-      'Course Guide · Your activity',
-      'Activity directions',
-      result.teacher.learningGoal,
-    ])
+    for (const text of ['Course Guide', 'Activity directions', result.teacher.learningGoal])
       assert(guide.includes(text));
     assert(renderClosing(result).includes('data-action="return-assignment"'));
     assert(renderClosing(result, 'dialogue', 3).includes('data-action="preview-guide"'));

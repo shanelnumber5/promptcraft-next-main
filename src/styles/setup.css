@@ -33,7 +33,7 @@ body:has(.setup-shell) #app {
 .setup-header {
   flex: 0 0 auto;
   padding: 10px 20px;
-  font-size: 16px;
+  font-size: 18px;
 }
 .setup-form {
   flex: 1;
@@ -84,7 +84,7 @@ body:has(.setup-shell) #app {
 .setup-live-preview > p {
   margin: 4px 0 12px;
   color: var(--ink);
-  font-size: 16px;
+  font-size: 18px;
 }
 .setup-preview-content {
   flex: 1;
@@ -94,7 +94,7 @@ body:has(.setup-shell) #app {
   border: 1px solid var(--border);
   border-radius: 8px;
   background: #fff;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -104,7 +104,7 @@ body:has(.setup-shell) #app {
 .setup-preview-content h4 {
   margin: 22px 0 10px;
   padding: 8px 12px;
-  
+
   border-radius: 0 6px 6px 0;
   background: #fff5df;
   color: var(--navy);
@@ -142,7 +142,7 @@ body:has(.setup-shell) #app {
   margin-bottom: 6px;
 }
 .setup-intro p {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.4;
 }
 .setup-fields {
@@ -154,18 +154,18 @@ body:has(.setup-shell) #app {
 }
 .setup-field > label,
 .setup-field > legend {
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.3;
 }
 .field-help {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.35;
   margin: 4px 0 7px;
 }
 .setup-field input[type='text'],
 .setup-field textarea {
   padding: 8px 10px;
-  font-size: 16px;
+  font-size: 18px;
 }
 .setup-field textarea {
   min-height: 0;
@@ -174,7 +174,7 @@ body:has(.setup-shell) #app {
 }
 .unsure {
   margin-top: 7px;
-  font-size: 16px !important;
+  font-size: 18px !important;
 }
 .radio-cards {
   gap: 7px;
@@ -182,7 +182,7 @@ body:has(.setup-shell) #app {
 .radio-cards label {
   min-height: 42px;
   padding: 7px 9px;
-  font-size: 16px;
+  font-size: 18px;
 }
 .setup-example {
   display: flex;
@@ -191,10 +191,10 @@ body:has(.setup-shell) #app {
   gap: 12px;
   padding: 10px 14px;
   margin: 0 0 14px;
-  font-size: 16px;
+  font-size: 18px;
 }
 .setup-example button {
-  font-size: 16px;
+  font-size: 18px;
   min-height: 42px;
   padding: 7px 12px;
 }
@@ -210,18 +210,18 @@ body:has(.setup-shell) #app {
 .setup-actions > span {
   order: initial;
   width: auto;
-  font-size: 16px;
+  font-size: 18px;
   color: var(--pc-on-accent);
 }
 .setup-actions .nav-button span {
-  font-size: 16px;
+  font-size: 18px;
 }
 .summary-tabs {
   margin-bottom: 12px;
   padding: 4px;
 }
 .summary-tabs button {
-  font-size: 16px;
+  font-size: 18px;
   min-height: 40px;
 }
 .summary-sections > section {
@@ -306,7 +306,7 @@ body:has(.setup-shell) #app {
   }
   .setup-header {
     padding: 8px 12px;
-    font-size: 16px;
+    font-size: 18px;
     flex-wrap: nowrap;
   }
   .setup-form {
@@ -316,26 +316,26 @@ body:has(.setup-shell) #app {
     margin-bottom: 10px;
   }
   .setup-intro p {
-    font-size: 16px;
+    font-size: 18px;
   }
   .setup-step--class .setup-fields,
-.setup-step--limits .setup-fields {
+  .setup-step--limits .setup-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .setup-fields {
     gap: 10px;
   }
   .setup-field > label,
-.setup-field > legend {
-    font-size: 16px;
+  .setup-field > legend {
+    font-size: 18px;
   }
   .field-help {
-    font-size: 16px;
+    font-size: 18px;
     margin: 3px 0 5px;
   }
   .setup-field input[type='text'],
-.setup-field textarea {
-    font-size: 16px;
+  .setup-field textarea {
+    font-size: 18px;
     padding: 7px;
   }
   .radio-cards {
@@ -344,29 +344,29 @@ body:has(.setup-shell) #app {
   }
   .radio-cards label {
     padding: 6px;
-    font-size: 16px;
+    font-size: 18px;
     min-height: 38px;
   }
   .unsure {
-    font-size: 16px !important;
+    font-size: 18px !important;
   }
   .setup-example {
-    font-size: 16px;
+    font-size: 18px;
     padding: 8px;
     gap: 8px;
   }
   .setup-example button {
-    font-size: 16px;
+    font-size: 18px;
   }
   .setup-actions {
     padding-top: 10px;
   }
   .setup-actions > span {
-    font-size: 16px;
+    font-size: 18px;
     color: var(--pc-on-accent);
   }
   .summary-tabs button {
-    font-size: 16px;
+    font-size: 18px;
     padding: 7px 4px;
   }
   .summary-sections > section {
@@ -399,20 +399,20 @@ body:has(.setup-shell) #app {
     overflow-y: auto;
   }
   body:has(.experience),
-body:has(.setup-shell) {
+  body:has(.setup-shell) {
     height: auto;
     min-height: 100dvh;
     overflow: auto;
     display: block;
   }
   body:has(.experience) #app,
-body:has(.setup-shell) #app {
+  body:has(.setup-shell) #app {
     height: auto;
     min-height: 0;
     flex: none;
   }
   .experience,
-.setup-shell {
+  .setup-shell {
     height: auto;
     min-height: 0;
     overflow: visible;
@@ -451,13 +451,13 @@ body:has(.setup-shell) #app {
     margin: 8px 0 14px;
   }
   .board-text,
-.board-quote,
-.facts {
-    font-size: 17px;
+  .board-quote,
+  .facts {
+    font-size: 18px;
     line-height: 1.5;
   }
   .board-note {
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.45;
     margin-top: 14px;
     padding-top: 10px;
@@ -474,7 +474,7 @@ body:has(.setup-shell) #app {
     font-size: 18px;
   }
   .service-flow li > span:last-child {
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.45;
   }
   .speech-bubble {
@@ -502,7 +502,7 @@ body:has(.setup-shell) #app {
     margin-bottom: 8px;
   }
   .speech-bubble p {
-    font-size: 17px;
+    font-size: 18px;
     line-height: 1.5;
   }
   .cast {
@@ -517,7 +517,7 @@ body:has(.setup-shell) #app {
     overflow: hidden;
   }
   .character,
-.character--right {
+  .character--right {
     position: relative;
     inset: auto;
     flex: 0 0 48%;
@@ -526,7 +526,7 @@ body:has(.setup-shell) #app {
     margin: 0;
   }
   .character figcaption {
-    font-size: 16px;
+    font-size: 18px;
     white-space: normal;
     text-align: center;
     max-width: 100%;
@@ -548,7 +548,7 @@ body:has(.setup-shell) #app {
     margin-bottom: 14px;
   }
   .choice {
-    font-size: 17px;
+    font-size: 18px;
     line-height: 1.5;
     padding: 14px;
     gap: 12px;
@@ -559,7 +559,7 @@ body:has(.setup-shell) #app {
     flex-basis: 22px;
   }
   .feedback {
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.5;
     padding: 14px 0;
   }
@@ -572,7 +572,7 @@ body:has(.setup-shell) #app {
     display: block;
     order: 3;
     width: 100%;
-    font-size: 16px;
+    font-size: 18px;
   }
   .scene-actions .primary {
     margin-left: auto;
@@ -582,7 +582,7 @@ body:has(.setup-shell) #app {
     margin-bottom: 16px;
   }
   .handoff p {
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.5;
   }
   body:has(.setup-shell) #app {
@@ -602,48 +602,48 @@ body:has(.setup-shell) #app {
     margin-bottom: 24px;
   }
   .setup-intro p {
-    font-size: 17px;
+    font-size: 18px;
     line-height: 1.5;
   }
   .setup-step--class .setup-fields,
-.setup-step--limits .setup-fields,
-.setup-step--assignment .setup-fields {
+  .setup-step--limits .setup-fields,
+  .setup-step--assignment .setup-fields {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
     gap: 24px;
   }
   .setup-step--assignment .setup-field,
-.summary-section--assignment .setup-field,
-.summary-section--class .summary-sections > section > .setup-field:not(fieldset),
-.summary-section--limits .summary-sections > section > .setup-field:nth-child(2),
-.summary-section--limits .summary-sections > section > .setup-field:nth-child(3) {
+  .summary-section--assignment .setup-field,
+  .summary-section--class .summary-sections > section > .setup-field:not(fieldset),
+  .summary-section--limits .summary-sections > section > .setup-field:nth-child(2),
+  .summary-section--limits .summary-sections > section > .setup-field:nth-child(3) {
     display: block;
     grid-row: auto;
     grid-template-rows: none;
   }
   .setup-field > label,
-.setup-field > legend {
+  .setup-field > legend {
     font-size: 18px;
     line-height: 1.4;
   }
   .field-help {
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.5;
     margin: 6px 0 10px;
   }
   .setup-field input[type='text'] {
-    font-size: 16px;
+    font-size: 18px;
     padding: 12px;
     min-height: 48px;
   }
   .setup-field textarea {
-    font-size: 16px;
+    font-size: 18px;
     padding: 12px;
   }
   .setup-field textarea,
-.setup-step--assignment .setup-field textarea,
-.summary-section--assignment .setup-field textarea {
+  .setup-step--assignment .setup-field textarea,
+  .summary-section--assignment .setup-field textarea {
     height: 180px;
     min-height: 180px;
     resize: vertical;
@@ -658,7 +658,7 @@ body:has(.setup-shell) #app {
   .radio-cards label {
     min-height: 48px;
     padding: 10px;
-    font-size: 16px;
+    font-size: 18px;
   }
   .unsure {
     margin-top: 12px;
@@ -694,12 +694,12 @@ body:has(.setup-shell) #app {
   }
   .summary-tabs button {
     min-height: 48px;
-    font-size: 17px;
+    font-size: 18px;
     padding: 10px;
   }
   .summary-section--class .summary-sections > section,
-.summary-section--limits .summary-sections > section,
-.summary-section--assignment .summary-sections > section {
+  .summary-section--limits .summary-sections > section,
+  .summary-section--assignment .summary-sections > section {
     display: block;
     grid-template-columns: none;
     grid-template-rows: none;
@@ -709,20 +709,20 @@ body:has(.setup-shell) #app {
     margin-bottom: 20px;
   }
   .summary-section--class .summary-sections .setup-field + .setup-field,
-.summary-section--limits .summary-sections .setup-field + .setup-field,
-.summary-section--assignment .summary-sections .setup-field + .setup-field {
+  .summary-section--limits .summary-sections .setup-field + .setup-field,
+  .summary-section--assignment .summary-sections .setup-field + .setup-field {
     margin-top: 24px;
   }
 }
 @media (min-width: 601px) and (max-width: 1180px) {
   .board-text,
-.board-quote,
-.facts,
-.speech-bubble p,
-.choice,
-.setup-field input[type='text'],
-.setup-field textarea,
-.setup-intro p {
+  .board-quote,
+  .facts,
+  .speech-bubble p,
+  .choice,
+  .setup-field input[type='text'],
+  .setup-field textarea,
+  .setup-intro p {
     font-size: 18px;
   }
   .classroom {
@@ -738,16 +738,16 @@ body:has(.setup-shell) #app {
 }
 @media (max-width: 360px) {
   .cast,
-.character,
-.character--right {
+  .character,
+  .character--right {
     height: 200px;
   }
   .scene-actions .primary,
-.setup-actions .primary {
+  .setup-actions .primary {
     margin-left: 0;
   }
   .scene-actions,
-.setup-actions {
+  .setup-actions {
     justify-content: space-between;
   }
   .setup-actions .nav-button {
@@ -840,29 +840,29 @@ body:has(.setup-shell) #app {
     font-size: 32px;
   }
   .setup-main .setup-intro p {
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.2;
   }
   .setup-main .setup-fields {
     gap: 8px;
   }
   .setup-main .setup-field > label,
-.setup-main .setup-field > legend {
-    font-size: 16px;
+  .setup-main .setup-field > legend {
+    font-size: 18px;
     line-height: 1.2;
   }
   .setup-main .setup-field .field-help {
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.2;
     margin: 3px 0 5px;
   }
   .setup-main .setup-field input[type='text'],
-.setup-main .setup-field textarea {
+  .setup-main .setup-field textarea {
     padding: 6px 8px;
   }
   .setup-step--class .setup-fields,
-.setup-step--time .setup-fields,
-.setup-step--limits .setup-fields {
+  .setup-step--time .setup-fields,
+  .setup-step--limits .setup-fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto;
@@ -871,12 +871,12 @@ body:has(.setup-shell) #app {
     grid-column: 1 / -1;
   }
   .setup-step--class .radio-cards,
-.setup-step--limits .radio-cards {
+  .setup-step--limits .radio-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 5px;
   }
   .setup-step--class .radio-cards label,
-.setup-step--limits .radio-cards label {
+  .setup-step--limits .radio-cards label {
     min-height: 34px;
     padding: 5px;
   }
@@ -918,7 +918,7 @@ body:has(.setup-shell) #app {
   .summary-tabs button {
     min-height: 32px;
     padding: 2px 4px;
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.1;
   }
   .summary-sections h2 {
@@ -929,29 +929,29 @@ body:has(.setup-shell) #app {
     margin-top: 8px;
   }
   .summary-section--class .summary-sections > section,
-.summary-section--limits .summary-sections > section {
+  .summary-section--limits .summary-sections > section {
     gap: 8px;
   }
   .summary-section--class .summary-sections > section > .setup-field,
-.summary-section--limits .summary-sections > section > .setup-field {
+  .summary-section--limits .summary-sections > section > .setup-field {
     display: block;
     grid-row: auto;
     grid-template-rows: none;
     min-width: 0;
   }
   .summary-section--class .summary-sections .radio-cards,
-.summary-section--limits .summary-sections .radio-cards {
+  .summary-section--limits .summary-sections .radio-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 5px;
   }
   .summary-section--class .summary-sections .radio-cards label,
-.summary-section--limits .summary-sections .radio-cards label {
+  .summary-section--limits .summary-sections .radio-cards label {
     min-height: 34px;
     padding: 5px;
   }
   .summary-sections .setup-field > label,
-.summary-sections .setup-field > legend {
-    font-size: 16px;
+  .summary-sections .setup-field > legend {
+    font-size: 18px;
     line-height: 1.2;
   }
   .summary-sections .setup-field .field-help {
@@ -969,9 +969,9 @@ body:has(.setup-shell) #app {
     gap: 6px;
   }
   .summary-section--assignment .setup-field textarea,
-.setup-step--assignment .setup-field textarea,
-.summary-section--time .setup-field textarea,
-.summary-section--requirements .setup-field textarea {
+  .setup-step--assignment .setup-field textarea,
+  .summary-section--time .setup-field textarea,
+  .summary-section--requirements .setup-field textarea {
     height: 10dvh;
     min-height: 64px;
   }
@@ -995,10 +995,10 @@ body:has(.setup-shell) #app {
     height: 44px;
     min-height: 44px;
     padding: 6px 8px;
-    font-size: 16px;
+    font-size: 18px;
   }
   .setup-shell .setup-actions .nav-button > span {
-    font-size: 16px;
+    font-size: 18px;
   }
 }
 body[data-app-view] .setup-shell .setup-header {
@@ -1012,14 +1012,14 @@ body[data-app-view] .setup-shell .setup-header strong {
   font-weight: 600;
 }
 body[data-app-view] .setup-shell .setup-intro h1 {
-  font-family: Georgia,'Times New Roman',serif;
+  font-family: Georgia, 'Times New Roman', serif;
   font-weight: 400;
-  letter-spacing: -.7px;
+  letter-spacing: -0.7px;
 }
 body[data-app-view='play'] .setup-shell .summary-sections > section {
   background: transparent;
 }
-body[data-app-view='play'] .setup-shell .setup-field :is(input[type='text'],textarea,select) {
+body[data-app-view='play'] .setup-shell .setup-field :is(input[type='text'], textarea, select) {
   border-radius: 3px;
 }
 body[data-app-view='play'] .setup-shell .summary-tabs {

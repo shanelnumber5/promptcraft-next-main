@@ -10,4 +10,8 @@ export function applySuggestedDraft(state, suggestion) {
   state.design.reason = suggestion.reason;
   state.design.sourceDirections = state.teacher.directions;
   state.finalCheck = finalCheckDefaults();
+  if (state.creative?.review) {
+    state.creative.review.perspectivesComplete = false;
+    state.creative.review.offeredMaya = '';
+  }
 }

@@ -27,6 +27,8 @@ const tests = [
   'scenario-studio',
   'opening-route',
   'narration',
+  'viewport-layout',
+  'round-two',
 ];
 for (const name of tests) {
   const result = spawnSync(

@@ -6,7 +6,7 @@ body[data-app-view] {
   background: #fff;
   color: #1e2d59;
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.5;
 }
 body[data-app-view]:not([data-app-view='']) {
@@ -206,7 +206,7 @@ body[data-app-view]:not([data-app-view='']) > header.app-header .brand strong {
   font-size: 24px;
 }
 body[data-app-view]:not([data-app-view='']) > header.app-header .brand small {
-  font-size: 16px;
+  font-size: 18px;
 }
 body[data-app-view]:not([data-app-view='']) > header.app-header .brand > img {
   width: 40px;
@@ -221,7 +221,7 @@ body[data-app-view] > .app-footer {
   gap: 24px 48px;
   align-items: center;
   font:
-    400 16px/1.5 Arial,
+    400 18px/1.5 Arial,
     Helvetica,
     sans-serif;
 }
@@ -296,7 +296,7 @@ body[data-app-view] .info-sidebar button {
   border: 0 !important;
   border-radius: 0;
   padding: 12px 0;
-  font-size: 16px;
+  font-size: 18px;
 }
 body[data-app-view] .info-sidebar button[aria-current] {
   font-weight: 700;
@@ -373,8 +373,7 @@ body[data-app-view]
   outline: 3px solid white !important;
   outline-offset: -3px;
 }
-body[data-app-view] .dropdown > button[data-dropdown-toggle],
-body[data-app-view] #app #workspace-panel .studio-secondary-actions .dropdown > button {
+body[data-app-view] .dropdown > button[data-dropdown-toggle] {
   border: 0 !important;
   border-radius: 0;
   background: transparent !important;
@@ -425,7 +424,7 @@ body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs button[ari
   text-underline-offset: 8px;
 }
 body[data-app-view='workspace'] #app .studio-stage-number {
-  font-size: 16px;
+  font-size: 18px;
 }
 body[data-app-view='workspace'] #app #workspace-panel .workspace-section-frame {
   border: 0;
@@ -475,23 +474,7 @@ body[data-app-view='workspace'] #app #workspace-panel .design-page-fields {
   padding: 8px var(--editorial-gutter) 24px 24px;
   background: #fff;
 }
-body[data-app-view='workspace'] #app #workspace-panel .workspace-action-bar {
-  border: 0;
-  border-radius: 0;
-  background: #fff;
-}
-body[data-app-view='workspace']
-  #app
-  #workspace-panel
-  :is(.studio-secondary-actions, .studio-navigation) {
-  background: #fff;
-  border: 0;
-  padding-inline: 24px var(--editorial-gutter);
-}
-body[data-app-view='workspace'] #app #workspace-panel .studio-navigation {
-  min-height: 64px;
-  padding-block: 8px;
-}
+
 body[data-app-view='workspace'] #app #workspace-panel .workspace-page button:not(.primary) {
   border: 0 !important;
   border-radius: 0;
@@ -777,12 +760,7 @@ body[data-app-view] ::selection {
   body[data-app-view='workspace'] #app #workspace-panel .design-page-fields {
     padding: 8px 24px 24px;
   }
-  body[data-app-view='workspace']
-    #app
-    #workspace-panel
-    :is(.studio-secondary-actions, .studio-navigation) {
-    padding-inline: 24px;
-  }
+
   body[data-app-view='lab'] .lab-card {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
@@ -1123,11 +1101,7 @@ body[data-app-view] dialog.maya-dialog {
   border-radius: 0;
   box-shadow: none;
 }
-body[data-app-view] dialog.guide-preview {
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
+
 body[data-app-view] dialog.maya-dialog .maya-stage {
   background: #1e2d59;
 }

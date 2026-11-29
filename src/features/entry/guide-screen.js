@@ -59,10 +59,10 @@ export function mountCourseGuide(app, storage = window.localStorage) {
   app.querySelector('[data-guide-notice]').textContent = [notice, workspace.error]
     .filter(Boolean)
     .join(' ');
-  app.addEventListener('click', (event) => {
+  app.addEventListener('click', async (event) => {
     const button = event.target.closest('[data-guide-index]');
     if (!button) return;
-    openGuidePreview(entries[Number(button.dataset.guideIndex)].state, app);
+    await openGuidePreview(entries[Number(button.dataset.guideIndex)].state, app);
     document
       .querySelector('.guide-preview')
       ?.addEventListener('close', () => button.focus(), { once: true });

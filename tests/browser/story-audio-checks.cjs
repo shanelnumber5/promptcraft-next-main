@@ -58,18 +58,18 @@ module.exports = async ({
       const before = await evaluate(saves);
       assert.equal(
         await evaluate(
-          'document.querySelectorAll(".home-path--story,.home-path--workspace").length',
+          '[...document.querySelectorAll(".reference-path")].filter(link=>["1","2"].includes(link.dataset.homePlate)).length',
         ),
         2,
       );
       assert(
         await evaluate(
-          '!!document.querySelector(".home-classroom img[src*=maya]") && !!document.querySelector(".home-classroom img[src*=pixel]")',
+          '!!document.querySelector(".reference-art--cast img[src*=maya]") && !!document.querySelector(".reference-art--cast img[src*=pixel]")',
         ),
       );
       await accessibleScreen(device + '-returning-home');
       await shot(device + '-' + phase + '-returning-home');
-      await keyboardReach('a.home-path--story');
+      await keyboardReach('a.reference-path[data-home-plate="1"]');
       await key('Enter', 'Enter', 13);
       await waitFor('!!document.querySelector(".speech-bubble")');
       const geometry = await evaluate(`(()=>{

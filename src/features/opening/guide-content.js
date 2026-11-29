@@ -17,14 +17,14 @@ function lemonadeExample() {
 
 function scenarioGuidance() {
   const lessons = discussionOpening.scenes.filter((scene) => scene.choice);
-  return `<section><h2>Adapt the teaching moves</h2><p>${e(discussionOpening.endNote)}</p>${lessons
+  return `<section><h2>Adapt the teaching moves</h2><p>${e(discussionOpening.endNote)}</p><div class="teaching-moves">${lessons
     .map((scene) => {
       const response = scene.choice.options.find((option) => option.correct);
-      return `<h3>${e(scene.title)}</h3><p>${e(scene.choice.question)}</p><blockquote>${e(response.label)}</blockquote><p>${e(response.feedback)}</p>`;
+      return `<article><h3>${e(scene.title)}</h3><blockquote>${e(response.label)}</blockquote><p>${e(response.feedback)}</p></article>`;
     })
     .join(
       '',
-    )}<h3>Plan the transfer to your course</h3><ul><li>Choose a decision that calls for evidence and reasoning.</li><li>Give students shared facts, a manageable task, and a specific purpose for peer input.</li><li>Require students to explain how they used the contribution to revise or defend their decision.</li><li>Look for the connection between the concern, decision, and reasons when reviewing student work.</li></ul></section>`;
+    )}</div><h3>Plan the transfer to your course</h3><ul><li>Choose a decision that calls for evidence and reasoning.</li><li>Give students shared facts, a manageable task, and a specific purpose for peer input.</li><li>Require students to explain how they used the contribution to revise or defend their decision.</li><li>Look for the connection between the concern, decision, and reasons when reviewing student work.</li></ul></section>`;
 }
 
 export function scenarioGuideSections() {

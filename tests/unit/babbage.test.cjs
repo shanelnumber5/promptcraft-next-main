@@ -103,12 +103,10 @@ const assert = require('node:assert/strict');
     '../../src/features/design/loading.js'
   );
   assert.ok(
-    renderLoading({ stage: 'waiting', intent: 'revise' }, false).includes('aria-valuemax="4"'),
-    'Progress counts four observed request stages, not an invented percentage',
+    !renderLoading({ stage: 'waiting', intent: 'revise' }, false).includes('aria-valuenow'),
+    'Analysis is indeterminate rather than displaying an invented percentage',
   );
-  assert.ok(
-    renderLoading({ stage: 'complete', intent: 'revise' }, false).includes('aria-valuenow="4"'),
-  );
+  assert.ok(renderLoading({ stage: 'complete', intent: 'revise' }, false).includes('Ready'));
   const attributes = new Map(),
     note = {},
     heading = {},
@@ -126,10 +124,10 @@ const assert = require('node:assert/strict');
           : heading,
   };
   updateLoadingStage(root, 'received');
-  assert.equal(attributes.get('aria-valuenow'), '3');
+  assert.equal(attributes.has('aria-valuenow'), false);
   assert.match(note.textContent, /Response received/);
   updateLoadingStage(root, 'complete');
-  assert.equal(attributes.get('aria-valuenow'), '4');
+  assert.equal(attributes.has('aria-valuenow'), false);
   assert.equal(note.textContent, 'Ready');
   const state = initialState(scenario);
   state.teacher.directions = 'Choose a recommendation; keep the rubric.';

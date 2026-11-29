@@ -17,9 +17,9 @@ Both routes use **Explore → Build → Review**. Explore offers three possibili
 
 Review starts the first Babbage check automatically; subsequent checks are educator controlled. Maya and Pixel offer perspectives and questions to clarify. Teaching-note proposals change your saved wording only when you accept them. Complete the final checks to save the approved version, preview or download the guide, and finish with Pixel.
 
-**Help** contains the same ordered page links on every route, **Project** backup/import, resources, reset, and the current task's **Activity tools**; the guide library uses **Guide options**. Explore → Build → Review remains the main task navigation, with quieter section links and predictable Back/Continue controls. AI-use choices and the optional rubric preference stay inside Build. Rubric review and editing share the Review screen, without opening automatically over Final checks. Scenario and Workspace saves are independent. Use project backup to move work between browsers or addresses. Existing saved-project keys and validation remain compatible. Scenario uses `promptcraft_next_opening_v1` plus `promptcraft_scenario_studio_v1`; Workspace uses `promptcraft_assignment_workspace_v1`. Browser addresses have separate local storage.
+**Help** contains the same ordered page links on every route, **Project** backup/import, resources, reset, and the current task's **Activity tools**; the guide library uses **Guide options**. Explore → Build → Review remains the main task navigation, with quieter section links and predictable Back/Continue controls. Review has four numbered links. Entering Rubric creates it automatically; subsequent direction changes update it in the background without interrupting the editor. Each criterion has its own editing page. Start over is available in Review, the completion screen, and Help, with confirmation. Scenario and Workspace saves are independent. Use project backup to move work between browsers or addresses. Existing saved-project keys and validation remain compatible. Scenario uses `promptcraft_next_opening_v1` plus `promptcraft_scenario_studio_v1`; Workspace uses `promptcraft_assignment_workspace_v1`. Browser addresses have separate local storage.
 
-The [editorial visual system](docs/editorial-design-20261119.md) uses full-bleed color and imagery, oversized Georgia headings, Arial body text, and plain numbered navigation. Cards, outer frames, rounded panels, shadows, eyebrow labels, and decorative menu arrows are removed.
+The [editorial visual system](docs/editorial-design-20261119.md) uses full-bleed color and imagery and plain numbered navigation. The current typography uses locally hosted Fraunces headings and Manrope body text, with Georgia and system sans-serif fallbacks. Text is at least 18px. Cards, outer frames, rounded panels, shadows, eyebrow labels, and decorative menu arrows are removed.
 
 ## AI and privacy
 
@@ -29,14 +29,16 @@ The browser uses the existing backend at `https://promptcraft-discussion.netlify
 
 ## Checks
 
-- `npm run test:unit`: 25 offline suites; unmocked global fetch is blocked.
+- `npm run test:unit`: 27 offline suites; unmocked global fetch is blocked.
 - `node tests/browser/story-audio.test.cjs`: keyboard story entry, replay preservation, and narration controls; speech output is mocked.
 - `node tests/browser/menu-navigation.test.cjs`: keyboard dropdowns, full-bleed home layout, saved-work entry, and no-scroll checks at six sizes.
 - `npm test`: offline suites plus local static-server checks.
 - `npm run test:browser`: shared Scenario and Workspace browser fixtures.
 - `npm run test:lab`: Idea Lab browser fixtures.
 - `npm run test:accessibility`: public-page layout, contrast, ARIA, skip-link and dialog keyboard checks at four viewport sizes.
-- `npm run test:screens`: all information topics, story scenes/choices, studio states, dialogs and Idea Lab details at six viewport sizes, with screenshots and layout/contrast audits.
+- `npm run test:screens`: all information topics, story scenes/choices, studio states, dialogs and Idea Lab details at ten viewport sizes, with screenshots and layout/contrast audits. Checks include actual button visibility and separation between content and navigation.
+- `npm run test:responsive`: resize an open activity and guide across desktop, phone, landscape and a 200% equivalent viewport; check long content and saved-work preservation.
+- `npm run test:round-two`: answer states, board spacing, automatic rubric refresh, paged comparisons, animated analysis and reduced motion, standalone guide/print layout, restored feedback checkpoints, and confirmed reset.
 
 Browser checks require installed Chrome or `PC_CHROME_EXECUTABLE`. They use mocked AI and temporary browser profiles. Set `PC_BROWSER_DEVICE` for selected Idea Lab viewports, or `PC_BROWSER_OUTPUT` for a screenshot destination. See the [responsiveness and accessibility review](docs/responsiveness-accessibility-20261101.md) for coverage and limitations. Live AI quality must be reviewed separately.
 
@@ -51,6 +53,10 @@ Prettier is the only development dependency. `npm run format` and `npm run forma
 Type `good`, `bad`, `joke`, or `test` into the subject or starting-directions field to load a development example. This replaces the current route’s activity, retains the previous draft as the earlier version, makes no request at the moment of filling, and does not approve the activity. Subsequent AI actions use the normal connection. `?mockBabbage=1` enables labeled Dev simulation.
 
 ## Maintenance
+
+Studio footer and guide-preview layout belong in `src/styles/responsive-layout.css`. Their previous rules were removed from the feature stylesheets. Footer rows size to their contents; save status and actions have separate grid positions, and content scrolls above the footer. Viewport listeners share one animation-frame scheduler and account for the visual viewport when the keyboard opens.
+
+Story composition belongs in `src/styles/story-layout.css`; comparison pages and rubric editing belong in `src/styles/studio-pages.css`. Long notes and drafts use the shared `reading-sections.js` pager. Rubric requests use an independent cancellable controller that rejects stale responses. Guide preview and download share the single `src/features/design/guide-styles.js` stylesheet, with embedded fonts for offline use and a single-column print layout.
 
 The browser uses optimized WebP artwork and `babbage-mark-small.svg`; original PNGs and the original embedded-PNG SVG remain as sources. To regenerate the optimized copies with Google's WebP tools, run `node scripts/optimize-images.cjs /path/to/cwebp`. Run `node scripts/check-image-assets.cjs /path/to/dwebp` to decode every optimized image and report download savings. These tools are only needed when changing artwork; deployment has no image-processing dependency. Character expressions preload with two low-priority downloads at a time and reuse decoded images during dialogue.
 

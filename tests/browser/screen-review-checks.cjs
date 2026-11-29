@@ -11,21 +11,66 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
     await evaluate('window.scrollTo(0,0)');
     await evaluate('Promise.all([...document.images].map(image=>image.decode().catch(()=>{})))');
     if (label.includes('-public-') || label.endsWith('-guide-empty')) {
-      assert(await evaluate(`(()=>{const header=document.querySelector('.app-header');const visible=[...header.querySelectorAll('.brand,.public-navigation,.public-page-chooser')].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);return visible.every((r,i)=>visible.slice(i+1).every(other=>r.right<=other.left+1||other.right<=r.left+1||r.bottom<=other.top+1||other.bottom<=r.top+1));})()`), label + ': public navigation does not overlap the brand or chooser');
+      assert(
+        await evaluate(
+          `(()=>{const header=document.querySelector('.app-header');const visible=[...header.querySelectorAll('.brand,.public-navigation,.public-page-chooser')].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);return visible.every((r,i)=>visible.slice(i+1).every(other=>r.right<=other.left+1||other.right<=r.left+1||r.bottom<=other.top+1||other.bottom<=r.top+1));})()`,
+        ),
+        label + ': public navigation does not overlap the brand or chooser',
+      );
     }
     if (label.includes('-story-') || label.includes('-closing-')) {
-      assert(await evaluate(`(()=>{const toolbar=document.querySelector('.story-toolbar');if(!toolbar)return true;const bounds=toolbar.getBoundingClientRect();return [...toolbar.querySelectorAll('button')].every(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>=44&&r.left>=bounds.left&&r.right<=bounds.right+1&&r.top>=bounds.top&&r.bottom<=bounds.bottom+1;});})()`), label + ': narration controls remain visible inside the toolbar');
+      assert(
+        await evaluate(
+          `(()=>{const toolbar=document.querySelector('.story-toolbar');if(!toolbar)return true;const bounds=toolbar.getBoundingClientRect();return [...toolbar.querySelectorAll('button')].every(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>=44&&r.left>=bounds.left&&r.right<=bounds.right+1&&r.top>=bounds.top&&r.bottom<=bounds.bottom+1;});})()`,
+        ),
+        label + ': narration controls remain visible inside the toolbar',
+      );
     }
     if (label.includes('-studio-')) {
-      assert(await evaluate(`(()=>{const bar=document.querySelector('.workspace-action-bar'),nav=bar?.querySelector('.studio-navigation');if(!nav)return true;const s=getComputedStyle(bar);return Math.abs(nav.getBoundingClientRect().width-(bar.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)))<2;})()`), label + ': task navigation spans the action bar');
-      assert(await evaluate(`(()=>{const header=document.querySelector('.app-header'),app=document.getElementById('app'),tabs=document.querySelector('.workspace-tabs');return [header,app,tabs].filter(Boolean).every(el=>Math.abs(el.getBoundingClientRect().right-innerWidth)<1);})()`), label + ': Studio chrome reaches the viewport edge without a reserved scrollbar strip');
-      assert(await evaluate(`(()=>{const nav=document.querySelector('.studio-navigation');if(!nav)return true;const bounds=nav.getBoundingClientRect();return [...nav.querySelectorAll('button')].every(el=>{const r=el.getBoundingClientRect();return r.left>=bounds.left-1&&r.right<=bounds.right+1;});})()`), label + ': Back and Continue stay inside the task navigation');
+      const actionLayout = await evaluate(
+        `(()=>{const bar=document.querySelector('.workspace-action-bar'),nav=bar?.querySelector('.studio-navigation');if(!nav)return null;const s=getComputedStyle(bar);return {bar:bar.getBoundingClientRect().toJSON(),nav:nav.getBoundingClientRect().toJSON(),padding:[s.paddingLeft,s.paddingRight],width:bar.clientWidth,navCSS:getComputedStyle(nav).cssText,barDisplay:s.display,navDisplay:getComputedStyle(nav).display};})()`,
+      );
+      assert(
+        !actionLayout ||
+          Math.abs(
+            actionLayout.nav.width -
+              (actionLayout.width -
+                parseFloat(actionLayout.padding[0]) -
+                parseFloat(actionLayout.padding[1])),
+          ) < 2,
+        label + ': task navigation spans the action bar ' + JSON.stringify(actionLayout),
+      );
+      assert(
+        await evaluate(
+          `(()=>{const header=document.querySelector('.app-header'),app=document.getElementById('app'),tabs=document.querySelector('.workspace-tabs');return [header,app,tabs].filter(Boolean).every(el=>Math.abs(el.getBoundingClientRect().right-innerWidth)<1);})()`,
+        ),
+        label + ': Studio chrome reaches the viewport edge without a reserved scrollbar strip',
+      );
+      assert(
+        await evaluate(
+          `(()=>{const nav=document.querySelector('.studio-navigation');if(!nav)return true;const bounds=nav.getBoundingClientRect();return [...nav.querySelectorAll('button')].every(el=>{const r=el.getBoundingClientRect();return r.left>=bounds.left-1&&r.right<=bounds.right+1;});})()`,
+        ),
+        label + ': Back and Continue stay inside the task navigation',
+      );
     }
-    if(label.includes('-public-home-')) {
-      assert(await evaluate(`(()=>{const frame=document.querySelector('.home-studio').getBoundingClientRect();return [...document.querySelectorAll('.home-choices a')].every(link=>{const r=link.getBoundingClientRect();return r.top>=frame.top && r.bottom<=frame.bottom && r.left>=frame.left && r.right<=frame.right;});})()`),'Main menu links remain inside the unclipped menu surface');
+    if (label.includes('-public-home-')) {
+      assert(
+        await evaluate(
+          `(()=>{const frame=document.querySelector('.home-studio').getBoundingClientRect();return [...document.querySelectorAll('.home-choices a')].every(link=>{const r=link.getBoundingClientRect();return r.top>=frame.top && r.bottom<=frame.bottom && r.left>=frame.left && r.right<=frame.right;});})()`,
+        ),
+        'Main menu links remain inside the unclipped menu surface',
+      );
     }
-    if(label.startsWith('landscape-') && (label.includes('-story-') || label.includes('-closing-'))) {
-      assert(await evaluate(`(()=>{const nav=document.querySelector('.scene-actions').getBoundingClientRect(),audio=document.querySelector('.story-toolbar').getBoundingClientRect();return audio.height>0 && audio.top>=0 && nav.top>=0 && nav.bottom<=innerHeight+1;})()`),'Landscape keeps story audio and Back/Continue in view');
+    if (
+      label.startsWith('landscape-') &&
+      (label.includes('-story-') || label.includes('-closing-'))
+    ) {
+      assert(
+        await evaluate(
+          `(()=>{const nav=document.querySelector('.scene-actions').getBoundingClientRect(),audio=document.querySelector('.story-toolbar').getBoundingClientRect();return audio.height>0 && audio.top>=0 && nav.top>=0 && nav.bottom<=innerHeight+1;})()`,
+        ),
+        'Landscape keeps story audio and Back/Continue in view',
+      );
     }
     if (label.endsWith('-dialog-maya-reading') || label.endsWith('-dialog-pixel')) {
       const navVisible = await evaluate(
@@ -42,6 +87,21 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
         label + ': AI choices do not overlap rubric preference',
       );
     if (label.includes('-studio-') && !label.endsWith('restore-error')) {
+      const controls = await evaluate(`(() => {
+        const bar = document.querySelector('.workspace-action-bar');
+        const fields = document.querySelector('.workspace-page > .design-page-fields');
+        const bounds = bar.getBoundingClientRect();
+        const problems = [];
+        for (const button of bar.querySelectorAll('.studio-navigation button')) {
+          const r = button.getBoundingClientRect();
+          if (!r.width || r.height < 44 || r.left < bounds.left || r.right > bounds.right + 1 || r.top < bounds.top || r.bottom > bounds.bottom + 1 || r.bottom > innerHeight + 1)
+            problems.push('Unreachable action: ' + button.textContent.trim());
+        }
+        if (fields.getBoundingClientRect().bottom > bounds.top + 1) problems.push('Fields overlap navigation: '+JSON.stringify([...document.querySelector('.workspace-page').children].map(el=>({class:el.className,rect:el.getBoundingClientRect().toJSON(),minHeight:getComputedStyle(el).minHeight,height:getComputedStyle(el).height,padding:getComputedStyle(el).padding})))) ;
+        return problems;
+      })()`);
+      if (controls.length) await shot(label + '-content-failure');
+      assert.deepEqual(controls, [], label + ': visible touch targets and separate content');
       const navigation = await evaluate(
         `(()=>{const nav=document.querySelector('.studio-navigation');if(!nav)return {visible:true};const r=nav.getBoundingClientRect();return {visible:r.top>=0 && r.bottom<=innerHeight+1,footer:r.toJSON(),height:innerHeight,shell:document.querySelector('.workspace-shell').getBoundingClientRect().toJSON(),header:document.querySelector('.app-header').getBoundingClientRect().toJSON(),app:document.getElementById('app').getBoundingClientRect().toJSON(),appCSS:{padding:getComputedStyle(document.getElementById('app')).padding,margin:getComputedStyle(document.getElementById('app')).margin},shellCSS:{padding:getComputedStyle(document.querySelector('.workspace-shell')).padding,margin:getComputedStyle(document.querySelector('.workspace-shell')).margin,minHeight:getComputedStyle(document.querySelector('.workspace-shell')).minHeight},task:document.querySelector('.design-page-heading').getBoundingClientRect().toJSON()};})()`,
       );
@@ -49,6 +109,27 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
       assert(
         navigation.visible,
         label + ': Back/Continue stay visible ' + JSON.stringify(navigation),
+      );
+    }
+    if (label.endsWith('-dialog-guide')) {
+      const guide = await evaluate(`(() => {
+        const dialog = document.querySelector('.guide-preview');
+        const index = dialog.querySelector('.guide-preview-index');
+        const picker = dialog.querySelector('.guide-preview-section-picker');
+        return {sections:index.children.length, options:picker.querySelector('select').options.length,
+          indexVisible:!!index.getBoundingClientRect().width, pickerVisible:!!picker.getBoundingClientRect().width,
+          readingHeight:dialog.querySelector('iframe').getBoundingClientRect().height};
+      })()`);
+      assert.equal(
+        guide.sections,
+        guide.options,
+        label + ': index and picker list the same sections',
+      );
+      assert(
+        guide.sections > 0 &&
+          guide.indexVisible !== guide.pickerVisible &&
+          guide.readingHeight >= 80,
+        label + ': one section control and usable document area ' + JSON.stringify(guide),
       );
     }
     if (label.includes('-studio-build-')) {
@@ -72,6 +153,10 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
     ['small-phone', 320, 568],
     ['short-desktop', 1280, 600],
     ['landscape', 844, 390],
+    ['compact-phone', 360, 640],
+    ['short-phone', 320, 480],
+    ['compact-tablet', 1024, 768],
+    ['wide-desktop', 1920, 1080],
   ].filter(
     ([name]) =>
       !process.env.PC_BROWSER_DEVICE || process.env.PC_BROWSER_DEVICE.split(',').includes(name),
@@ -124,6 +209,7 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
       const state=freshWorkspace();
       Object.assign(state.teacher,{subject:'Introduction to management',learnerLevel:'First-year students',learningGoal:'Evaluate competing evidence and justify a staffing decision.',directions:'Compare two staffing schedules.',aiUse:'No student AI use',workTime:'45 minutes',daysAvailable:'One week',mustStay:'Use the supplied case evidence.'});
       Object.assign(state.design,{sourceDirections:state.teacher.directions,revision:'### Staffing decision\n\n1. Compare two staffing schedules.\n2. Recommend a fair plan using the supplied workplace case.\n3. Explain a tradeoff and how you would check the plan.',previousRevision:'Explain which schedule you prefer and why.',reason:'Students compare evidence, explain a tradeoff, and use feedback to reconsider a choice.'});
+      Object.assign(state.creative.rubric,{requested:true,title:'Staffing decision rubric',criteria:'Evidence\nReasoning\nTradeoffs',basis:state.design.revision,confirmed:true,rows:['Evidence','Reasoning','Tradeoffs'].map((name,index)=>({name,description:'Assess the use of '+name.toLowerCase()+' in the staffing recommendation.',points:index===0?34:33,ratings:['Uses case evidence to justify a clear staffing decision.','Gives some support but leaves the connection to the decision unclear.','Does not yet explain the decision using the supplied case.']}))});
       Object.assign(state.workspace,{instructorPlan:'Ask one question about the evidence before students submit their final plan.',studentContribution:'An evidence-based staffing recommendation.',peerInteraction:'Check a peer’s proposed tradeoff.',creativeCore:'Make the competing priorities visible.'});
       state.creative.directions=['Investigate conflicting evidence','Negotiate competing priorities','Trace a decision’s consequences'].map((title,index)=>({title,description:'Use the supplied workplace case to investigate a consequential staffing decision.',experience:'Compare approaches with a classmate and explain a choice using the evidence.',learning:'Justify a recommendation.',online:'Use an asynchronous board; allow a text alternative.',core:'Protect the distinctive decision structure '+index}));
       state.creative.alternatives=structuredClone(state.creative.directions);

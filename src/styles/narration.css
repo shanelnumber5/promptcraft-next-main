@@ -13,7 +13,7 @@
 .story-identity {
   display: grid;
   gap: 4px;
-  font-size: 16px;
+  font-size: 18px;
 }
 .story-identity strong {
   font:
@@ -38,7 +38,7 @@ body[data-app-view] .story-toolbar .narration-controls button {
   min-height: 44px;
   padding: 8px 12px;
   font:
-    700 16px/1.4 Arial,
+    700 18px/1.4 Arial,
     sans-serif;
   background: #b9e3ff;
   color: #1e2d59;
@@ -52,7 +52,7 @@ body[data-app-view] .story-toolbar .narration-controls button[aria-pressed='true
   flex-basis: 100%;
   color: white;
   font:
-    400 16px/1.4 Arial,
+    400 18px/1.4 Arial,
     sans-serif;
 }
 .story-toolbar :is(a, button):focus-visible {
