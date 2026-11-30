@@ -401,13 +401,47 @@
   min-width: 0;
   max-width: 100%;
 }
-:root:root body[data-app-view] .babbage-engine .engine-gear {
+:root:root body[data-app-view] .babbage-engine--production {
+  --engine-cycle: 4.8s;
+}
+:root:root body[data-app-view] .babbage-engine--production :is(.engine-gear, .engine-rocker) {
   transform-box: view-box;
   transform-origin: 0 0;
-  animation: engine-turn 5s linear infinite;
 }
-:root:root body[data-app-view] .babbage-engine .engine-gear--reverse {
-  animation-direction: reverse;
+:root:root body[data-app-view] .babbage-engine--production .engine-gear {
+  animation: engine-turn var(--engine-cycle) linear infinite;
+}
+:root:root body[data-app-view] .babbage-engine--production .engine-index {
+  animation: engine-index var(--engine-cycle) steps(6, end) infinite;
+}
+:root:root body[data-app-view] .babbage-engine--production .engine-index--alternate {
+  animation-delay: calc(var(--engine-cycle) / -2);
+}
+:root:root body[data-app-view] .babbage-engine--production .engine-rocker {
+  animation: engine-rock var(--engine-cycle) ease-in-out infinite;
+}
+@keyframes engine-index {
+  0%,
+  32% {
+    transform: translateX(0);
+  }
+  58%,
+  100% {
+    transform: translateX(var(--index-travel));
+  }
+}
+@keyframes engine-rock {
+  0%,
+  50%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-2deg);
+  }
+  75% {
+    transform: rotate(2deg);
+  }
 }
 :root:root body[data-app-view] .babbage-progress {
   overflow: hidden;
@@ -517,7 +551,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root:root body[data-app-view] .babbage-engine .engine-gear {
+  :root:root body[data-app-view] .babbage-engine :is(.engine-gear, .engine-index, .engine-rocker) {
     animation: none !important;
   }
   :root:root body[data-app-view] .babbage-progress span {
