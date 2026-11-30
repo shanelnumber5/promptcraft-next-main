@@ -25,6 +25,7 @@ a:focus-visible{outline:3px solid #1e2d59;outline-offset:5px}
 .guide-heading p{max-width:70ch}
 .guide-label{font-size:18px;margin:0}
 .guide-version{font-weight:600}
+.guide-status{display:block;margin:12px 0 20px;font:600 18px/1.5 Manrope,Arial,sans-serif}
 .toc{padding:24px var(--gutter)}
 .toc h2{font-size:24px;margin-bottom:12px}
 .toc ul{display:flex;flex-wrap:wrap;gap:12px 28px;list-style:none;margin:0;padding:0}
@@ -55,14 +56,15 @@ blockquote{font:400 24px/1.4 Fraunces,Georgia,serif;margin:20px 0}
 .teaching-moves,.guide-sources ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;list-style:none;padding:0;margin:20px 0}
 .teaching-moves h3{margin-top:0}
 .teaching-moves blockquote{font:18px/1.5 Manrope,Arial,sans-serif}
-.guide-sources li{margin:0}
+.guide-sources li{margin:0;display:grid;grid-template-rows:subgrid;grid-row:span 3;gap:12px}
 .guide-sources li>a{font-weight:700}
 .guide-sources li span{display:block;margin:12px 0}
 .guide-conversation-notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .assignment-rubric{width:100%;table-layout:fixed;border-collapse:collapse;font:18px/1.5 Manrope,Arial,sans-serif}
 .assignment-rubric caption{text-align:left;font:700 24px/1.2 Fraunces,Georgia,serif;margin:16px 0}
 .assignment-rubric th,.assignment-rubric td{width:25%;padding:12px;vertical-align:top;text-align:left;border:0;overflow-wrap:anywhere}
-.assignment-rubric thead th{border-bottom:2px solid #d98f06}
+.assignment-rubric thead th{background:#1e2d59;color:#fff;border-bottom:2px solid #d98f06}
+.assignment-rubric tbody :is(th,td){border-bottom:1px solid #1e2d5930}
 .rubric-score{display:block;font-weight:700;margin-bottom:12px}
 .rubric-download{margin:16px 0}
 body[data-guide-preview]{background:#f6f1e7}

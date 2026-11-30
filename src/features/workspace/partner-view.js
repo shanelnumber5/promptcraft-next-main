@@ -60,7 +60,7 @@ export function renderPartner(state, ai, page, preview, ui = {}) {
   } else if (ai.suggestion) {
     content = `<div class="draft-comparison"><section aria-labelledby="your-draft-heading"><h3 id="your-draft-heading">Your draft</h3>${renderReadingSections(state.design.revision || state.teacher.directions, ui.yourDraftPage, 'yourDraftPage', { label: 'Your draft sections' })}</section><section aria-labelledby="babbage-draft-heading"><h3 id="babbage-draft-heading">Babbage’s draft</h3><div data-suggestion-preview>${renderReadingSections(ai.suggestion.revision, ui.suggestionPage, 'suggestionPage', { label: 'Babbage draft sections' })}</div></section></div>`;
     actions =
-      '<button type="button" class="primary" data-action="apply-ai">Use this draft</button><button type="button" data-action="dismiss-ai">Keep mine</button><button type="button" data-partner-page="rationale">Design reasoning</button>';
+      '<button type="button" class="primary" data-action="apply-ai">Use this draft</button><button type="button" data-action="dismiss-ai">Keep mine</button>';
   } else if (offline) {
     content =
       '<h3>You can keep designing.</h3><p>Babbage is unavailable right now. Continue with your idea in Build, or try the connection again.</p>';
@@ -157,7 +157,7 @@ export function renderPartner(state, ai, page, preview, ui = {}) {
         '<button type="button" data-workspace-panel="reason">Review current draft</button>';
   }
   const inlineActions = Boolean(
-    ai.suggestion || state.workspace.selectedDirection || feedbackMessage,
+    ai.suggestion || state.workspace.selectedDirection || feedbackMessage || offline,
   );
   if (inlineActions && !ai.pending) {
     const inline = `<div class="partner-inline-actions">${actions}</div>${renderWorkspaceDisclosure(state)}`;
@@ -186,17 +186,17 @@ export function renderPartner(state, ai, page, preview, ui = {}) {
             : 'Explore with Babbage',
       titleId: 'ai-title',
       titleClass: 'workspace-build-title',
-      className: `workspace-context partner-card ai-panel${welcome ? ' partner-card--welcome' : ''}${ai.suggestion ? ' partner-card--comparison' : feedbackMessage ? ' partner-card--notes' : state.workspace.selectedDirection ? ' partner-card--chosen' : ''}`,
+      className: `workspace-context partner-card ai-panel${welcome || offline ? ' partner-card--welcome' : ''}${ai.suggestion ? ' partner-card--comparison' : feedbackMessage ? ' partner-card--notes' : state.workspace.selectedDirection ? ' partner-card--chosen' : ''}`,
       headingClass: 'partner-heading ai-panel-heading',
       headingExtra:
-        (welcome
+        (welcome || offline
           ? '<figure class="studio-welcome-engine" aria-hidden="true"><svg viewBox="0 0 480 430"><image href="assets/people/babbage-engine-repaired.webp" x="8" y="-110" width="464" height="657"/></svg></figure>'
           : renderBabbagePresence()) +
         (dev ? '<p class="partner-mode">Sample simulation · no AI call</p>' : ''),
       content: `${welcome || inlineActions ? '' : renderWorkspaceDisclosure(state)}${renderBabbageCameo(state, status)}<p class="ai-status" role="status" aria-live="polite">${e(status)}</p>${feedback}${content}`,
       bodyClass: 'partner-content',
       actions,
-      next,
+      next: inlineActions ? '' : next,
       back: previous,
       step: 'Explore · Stage 1 of 3',
       actionClass: 'partner-actions',

@@ -2,6 +2,7 @@ import { savedFeedbackNotes } from './feedback-conversation.js';
 import { renderRubricTable, rubricCSV, rubricForState } from '../workspace/rubric.js';
 import { renderGuideHelp } from '../../shared/guide-help.js';
 import { guideStyles, guideFontStyles } from './guide-styles.js';
+import { embeddedGuideFontData } from './guide-font-data.js';
 import { renderAssignmentDirections } from '../../shared/directions.js';
 import { teacherSetup } from '../setup/content.js';
 import { escapeHTML as e } from '../../shared/html.js';
@@ -9,28 +10,10 @@ import { scenarioGuideSections } from '../opening/guide-content.js';
 import { designRoute } from '../workspace/routes.js';
 import { designEvidence, renderDesignRationale } from '../../shared/design-evidence.js';
 
-let embeddedFonts = '',
-  fontPromise;
+const embeddedFonts = guideFontStyles(embeddedGuideFontData);
+// Kept async for callers; the standalone theme is now available before any fetch.
 export function prepareGuideFonts() {
-  return (fontPromise ??= Promise.all(
-    ['fraunces', 'manrope'].map(async (name) => {
-      const response = await fetch(new URL(`../../../assets/fonts/${name}.ttf`, import.meta.url), {
-        signal: AbortSignal.timeout(10000),
-      });
-      if (!response.ok) throw Error('Font unavailable');
-      const bytes = new Uint8Array(await response.arrayBuffer());
-      let binary = '';
-      for (let index = 0; index < bytes.length; index += 8192)
-        binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
-      return 'data:font/ttf;base64,' + btoa(binary);
-    }),
-  )
-    .then((fonts) => {
-      embeddedFonts = guideFontStyles(fonts);
-    })
-    .catch(() => {
-      /* System serif/sans remain usable offline. */
-    }));
+  return Promise.resolve();
 }
 
 export function renderConversationNotes(notes) {
@@ -148,7 +131,7 @@ export function createGuide(
     sections.push({
       id: 'your-assignment',
       title: chosenTitle,
-      body: `<section class="assignment"><div class="assignment-banner"><h2>${e(chosenTitle)} · ${approved ? 'Approved version' : 'Draft'}</h2></div><div class="assignment-content">${teacher?.learningGoal ? `<p><strong>Learning goal:</strong> ${e(teacher.learningGoal)}</p>` : ''}${design.revision.trim() ? `${workspace ? '' : '<h3 id="revised-directions">Discussion-board directions</h3>'}<div class="assignment-directions"${workspace ? ' id="revised-directions"' : ''}>${renderAssignmentDirections(design.revision, { approved })}</div>` : ''}${!workspace && design.instructorPlan?.trim() ? `<aside class="rationale"><h3>Instructor interaction</h3><p>${e(design.instructorPlan)}</p></aside>` : ''}${design.reason.trim() && !workspace ? `<aside class="rationale"><h3 id="change-reason">Why I made this change</h3><div class="design-rationale">${renderDesignRationale(design.reason, { showSources: false, paragraphBreaks: true })}</div></aside>` : ''}</div></section>`,
+      body: `<section class="assignment"><div class="assignment-banner"><h2>${e(chosenTitle)}</h2><span class="guide-status">${approved ? 'Approved version' : 'Draft'}</span></div><div class="assignment-content">${teacher?.learningGoal ? `<p><strong>Learning goal:</strong> ${e(teacher.learningGoal)}</p>` : ''}${design.revision.trim() ? `${workspace ? '' : '<h3 id="revised-directions">Discussion-board directions</h3>'}<div class="assignment-directions"${workspace ? ' id="revised-directions"' : ''}>${renderAssignmentDirections(design.revision, { approved })}</div>` : ''}${!workspace && design.instructorPlan?.trim() ? `<aside class="rationale"><h3>Instructor interaction</h3><p>${e(design.instructorPlan)}</p></aside>` : ''}${design.reason.trim() && !workspace ? `<aside class="rationale"><h3 id="change-reason">Why I made this change</h3><div class="design-rationale">${renderDesignRationale(design.reason, { showSources: false, paragraphBreaks: true })}</div></aside>` : ''}</div></section>`,
     });
   sections.push({
     id: 'design-sources',

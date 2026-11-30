@@ -50,6 +50,8 @@ Prettier is the only development dependency. `npm run format` and `npm run forma
 
 ## Test samples
 
+Run `node scripts/review-screens.mjs` for local visual samples at `http://127.0.0.1:3081/review.html?screen=loading`. Change `screen` to `suggested`, `rubric`, or `final` for the four Babbage-related screens. Additional samples are `offline`, `empty-review`, `board-plan`, `board-wrong`, `board-last`, and `guide`. These previews render production components with fixed sample data; they do not call Babbage or change saved projects. They check presentation, not the live service or its response quality.
+
 Type `good`, `bad`, `joke`, or `test` into the subject or starting-directions field to load a development example. This replaces the current route’s activity, retains the previous draft as the earlier version, makes no request at the moment of filling, and does not approve the activity. Subsequent AI actions use the normal connection. `?mockBabbage=1` enables labeled Dev simulation.
 
 ## Maintenance
@@ -57,6 +59,8 @@ Type `good`, `bad`, `joke`, or `test` into the subject or starting-directions fi
 Studio footer and guide-preview layout belong in `src/styles/responsive-layout.css`. Their previous rules were removed from the feature stylesheets. Footer rows size to their contents; save status and actions have separate grid positions, and content scrolls above the footer. Viewport listeners share one animation-frame scheduler and account for the visual viewport when the keyboard opens.
 
 Story composition belongs in `src/styles/story-layout.css`; comparison pages and rubric editing belong in `src/styles/studio-pages.css`. Long notes and drafts use the shared `reading-sections.js` pager. Rubric requests use an independent cancellable controller that rejects stale responses. Guide preview and download share the single `src/features/design/guide-styles.js` stylesheet, with embedded fonts for offline use and a single-column print layout.
+
+The November 29 refinements are in `src/styles/review-refinements.css`. Scenario questions all require a response and allow continuing after feedback, with explicit result labels. Header narration forwards to the activity's controls. Regenerate the standalone guide's font data after changing local fonts with `node scripts/embed-guide-fonts.mjs`, then format the generated module.
 
 The browser uses optimized WebP artwork and `babbage-mark-small.svg`; original PNGs and the original embedded-PNG SVG remain as sources. To regenerate the optimized copies with Google's WebP tools, run `node scripts/optimize-images.cjs /path/to/cwebp`. Run `node scripts/check-image-assets.cjs /path/to/dwebp` to decode every optimized image and report download savings. These tools are only needed when changing artwork; deployment has no image-processing dependency. Character expressions preload with two low-priority downloads at a time and reuse decoded images during dialogue.
 

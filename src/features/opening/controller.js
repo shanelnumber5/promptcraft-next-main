@@ -7,9 +7,11 @@ import { renderScene } from './screen.js';
 import { loadState, saveState, initialState, sceneReady } from '../../app/storage.js';
 import { resetScenarioStudio } from '../workspace/scenario-storage.js';
 import { confirmRestart } from '../../shared/restart-dialog.js';
-import { openReferences } from '../../shared/reference-dialog.js';
 import { createNarrator } from '../../shared/narration.js';
-import { updateNarrationControls as updateAudio } from '../../shared/narration-controls.js';
+import {
+  updateNarrationControls as updateAudio,
+  mountHeaderNarration,
+} from '../../shared/narration-controls.js';
 import { storyNarration } from './narration.js';
 
 // The scenario owns its story only. All design forms and AI work are mounted by
@@ -158,6 +160,7 @@ export function mountOpening(
       );
       image.addEventListener('load', positionPixelTag, { once: true });
     });
+    mountHeaderNarration(app);
     positionPixelTag();
     updateNarrationControls();
     narrator.read(storyNarration(discussionOpening, scene, state));
@@ -183,6 +186,10 @@ export function mountOpening(
     'click',
     (event) => {
       const action = event.target.closest('[data-action]')?.dataset.action;
+      if (action === 'restart-scenario') {
+        restart?.click();
+        return;
+      }
       const scene = discussionOpening.scenes[index()];
       if (action === 'toggle-narration') {
         narrator.toggle(storyNarration(discussionOpening, scene, state));
@@ -255,11 +262,6 @@ export function mountOpening(
       { signal: life.signal },
     );
   }
-  document
-    .querySelector('[data-action="open-references"]')
-    ?.addEventListener('click', (event) => openReferences(event.currentTarget), {
-      signal: life.signal,
-    });
   if (state.phase !== 'opening') studio();
   else {
     render();

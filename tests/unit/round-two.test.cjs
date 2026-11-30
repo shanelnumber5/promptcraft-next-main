@@ -7,6 +7,9 @@ const assert = require('node:assert/strict');
   );
   const { renderChoices } = await import('../../src/features/opening/screen.js');
   const { discussionOpening } = await import('../../src/features/opening/content.js');
+  const { sceneReady } = await import('../../src/app/storage.js');
+  const { renderPartner } = await import('../../src/features/workspace/partner-view.js');
+  const { renderReview } = await import('../../src/features/workspace/review-view.js');
   const { createRubricController } = await import(
     '../../src/features/workspace/rubric-controller.js'
   );
@@ -42,6 +45,22 @@ const assert = require('node:assert/strict');
   );
   assert(answer.includes(wrong.resultReason) && answer.includes('is-muted'));
   assert(!renderChoices(question, '').includes('choice-result'));
+  for (const scene of discussionOpening.scenes.filter((item) => item.choice)) {
+    assert(!sceneReady(scene, { answers: {} }), 'Every question requires a response');
+    for (const option of scene.choice.options) {
+      assert(
+        sceneReady(scene, { answers: { [scene.id]: option.id } }),
+        'Every response permits continuing after feedback',
+      );
+    }
+    assert(renderChoices(scene.choice, '').includes('You can change your answer.'));
+  }
+  const empty = freshWorkspace();
+  const offline = renderPartner(empty, { configured: false }, 'work');
+  assert(offline.includes('studio-welcome-engine') && offline.includes('Continue in Build'));
+  const emptyReview = renderReview(empty, {}, 'rationale');
+  assert(emptyReview.includes('review-empty-layout') && emptyReview.includes('Open Build'));
+  assert(!emptyReview.includes('>Start over</button>'), 'Review restart lives in the menu');
 
   let state = freshWorkspace(),
     saves = 0;
@@ -123,6 +142,12 @@ const assert = require('node:assert/strict');
   );
   const guide = createGuide(state.design, guideOptions(state));
   assert(guide.includes('<h1>Staffing Decision</h1>') && guide.includes('<ul>'));
+  assert(guide.includes('data:font/ttf;base64,'), 'Standalone fonts require no network request');
+  assert(guide.includes('<span class="guide-status">Draft</span>'));
+  assert(
+    guide.includes('Decision evidence') && guide.includes('<table'),
+    'Guide includes the generated rubric',
+  );
   assert(!guide.includes(':root:root') && !guide.includes('Course Guide · Guided scenario'));
   assert(!/a\s*\{[^}]*background:\s*#1e2d59/.test(guideStyles));
   assert(

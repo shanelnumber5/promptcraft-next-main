@@ -76,6 +76,9 @@ export function renderReview(state, ai, page, preview, ui = {}) {
     const reviewActions =
       aiReview.match(/<div class="workspace-project-actions">[\s\S]*?<\/div>/)?.[0] || '';
     content = `<div class="review-comparison"><section><h3>Babbage’s notes</h3>${aiReview.replace(renderWorkspaceDisclosure(state), '').replace(reviewActions, '')}</section><section aria-labelledby="earlier-draft-title"><h3 id="earlier-draft-title">Earlier draft</h3>${renderReadingSections(state.design.previousRevision || state.design.revision || state.teacher.directions, ui.reviewDraftPage, 'reviewDraftPage', { label: 'Earlier draft sections' })}</section></div><div class="review-inline-actions">${reviewActions}</div>${renderWorkspaceDisclosure(state)}`;
+    if (!hasDraft)
+      content =
+        '<div class="review-empty-layout"><section><h3>Give your idea a working draft</h3><p>Write your activity in Build, or work with Babbage in Explore. Your draft and feedback will appear here.</p><button type="button" class="primary" data-design-page="draft">Open Build</button></section><figure aria-hidden="true"><img src="assets/people/babbage-engine-repaired.webp" alt=""></figure></div>';
     actions = `<button type="button" data-action="edit-draft">Edit activity</button><button type="button" class="primary" data-review-page="reasoning"${pending ? ' disabled' : ''}>Explain your choice</button>`;
   }
   if (page === 'reasoning') {
@@ -117,8 +120,6 @@ export function renderReview(state, ai, page, preview, ui = {}) {
       step: index >= 0 ? `Review · Step ${index + 1} of ${sections.length}` : 'Review',
       className: `workspace-context review-card review-card--${e(page)}`,
       headingClass: page === 'rationale' ? 'partner-heading' : '',
-      headingExtra:
-        '<div class="review-start-over"><button type="button" class="text-link" data-action="reset-workspace">Start over</button></div>',
       bodyClass: `review-content${page === 'reasoning' ? ' review-content--reasoning' : page === 'checks' ? ' review-content--final' : ''}`,
       actionClass: 'design-page-nav review-actions',
       actionLabel: 'Review actions',

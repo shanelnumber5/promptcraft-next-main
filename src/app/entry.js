@@ -2,8 +2,12 @@ import { rememberPath } from '../features/workspace/storage.js';
 import { infoPages } from '../features/entry/info-screen.js';
 import { mountDropdowns } from '../shared/dropdown.js';
 import { mountPublicNavigation, syncPublicNavigation } from '../shared/public-navigation.js';
+import { openReferences } from '../shared/reference-dialog.js';
 mountDropdowns();
 mountPublicNavigation();
+document
+  .querySelector('.header-actions [data-action="open-references"]')
+  ?.addEventListener('click', () => openReferences(document.getElementById('site-menu-toggle')));
 const params = new URLSearchParams(window.location.search);
 const requested = params.get('view');
 const view = [

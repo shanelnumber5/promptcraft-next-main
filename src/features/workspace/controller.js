@@ -32,7 +32,7 @@ import { combineDirections } from './creative.js';
 import { exploreWorkspace } from './exploration-controller.js';
 import { renderClosing } from '../design/closing.js';
 import { createNarrator } from '../../shared/narration.js';
-import { updateNarrationControls } from '../../shared/narration-controls.js';
+import { updateNarrationControls, mountHeaderNarration } from '../../shared/narration-controls.js';
 import { isTestLessonKeyword, fillTestLesson } from '../../shared/test-lesson.js';
 import { renderWorkspace } from './screen.js';
 import { freshWorkspace } from './storage.js';
@@ -143,6 +143,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
             reviewPage,
             ui,
           );
+    mountHeaderNarration(app);
     fitWorkspace(app);
     if (showingWrapUp && ui.screen === 'work') {
       updateNarrationControls(app, narrator.status());
@@ -1453,12 +1454,12 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       target?.focus();
     }
   });
-  const projectTools = document.querySelector('.header-actions [data-action="open-references"]');
+  const projectTools = document.querySelector('[data-site-project-tools]');
   if (projectTools) {
-    projectTools.removeAttribute('data-action');
+    projectTools.hidden = false;
     projectTools.dataset.workspaceView = 'options';
     projectTools.id = 'workspace-project-tools';
-    projectTools.textContent = 'Project';
+    projectTools.textContent = 'Activity options';
     projectTools.setAttribute('aria-label', route.options);
     projectTools.addEventListener('click', () => {
       if (readError) return;

@@ -111,7 +111,7 @@ export function renderChoices(choice, answer) {
       return `<label class="choice${selected ? ' is-selected' : ''}${correct ? ' is-correct' : wrong ? ' is-incorrect' : option ? ' is-muted' : ''}"><input type="radio" name="scene-choice" value="${e(item.id)}"${selected ? ' checked' : ''}><span class="choice-copy">${result}<span>${e(item.label)}</span>${wrong ? `<span class="choice-reason">${e(item.resultReason || 'Consider which reply tests the group’s reasoning against the facts.')}</span>` : ''}</span></label>`;
     })
     .join('');
-  return `<fieldset class="choices${option ? ' choices--answered' : ''}"><legend>${e(choice.question)}</legend><div class="choice-list">${choices}</div>${option?.correct ? feedback.replace('has-feedback', 'has-feedback feedback--correct') : feedback}</fieldset>`;
+  return `<fieldset class="choices${option ? ' choices--answered' : ''}"><legend>${e(choice.question)}</legend><p class="answer-rule">Choose a response, read the feedback, then continue. You can change your answer.</p><div class="choice-list">${choices}</div>${option?.correct ? feedback.replace('has-feedback', 'has-feedback feedback--correct') : feedback}</fieldset>`;
 }
 
 export function renderScene(scenario, scene, state, index, options = {}) {
@@ -144,7 +144,7 @@ export function renderScene(scenario, scene, state, index, options = {}) {
   }));
   const navigation =
     options.navigation ??
-    `<nav class="scene-actions" aria-label="Story navigation"><button type="button" class="nav-button nav-button--back" data-action="back"${index === 0 && !showingBoard ? ' disabled' : ''}><span>Back</span></button><span class="navigation-hint"><strong class="navigation-progress">Step ${index + 1} of ${scenario.scenes.length}</strong><span class="navigation-guidance">${!showingBoard ? 'Read the dialogue, then view the smartboard.' : !ready ? 'Choose a response, then use the feedback to reconsider.' : showingQuestion && scene.choice.allowAnyResponse ? 'Try another reply or continue.' : 'Continue when you are ready.'}</span></span><button type="button" class="primary nav-button nav-button--next" data-action="${nextAction}"${!ready ? ' disabled' : ''}><span>${nextLabel}</span></button></nav>`;
+    `<nav class="scene-actions" aria-label="Story navigation"><button type="button" class="nav-button nav-button--back" data-action="back"${index === 0 && !showingBoard ? ' disabled' : ''}><span>Back</span></button><span class="navigation-hint"><strong class="navigation-progress">Step ${index + 1} of ${scenario.scenes.length}</strong><span class="navigation-guidance">${!showingBoard ? 'Read the dialogue, then view the smartboard.' : !ready ? 'Choose a response, then use the feedback to reconsider.' : showingQuestion && scene.choice.allowAnyResponse ? 'Read the feedback. Change your answer or continue.' : 'Continue when you are ready.'}</span></span><button type="button" class="primary nav-button nav-button--next" data-action="${nextAction}"${!ready ? ' disabled' : ''}><span>${nextLabel}</span></button></nav>`;
   const progressLabel =
     options.progressLabel ?? scene.part + ' · ' + (index + 1) + ' of ' + scenario.scenes.length;
   const speaker = cast.find((c) => c.id === scene.speaker);
@@ -157,7 +157,7 @@ export function renderScene(scenario, scene, state, index, options = {}) {
         afterContent:
           boardContent +
           (isLast && options.showHandoff !== false
-            ? `<div class="handoff"><strong>Explore, build, and review your activity</strong><p>${e(scenario.endNote)}</p></div>`
+            ? `<div class="handoff"><strong>Explore, build, and review your activity</strong><p>${e(scenario.endNote)}</p><button type="button" class="text-link" data-action="restart-scenario">Start over</button></div>`
             : ''),
       });
   const content = showingQuestion

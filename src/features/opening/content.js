@@ -155,6 +155,7 @@ export const discussionOpening = {
           '“If three customers arrive together, Alex has to take each payment and pour each drink. Could Sam help serve while the supplies are full?”',
       },
       choice: {
+        allowAnyResponse: true,
         question:
           'Which follow-up requirement would make students use this peer question to deepen their reasoning?',
         options: [
@@ -211,6 +212,7 @@ export const discussionOpening = {
         'They propose different roles and explain why. This is a plan to test, not proof that service will be faster. A group could also defend its original choice if it addresses the concern.',
       board: revisedPlan,
       choice: {
+        allowAnyResponse: true,
         question:
           'Which response best shows that the group used peer input to examine its decision?',
         options: [

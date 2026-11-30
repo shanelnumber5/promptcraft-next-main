@@ -18,4 +18,36 @@ export function updateNarrationControls(app, audio) {
         ? 'Dialogue and smartboard audio · device voices'
         : 'Audio is unavailable in this browser. Read the dialogue below.');
   }
+  const header = globalThis.document?.querySelector('[data-header-story-audio]');
+  if (header && !header.hidden) {
+    const headerToggle = header.querySelector('[data-action="toggle-narration"]');
+    const headerRepeat = header.querySelector('[data-action="repeat-narration"]');
+    if (headerToggle) {
+      headerToggle.disabled = toggle.disabled;
+      headerToggle.textContent = audio.enabled ? 'Stop audio' : toggle.textContent;
+      headerToggle.setAttribute('aria-pressed', String(audio.enabled));
+    }
+    if (headerRepeat) headerRepeat.disabled = !audio.enabled;
+    const headerStatus = header.querySelector('.narration-status');
+    if (headerStatus && status) headerStatus.textContent = status.textContent;
+  }
+}
+
+// The source controls stay inside the activity so its existing event handlers
+// continue to own narration. The header exposes matching controls.
+export function mountHeaderNarration(app) {
+  const header = globalThis.document?.querySelector('[data-header-story-audio]');
+  if (!header) return;
+  const source = app.querySelector('.narration-controls');
+  header.replaceChildren();
+  header.hidden = !source;
+  if (!source) return;
+  const controls = source.cloneNode(true);
+  controls.querySelector('.narration-status')?.classList.add('sr-only');
+  for (const button of controls.querySelectorAll('[data-action]')) {
+    button.addEventListener('click', () => {
+      source.querySelector(`[data-action="${button.dataset.action}"]`)?.click();
+    });
+  }
+  header.append(controls);
 }
