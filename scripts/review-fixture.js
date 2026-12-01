@@ -35,6 +35,7 @@ state.workspace.instructorPlan =
 state.design.revision =
   '### Purpose\nUse the supplied staffing case to compare two schedules and defend a recommendation.\n\n### By Thursday\nRecommend a schedule. Use two case facts to explain its coverage and fairness tradeoff.\n\n### By Saturday\nAsk a peer one specific question that tests an assumption in their recommendation. Explain why the assumption matters.\n\n### By Sunday\nRespond to the question. Revise or defend your recommendation with evidence. Name one uncertainty that remains.';
 state.design.sourceDirections = state.teacher.directions;
+state.design.previousRevision = state.teacher.directions;
 state.design.reason =
   'The peer question tests a specific assumption. The follow-up makes students show how they used that contribution to reconsider their decision.';
 state.workspace.creativeCore =
@@ -128,7 +129,7 @@ state.designPanel = reviewPages[name]
   : name.startsWith('build-')
     ? 'revision'
     : 'babbage';
-const ui = {};
+const ui = { screen: 'work', index: 0, saved: false, part: 'overview' };
 if (name.startsWith('utility-')) ui.screen = name.slice(8);
 if (name === 'chosen') state.workspace.selectedDirection = idea;
 if (name === 'welcome') {

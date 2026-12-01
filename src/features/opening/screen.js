@@ -108,7 +108,7 @@ export function renderChoices(choice, answer) {
         : wrong
           ? '<strong class="choice-result"><span aria-hidden="true">↻</span> Try again</strong>'
           : '';
-      return `<label class="choice${selected ? ' is-selected' : ''}${correct ? ' is-correct' : wrong ? ' is-incorrect' : option ? ' is-muted' : ''}"><input type="radio" name="scene-choice" value="${e(item.id)}"${selected ? ' checked' : ''}><span class="choice-copy">${result}<span>${e(item.label)}</span>${wrong ? `<span class="choice-reason">${e(item.resultReason || 'Consider which reply tests the group’s reasoning against the facts.')}</span>` : ''}</span></label>`;
+      return `<label class="choice${selected ? ' is-selected' : ''}${correct ? ' is-correct' : wrong ? ' is-incorrect' : option ? ' is-muted' : ''}"><input type="radio" name="scene-choice" value="${e(item.id)}"${selected ? ' checked' : ''}><span class="choice-copy">${result} <span>${e(item.label)}</span>${wrong ? `<span class="choice-reason"> ${e(item.resultReason || 'Consider which reply tests the group’s reasoning against the facts.')}</span>` : ''}</span></label>`;
     })
     .join('');
   const outcome = option

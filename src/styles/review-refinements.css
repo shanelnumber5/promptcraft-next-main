@@ -2,6 +2,25 @@
 .audio-label-short {
   display: none;
 }
+:root:root body[data-app-view] > .app-header {
+  flex: 0 0 auto !important;
+}
+:root:root body[data-app-view]:has(.focused-scene) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+:root:root body[data-app-view]:has(.focused-scene) #app {
+  flex: 1 1 0;
+  height: auto !important;
+  min-height: 0 !important;
+}
+:root:root body[data-app-view] #app > .focused-scene {
+  height: 100% !important;
+  min-height: 0 !important;
+}
 :root:root body[data-app-view] #app .focused-scene .smartboard .choices .choice {
   outline: none !important;
   border: 0 !important;
@@ -486,9 +505,104 @@ body.site-menu-open {
 }
 :root:root body[data-app-view] #app #workspace-panel .workspace-section-mobile {
   background: #f6f1e7 !important;
+  padding: 12px var(--editorial-gutter) !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  gap: 12px;
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-section-frame--sidebar {
+  padding: 0 !important;
+  gap: 0 !important;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-course-long textarea {
+  min-height: 104px !important;
+  height: auto !important;
+  resize: vertical;
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-course-short {
+  gap: 16px;
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-page > .design-page-heading {
+  padding-block: 20px 12px !important;
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-page > .design-page-heading h2 {
+  font-size: 44px !important;
+  margin: 0 !important;
+  line-height: 1.15;
 }
 :root:root body[data-app-view] #app #workspace-panel .workspace-page > .design-page-fields {
   padding-bottom: 32px !important;
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-final-review {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-check-tools {
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 0;
+  margin: 0;
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-check input {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  margin: 4px 0 0;
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-check span {
+  display: block;
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-check strong {
+  display: block;
+  margin-bottom: 6px;
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-project-menu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px;
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-project-menu > section {
+  padding: 0;
+  margin: 0;
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-draft-context {
+  border: 0;
+  background: transparent;
+  padding: 0 24px 0 0;
+  border-right: 1px solid #1e2d5930;
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-welcome-actions button {
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 0;
+}
+:root:root
+  body[data-app-view]
+  #app
+  #workspace-panel
+  .workspace-project-actions
+  button:not(.primary),
+:root:root body[data-app-view] #app #workspace-panel .workspace-welcome-actions button {
+  text-decoration: underline;
+  text-decoration-color: #a56800;
+  text-underline-offset: 5px;
 }
 
 /* Selection uses a bar; keyboard focus uses a distinct, high-contrast ring. */
@@ -538,6 +652,9 @@ body.site-menu-open {
     align-items: center;
     gap: 8px 16px !important;
     padding: 12px 20px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
   }
   :root:root body[data-app-view] > .app-header .brand {
     margin: 0;
@@ -577,6 +694,25 @@ body.site-menu-open {
 @media (max-width: 700px) {
   .audio-label-wide {
     display: none;
+  }
+  :root:root
+    body[data-app-view]
+    #app
+    #workspace-panel
+    :is(.workspace-final-review, .workspace-project-menu) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  :root:root body[data-app-view] #app #workspace-panel .workspace-check-tools {
+    position: static;
+    grid-row: 1;
+  }
+  :root:root body[data-app-view] #app #workspace-panel .workspace-draft-context {
+    padding: 0;
+    border: 0;
+  }
+  :root:root body[data-app-view] #app #workspace-panel .workspace-draft-document {
+    grid-row: 1;
   }
   .audio-label-short {
     display: inline;
@@ -625,4 +761,14 @@ body.site-menu-open {
   :root:root body[data-app-view] #site-menu-panel .site-menu-information a {
     font-size: 26px !important;
   }
+}
+/* Let illustrations and their captions contribute to the information page height. */
+:root:root body[data-app-view] #app .info-shell .info-book {
+  height: auto !important;
+  overflow: visible !important;
+}
+:root:root body[data-app-view] #app .info-shell .info-art {
+  height: auto !important;
+  overflow: visible !important;
+  align-self: start;
 }

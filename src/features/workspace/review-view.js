@@ -57,7 +57,7 @@ export function renderReview(state, ai, page, preview, ui = {}) {
     actions = `<button type="button" class="primary" data-action="rubric-continue"${!state.creative.rubric?.rows.length || pending ? ' disabled' : ''}>Continue to review</button>`;
   } else if (page === 'checks') {
     title = 'Final checks';
-    content = `<div class="workspace-final-review"><section class="workspace-check-reference" aria-label="Activity reference"><h3 id="check-activity" tabindex="-1">Your activity</h3>${renderAssignmentDirections(state.design.revision)}<h3 id="check-goal" tabindex="-1">Learning goal</h3><p>${e(state.teacher.learningGoal || 'Add a learning goal in Build.')}</p><h3 id="check-instructor-plan" tabindex="-1">Instructor interaction</h3><p>${e(state.workspace.instructorPlan || 'No instructor interaction recorded.')}</p><button type="button" data-design-page="presence">Edit instructor interaction</button><h3 id="check-requirements" tabindex="-1">What must stay the same?</h3><p>${e(state.teacher.mustStay || 'No protected requirements recorded. Confirm whether this is intentional.')}</p><h3 id="check-reason" tabindex="-1">Why this design?</h3>${renderAssignmentDirections(separateRationaleReferences(state.design.reason).prose || 'Add your reasoning before saving.')}</section><section class="workspace-check-tools" aria-label="Checks and guide"><div class="workspace-checks">${finalCheckItems.map((item) => `<div class="workspace-check-item"><label class="workspace-check"><input type="checkbox" data-final-check="${item.id}"${state.finalCheck[item.id] ? ' checked' : ''}${!state.design.revision.trim() || (item.id === 'learning' && !state.teacher.learningGoal.trim()) ? ' disabled' : ''}><span><strong>${e(item.title)}</strong><span>${e(item.id === 'instructions' ? 'Students can tell what to do, what to produce, and how to complete the activity.' : item.id === 'learning' ? 'The tasks give students practice with the learning goal.' : item.label)}</span></span></label></div>`).join('')}</div><p class="final-check-status" role="status" aria-live="polite">${state.finalCheck.approved ? 'This version is saved and ready to download.' : ready ? 'Ready to save this design.' : 'Include a draft, learning goal, rationale, and all three checks.'}</p><div class="workspace-project-actions"><button type="button" data-review-page="reasoning">Edit your reasoning</button></div></section></div>`;
+    content = `<div class="workspace-final-review"><section class="workspace-check-reference" aria-label="Activity reference"><h3 id="check-activity" tabindex="-1">Your activity</h3>${renderReadingSections(state.design.revision, ui.checkActivityPage, 'checkActivityPage', { label: 'Activity reference sections' })}<h3 id="check-goal" tabindex="-1">Learning goal</h3><p>${e(state.teacher.learningGoal || 'Add a learning goal in Build.')}</p><h3 id="check-instructor-plan" tabindex="-1">Instructor interaction</h3><p>${e(state.workspace.instructorPlan || 'No instructor interaction recorded.')}</p><button type="button" data-design-page="presence">Edit instructor interaction</button><h3 id="check-requirements" tabindex="-1">What must stay the same?</h3><p>${e(state.teacher.mustStay || 'No protected requirements recorded. Confirm whether this is intentional.')}</p><h3 id="check-reason" tabindex="-1">Why this design?</h3>${renderAssignmentDirections(separateRationaleReferences(state.design.reason).prose || 'Add your reasoning before saving.')}</section><section class="workspace-check-tools" aria-label="Checks and guide"><div class="workspace-checks">${finalCheckItems.map((item) => `<div class="workspace-check-item"><label class="workspace-check"><input type="checkbox" data-final-check="${item.id}"${state.finalCheck[item.id] ? ' checked' : ''}${!state.design.revision.trim() || (item.id === 'learning' && !state.teacher.learningGoal.trim()) ? ' disabled' : ''}><span><strong>${e(item.title)}</strong><span>${e(item.id === 'instructions' ? 'Students can tell what to do, what to produce, and how to complete the activity.' : item.id === 'learning' ? 'The tasks give students practice with the learning goal.' : item.label)}</span></span></label></div>`).join('')}</div><p class="final-check-status" role="status" aria-live="polite">${state.finalCheck.approved ? 'This version is saved and ready to download.' : ready ? 'Ready to save this design.' : 'Include a draft, learning goal, rationale, and all three checks.'}</p><div class="workspace-project-actions"><button type="button" data-review-page="reasoning">Edit your reasoning</button></div></section></div>`;
     actions =
       state.finalCheck.approved && ready
         ? '<button type="button" class="primary" data-action="finish-workspace">Finish with Pixel</button><button type="button" data-action="download-guide">Download guide</button><button type="button" data-action="preview-guide">Preview guide</button>'
@@ -88,7 +88,9 @@ export function renderReview(state, ai, page, preview, ui = {}) {
   }
   if (page === 'rationale') {
     back = '<button type="button" data-design-page="draft">Back</button>';
-    next = `<button type="button" class="primary" data-review-page="reasoning"${pending ? ' disabled' : ''}>Continue</button>`;
+    next = !hasDraft
+      ? '<button type="button" class="primary" data-design-page="draft">Open Build</button>'
+      : `<button type="button" class="primary" data-review-page="reasoning"${pending ? ' disabled' : ''}>Continue</button>`;
     actions = '';
   } else if (page === 'reasoning') {
     back = '<button type="button" data-review-page="rationale">Back</button>';
@@ -117,7 +119,11 @@ export function renderReview(state, ai, page, preview, ui = {}) {
       actions,
       back,
       next,
-      step: index >= 0 ? `Review · Step ${index + 1} of ${sections.length}` : 'Review',
+      step: !hasDraft
+        ? 'Add a draft in Build'
+        : index >= 0
+          ? `Review · Step ${index + 1} of ${sections.length}`
+          : 'Review',
       className: `workspace-context review-card review-card--${e(page)}`,
       headingClass: page === 'rationale' ? 'partner-heading' : '',
       bodyClass: `review-content${page === 'reasoning' ? ' review-content--reasoning' : page === 'checks' ? ' review-content--final' : ''}`,
