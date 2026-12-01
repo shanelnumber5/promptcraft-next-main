@@ -232,7 +232,7 @@ export function mountOpening(
   const restart = document.querySelector('[data-action="restart-module"]');
   if (restart) {
     restart.hidden = false;
-    restart.textContent = replay ? 'Replay from beginning' : 'Restart scenario';
+    restart.textContent = replay ? 'Replay from beginning' : 'Start over';
     restart.addEventListener(
       'click',
       async () => {

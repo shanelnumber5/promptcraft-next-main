@@ -1,3 +1,7 @@
+function headerLabel(button, full, short) {
+  button.innerHTML = `<span class="audio-label-wide">${full}</span><span class="audio-label-short" aria-hidden="true">${short}</span>`;
+  button.setAttribute('aria-label', full);
+}
 export function updateNarrationControls(app, audio) {
   const toggle = app.querySelector('[data-action="toggle-narration"]');
   if (!toggle) return;
@@ -24,7 +28,11 @@ export function updateNarrationControls(app, audio) {
     const headerRepeat = header.querySelector('[data-action="repeat-narration"]');
     if (headerToggle) {
       headerToggle.disabled = toggle.disabled;
-      headerToggle.textContent = audio.enabled ? 'Stop audio' : toggle.textContent;
+      headerLabel(
+        headerToggle,
+        audio.enabled ? 'Stop narration' : 'Read aloud',
+        audio.enabled ? 'Stop' : 'Listen',
+      );
       headerToggle.setAttribute('aria-pressed', String(audio.enabled));
     }
     if (headerRepeat) headerRepeat.disabled = !audio.enabled;
@@ -45,6 +53,11 @@ export function mountHeaderNarration(app) {
   const controls = source.cloneNode(true);
   controls.querySelector('.narration-status')?.classList.add('sr-only');
   for (const button of controls.querySelectorAll('[data-action]')) {
+    headerLabel(
+      button,
+      button.dataset.action === 'repeat-narration' ? 'Read again' : 'Read aloud',
+      button.dataset.action === 'repeat-narration' ? 'Replay' : 'Listen',
+    );
     button.addEventListener('click', () => {
       source.querySelector(`[data-action="${button.dataset.action}"]`)?.click();
     });

@@ -78,7 +78,7 @@ export function renderReview(state, ai, page, preview, ui = {}) {
     content = `<div class="review-comparison"><section><h3>Babbage’s notes</h3>${aiReview.replace(renderWorkspaceDisclosure(state), '').replace(reviewActions, '')}</section><section aria-labelledby="earlier-draft-title"><h3 id="earlier-draft-title">Earlier draft</h3>${renderReadingSections(state.design.previousRevision || state.design.revision || state.teacher.directions, ui.reviewDraftPage, 'reviewDraftPage', { label: 'Earlier draft sections' })}</section></div><div class="review-inline-actions">${reviewActions}</div>${renderWorkspaceDisclosure(state)}`;
     if (!hasDraft)
       content =
-        '<div class="review-empty-layout"><section><h3>Give your idea a working draft</h3><p>Write your activity in Build, or work with Babbage in Explore. Your draft and feedback will appear here.</p><button type="button" class="primary" data-design-page="draft">Open Build</button></section><figure aria-hidden="true"><img src="assets/people/babbage-engine-repaired.webp" alt=""></figure></div>';
+        '<div class="review-empty-layout"><section><h3>Give your idea a working draft</h3><p>Open Build to write your activity, then return here for feedback and final checks.</p><button type="button" class="primary" data-design-page="draft">Open Build</button></section><figure aria-hidden="true"><img src="assets/people/babbage-engine-repaired.webp" alt=""></figure></div>';
     actions = `<button type="button" data-action="edit-draft">Edit activity</button><button type="button" class="primary" data-review-page="reasoning"${pending ? ' disabled' : ''}>Explain your choice</button>`;
   }
   if (page === 'reasoning') {
@@ -125,5 +125,7 @@ export function renderReview(state, ai, page, preview, ui = {}) {
       actionLabel: 'Review actions',
     },
   )}</div>`;
-  return renderSectionFrame(sections, page, 'data-review-page', contentView, 'Review sections');
+  return !hasDraft && page === 'rationale'
+    ? contentView
+    : renderSectionFrame(sections, page, 'data-review-page', contentView, 'Review sections');
 }

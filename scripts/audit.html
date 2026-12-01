@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PromptCraft visual audit · sample data</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #dadde2;
+        color: #172348;
+        font: 14px/1.4 system-ui;
+      }
+      header {
+        min-height: 64px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 16px;
+        background: #fff;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+      label {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      select,
+      button {
+        font: inherit;
+        padding: 8px;
+        min-height: 40px;
+        border: 1px solid #526078;
+        background: #fff;
+        color: #172348;
+      }
+      #screen {
+        width: 350px;
+      }
+      #stage {
+        display: flex;
+        justify-content: center;
+        padding: 12px;
+        min-width: max-content;
+      }
+      iframe {
+        border: 0;
+        background: #f6f1e7;
+        flex: none;
+        box-shadow: 0 0 0 1px #9aa4b5;
+      }
+      output {
+        max-width: 400px;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #a85c00;
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>Sample audit</strong><label>Screen<select id="screen"></select></label
+      ><label
+        >Go to<input
+          id="jump"
+          aria-label="Screen number"
+          type="number"
+          min="1"
+          max="106"
+          style="width: 66px; min-height: 40px; font: inherit" /></label
+      ><button id="previous">Previous</button><button id="next" autofocus>Next</button
+      ><label
+        >Viewport<select id="size">
+          <option value="1440,780">Desktop 1440 × 780</option>
+          <option value="1440,600">Short 1440 × 600</option>
+          <option value="1024,768">Tablet 1024 × 768</option>
+          <option value="390,844">Phone 390 × 844</option>
+          <option value="320,640">Small phone 320 × 640</option>
+        </select></label
+      ><output id="result" aria-live="polite">Loading…</output>
+    </header>
+    <div id="stage"><iframe id="preview" title="PromptCraft screen under review"></iframe></div>
+    <script type="module">
+      import { screens } from '/audit-catalog.js';
+      const select = document.getElementById('screen'),
+        size = document.getElementById('size'),
+        frame = document.getElementById('preview'),
+        result = document.getElementById('result');
+      screens.forEach((screen, index) =>
+        select.add(new Option(index + 1 + ' / ' + screens.length + ' · ' + screen.label, index)),
+      );
+      const params = new URLSearchParams(location.search);
+      select.value = params.get('screen') || '0';
+      if (params.has('size')) size.value = params.get('size');
+      document.getElementById('jump').addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          select.value = String(
+            Math.max(0, Math.min(screens.length - 1, Number(event.target.value) - 1)),
+          );
+          show();
+        }
+      });
+      function show() {
+        document.getElementById('jump').value = Number(select.value) + 1;
+        const [width, height] = size.value.split(',');
+        frame.style.width = width + 'px';
+        frame.style.height = height + 'px';
+        frame.src = screens[Number(select.value)].url;
+        result.textContent = 'Loading…';
+        document.getElementById('previous').disabled = Number(select.value) === 0;
+        document.getElementById('next').disabled = Number(select.value) === screens.length - 1;
+        history.replaceState(null, '', '?screen=' + select.value + '&size=' + size.value);
+      }
+      select.addEventListener('change', show);
+      size.addEventListener('change', show);
+      document.getElementById('next').onclick = () => {
+        select.selectedIndex++;
+        show();
+      };
+      document.getElementById('previous').onclick = () => {
+        select.selectedIndex--;
+        show();
+      };
+      frame.addEventListener('load', async () => {
+        const doc = frame.contentDocument;
+        await doc.fonts.ready;
+        const visible = (el) =>
+          el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+        const unnamed = [
+          ...doc.querySelectorAll('input:not([type=hidden]),textarea,select,button'),
+        ].filter(
+          (el) =>
+            visible(el) &&
+            !(
+              el.labels?.length ||
+              el.getAttribute('aria-label') ||
+              el.getAttribute('aria-labelledby') ||
+              el.textContent.trim() ||
+              el.getAttribute('title')
+            ),
+        );
+        const ids = [...doc.querySelectorAll('[id]')].map((el) => el.id),
+          duplicates = ids.length - new Set(ids).size;
+        const overflow = doc.documentElement.scrollWidth > frame.clientWidth + 2;
+        result.textContent =
+          (overflow ? 'Horizontal overflow · ' : 'No horizontal overflow · ') +
+          unnamed.length +
+          ' unnamed controls · ' +
+          duplicates +
+          ' duplicate IDs';
+      });
+      show();
+    </script>
+  </body>
+</html>

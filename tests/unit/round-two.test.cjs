@@ -39,9 +39,9 @@ const assert = require('node:assert/strict');
   const answer = renderChoices(question, wrong.id);
   assert(
     answer.includes('✓') &&
-      answer.includes('Correct') &&
-      answer.includes('×') &&
-      answer.includes('Not quite'),
+      answer.includes('Strong choice') &&
+      answer.includes('↻') &&
+      answer.includes('Try again, see the feedback below'),
   );
   assert(answer.includes(wrong.resultReason) && answer.includes('is-muted'));
   assert(!renderChoices(question, '').includes('choice-result'));

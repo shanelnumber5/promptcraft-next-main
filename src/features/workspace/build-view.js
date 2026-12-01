@@ -41,7 +41,7 @@ export const buildSections = [
     id: 'start',
     title: 'Starting point',
     render: (state) =>
-      `<div class="setup-field assignment-title-field"><label for="assignment-title">Assignment title</label><input id="assignment-title" data-workspace-meta="assignmentTitle" maxlength="200" value="${e(assignmentName(state) === 'Your activity' ? '' : assignmentName(state))}" placeholder="Name your assignment"></div><fieldset><legend>What are you bringing?</legend>${[
+      `<div class="setup-field assignment-title-field"><label for="assignment-title">Assignment title</label><input id="assignment-title" data-workspace-meta="assignmentTitle" maxlength="200" value="${e(assignmentName(state) === 'Your activity' ? '' : assignmentName(state))}" placeholder="Name your assignment"></div><fieldset class="source-kind-options"><legend>What are you bringing?</legend><div class="source-kind-options__choices">${[
         ['existing', 'Existing directions'],
         ['idea', 'A rough idea'],
       ]
@@ -51,7 +51,7 @@ export const buildSections = [
         )
         .join(
           '',
-        )}</fieldset><div data-setup-form><div class="setup-field"><label for="directions">${state.workspace.sourceKind === 'idea' ? 'Your starting idea' : 'Current directions'}</label><textarea id="directions" name="directions" rows="3">${e(state.teacher.directions)}</textarea></div></div>`,
+        )}</div></fieldset><div data-setup-form><div class="setup-field"><label for="directions">${state.workspace.sourceKind === 'idea' ? 'Your starting idea' : 'Current directions'}</label><textarea id="directions" name="directions" rows="3">${e(state.teacher.directions)}</textarea></div></div>`,
   },
   {
     id: 'subject',

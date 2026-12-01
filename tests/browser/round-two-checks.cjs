@@ -160,7 +160,7 @@ module.exports = async ({ send, evaluate, waitFor, shot, key }) => {
     if (label === 'wrong-answer')
       assert(
         await evaluate(
-          `!!document.querySelector('.is-correct .choice-result') && document.querySelector('.is-incorrect').textContent.includes('Not quite') && !!document.querySelector('.choice-reason')`,
+          `!!document.querySelector('.is-correct .choice-result') && document.querySelector('.is-incorrect').textContent.includes('Try again') && !!document.querySelector('.choice-reason')`,
         ),
       );
     if (label === 'service-steps')

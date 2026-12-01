@@ -1,94 +1,41 @@
-// A photographic approximation of the museum engine's drive cycle. Axle wheels
-// turn together; alternate columns index in two phases; levers rock at their pins.
-// Only moving surfaces are layered. The chassis and column supports stay fixed.
+// Decorative cutaway inspired by the museum demonstration. The gears are drawn
+// around fixed hubs, so rotating them never warps the photograph or its chassis.
 let engineSerial = 0;
 export function renderBabbageEngine() {
   const id = 'waiting-engine-' + ++engineSerial;
-  const scale = 464 / 1054;
-  const x = (value) => 8 + value * scale;
-  const y = (value) => -110 + value * scale;
-  const photo = `<image id="${id}-photo" href="assets/people/babbage-engine-repaired.webp" x="8" y="-110" width="464" height="657"/>`;
+  const brass = `url(#${id}-brass)`;
+  const steel = `url(#${id}-steel)`;
+  const gearPath =
+    Array.from({ length: 24 * 4 }, (_, index) => {
+      const radius = index % 4 === 0 || index % 4 === 3 ? 25 : 30;
+      const angle = (index / 96) * Math.PI * 2;
+      return `${index ? 'L' : 'M'}${(Math.cos(angle) * radius).toFixed(3)},${(Math.sin(angle) * radius).toFixed(3)}`;
+    }).join(' ') + 'Z';
+  const gear = (cx, reverse = false) =>
+    `<g transform="translate(${cx} 330) rotate(${reverse ? 7.5 : 0})"><g class="engine-gear${reverse ? ' engine-gear--meshed' : ''}"><path d="${gearPath}" fill="${brass}" stroke="#66481e" stroke-width="1.5"/><circle r="21" fill="#273140" stroke="#edcf89" stroke-width="2"/>${[0, 60, 120].map((angle) => `<path d="M-20 0H20" transform="rotate(${angle})" stroke="${brass}" stroke-width="5"/>`).join('')}<circle cx="13" r="3.5" fill="#f7e6b6"/></g><circle r="6" fill="${steel}" stroke="#58421f" stroke-width="1.5"/></g>`;
   const clips = [];
-
-  // Normalize the photographed ellipses to circles before rotation, then restore
-  // their perspective. All of these wheels belong to the same horizontal axle.
-  const wheel = (cx, cy, rx, ry, index) => {
-    const clip = `${id}-wheel-${index}`;
-    const squash = rx / ry;
-    clips.push(`<clipPath id="${clip}"><circle r="${ry * scale}"/></clipPath>`);
-    return `<g transform="translate(${x(cx)} ${y(cy)}) scale(${squash} 1)"><g class="engine-gear"><g clip-path="url(#${clip})"><use href="#${id}-photo" transform="scale(${1 / squash} 1) translate(${-x(cx)} ${-y(cy)})"/></g></g></g>`;
-  };
-  const wheels = [
-    [207, 979, 34, 58],
-    [263, 997, 36, 62],
-    [347, 1015, 31, 62],
-    [402, 1028, 32, 62],
-    [457, 1040, 30, 61],
-    [536, 1058, 23, 38],
-  ]
-    .map((values, index) => wheel(...values, index))
+  const columns = [102, 168, 234, 300, 366]
+    .map((cx, index) => {
+      const rows = Array.from({ length: 17 }, (_, row) => {
+        const cy = 101 + row * 11;
+        return `<g><path d="M${cx - 19} ${cy}v5a19 5 0 0 0 38 0v-5" fill="${brass}" stroke="#62461e" stroke-width="1"/><ellipse cx="${cx}" cy="${cy}" rx="19" ry="5" fill="#dab96e" stroke="#8b6830" stroke-width="1"/></g>`;
+      }).join('');
+      const windows = Array.from({ length: 4 }, (_, row) => {
+        const cy = 124 + row * 44,
+          clip = `${id}-digits-${index}-${row}`;
+        clips.push(
+          `<clipPath id="${clip}"><rect x="${cx - 16}" y="${cy}" width="32" height="9"/></clipPath>`,
+        );
+        const digits = Array.from(
+          { length: 12 },
+          (_, digit) =>
+            `<text x="${cx - 14 + digit * 12}" y="${cy + 8}" font-size="8" font-family="monospace" fill="#382b1a">${[0, 3, 7, 9][digit % 4]}</text>`,
+        ).join('');
+        return `<g clip-path="url(#${clip})"><g class="engine-index${index % 2 ? ' engine-index--alternate' : ''}" style="--index-travel:-48px">${digits}</g></g>`;
+      }).join('');
+      return `<g><path d="M${cx} 73V307" stroke="${steel}" stroke-width="7"/>${rows}${windows}<path d="M${cx - 25} 87V302" stroke="${brass}" stroke-width="4"/><circle cx="${cx}" cy="78" r="7" fill="${brass}"/></g>`;
+    })
     .join('');
-
-  // Repeat each narrow surface inside a fixed aperture. One tile of travel is
-  // seamless and gives the stacked wheels a short, stepped advance, then a dwell.
-  const column = (left, top, width, height, index) => {
-    const clip = `${id}-column-${index}`;
-    clips.push(
-      `<clipPath id="${clip}"><rect x="${x(left)}" y="${y(top)}" width="${width * scale}" height="${height * scale}"/></clipPath>`,
-    );
-    const tiles = [-1, 0, 1]
-      .map(
-        (offset) =>
-          `<g transform="translate(${offset * width * scale} 0)"><g clip-path="url(#${clip})"><use href="#${id}-photo"/></g></g>`,
-      )
-      .join('');
-    return `<g clip-path="url(#${clip})"><g class="engine-index${index % 2 ? ' engine-index--alternate' : ''}" style="--index-travel:${(index % 2 ? 1 : -1) * width * scale}px">${tiles}</g></g>`;
-  };
-  const columns = [
-    [238, 506, 35, 226],
-    [315, 506, 38, 252],
-    [365, 506, 35, 252],
-    [458, 520, 34, 245],
-    [526, 522, 32, 251],
-    [575, 525, 32, 250],
-    [650, 530, 25, 242],
-  ]
-    .map((values, index) => column(...values, index))
-    .join('');
-
-  const rocker = (points, pivot, index) => {
-    const clip = `${id}-lever-${index}`;
-    const outline = points.map(([px, py]) => `${x(px)},${y(py)}`).join(' ');
-    clips.push(`<clipPath id="${clip}"><polygon points="${outline}"/></clipPath>`);
-    return `<polygon points="${outline}" fill="#33281c"/><g transform="translate(${x(pivot[0])} ${y(pivot[1])})"><g class="engine-rocker"><g transform="translate(${-x(pivot[0])} ${-y(pivot[1])})" clip-path="url(#${clip})"><use href="#${id}-photo"/></g></g></g>`;
-  };
-  const levers = [
-    rocker(
-      [
-        [270, 849],
-        [292, 845],
-        [285, 924],
-        [239, 1006],
-        [211, 1007],
-        [210, 985],
-        [250, 927],
-      ],
-      [224, 993],
-      0,
-    ),
-    rocker(
-      [
-        [589, 915],
-        [629, 926],
-        [607, 986],
-        [594, 1057],
-        [570, 1055],
-        [569, 1030],
-      ],
-      [583, 1043],
-      1,
-    ),
-  ].join('');
-
-  return `<div class="babbage-engine babbage-engine--production" aria-hidden="true"><svg viewBox="0 0 480 430" focusable="false"><defs>${photo}${clips.join('')}</defs><use href="#${id}-photo"/>${columns}${wheels}${levers}</svg></div>`;
+  const gears = [102, 158, 214, 270, 326].map((cx, index) => gear(cx, index % 2 === 1)).join('');
+  return `<div class="babbage-engine babbage-engine--production" aria-hidden="true"><svg viewBox="0 0 480 430" focusable="false"><defs><linearGradient id="${id}-brass"><stop stop-color="#8c612d"/><stop offset=".24" stop-color="#d8b875"/><stop offset=".48" stop-color="#f2d99e"/><stop offset=".72" stop-color="#bb8d47"/><stop offset="1" stop-color="#765026"/></linearGradient><linearGradient id="${id}-steel"><stop stop-color="#44484d"/><stop offset=".45" stop-color="#c2c0ac"/><stop offset=".6" stop-color="#f2e1b9"/><stop offset="1" stop-color="#5a5a52"/></linearGradient>${clips.join('')}</defs><path d="M46 363 82 341H432L400 363Z" fill="#947344"/><path d="M46 363H400V397H46Z" fill="#67493a"/><path d="M400 363 432 341V375L400 397Z" fill="#45362e"/><path d="M46 397H400" stroke="#bf985c" stroke-width="5"/><path d="M68 75 98 51H431L403 75Z" fill="#caa263"/><path d="M68 75H403V88H68Z" fill="${brass}" stroke="#62461e" stroke-width="2"/>${columns}<path d="M68 303H403" stroke="${brass}" stroke-width="12"/><path d="M76 309V360M394 309V360" stroke="${steel}" stroke-width="10"/>${gears}<g transform="translate(416 260)"><circle r="5" fill="${steel}"/><g class="engine-rocker"><path d="M0 0 7 50" stroke="${brass}" stroke-width="8" stroke-linecap="round"/><circle cx="7" cy="50" r="5" fill="${steel}"/></g></g><path d="M68 80V361M403 80V361" stroke="#62461e" stroke-width="17"/><path d="M68 80V361M403 80V361" stroke="${brass}" stroke-width="13"/><path d="M60 78H411M60 361H411" stroke="${brass}" stroke-width="10"/><g fill="${steel}"><circle cx="68" cy="80" r="4"/><circle cx="403" cy="80" r="4"/><circle cx="68" cy="361" r="4"/><circle cx="403" cy="361" r="4"/></g></svg></div>`;
 }

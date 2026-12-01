@@ -411,6 +411,9 @@
 :root:root body[data-app-view] .babbage-engine--production .engine-gear {
   animation: engine-turn var(--engine-cycle) linear infinite;
 }
+:root:root body[data-app-view] .babbage-engine--production .engine-gear--meshed {
+  animation-direction: reverse;
+}
 :root:root body[data-app-view] .babbage-engine--production .engine-index {
   animation: engine-index var(--engine-cycle) steps(6, end) infinite;
 }

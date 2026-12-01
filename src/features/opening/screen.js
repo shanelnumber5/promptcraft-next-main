@@ -104,14 +104,18 @@ export function renderChoices(choice, answer) {
       const correct = Boolean(option && item.correct);
       const wrong = Boolean(option && selected && !item.correct);
       const result = correct
-        ? '<strong class="choice-result"><span aria-hidden="true">✓</span> Correct</strong>'
+        ? '<strong class="choice-result"><span aria-hidden="true">✓</span> Strong choice</strong>'
         : wrong
-          ? '<strong class="choice-result"><span aria-hidden="true">×</span> Not quite</strong>'
+          ? '<strong class="choice-result"><span aria-hidden="true">↻</span> Try again</strong>'
           : '';
       return `<label class="choice${selected ? ' is-selected' : ''}${correct ? ' is-correct' : wrong ? ' is-incorrect' : option ? ' is-muted' : ''}"><input type="radio" name="scene-choice" value="${e(item.id)}"${selected ? ' checked' : ''}><span class="choice-copy">${result}<span>${e(item.label)}</span>${wrong ? `<span class="choice-reason">${e(item.resultReason || 'Consider which reply tests the group’s reasoning against the facts.')}</span>` : ''}</span></label>`;
     })
     .join('');
-  return `<fieldset class="choices${option ? ' choices--answered' : ''}"><legend>${e(choice.question)}</legend><p class="answer-rule">Choose a response, read the feedback, then continue. You can change your answer.</p><div class="choice-list">${choices}</div>${option?.correct ? feedback.replace('has-feedback', 'has-feedback feedback--correct') : feedback}</fieldset>`;
+  const outcome = option
+    ? `<p class="answer-result${option.correct ? ' answer-result--correct' : ' answer-result--reconsider'}"><span aria-hidden="true">${option.correct ? '✓' : '↻'}</span> <strong>${option.correct ? 'Strong choice' : 'Try again, see the feedback below'}</strong></p>`
+    : '';
+  const response = feedback.replace(/(<div[^>]+>)/, '$1' + outcome);
+  return `<fieldset class="choices${option ? ' choices--answered' : ''}"><legend>${e(choice.question)}</legend><p class="answer-rule">Choose a response, read the feedback, then continue. You can change your answer.</p><div class="choice-list">${choices}</div>${option?.correct ? response.replace('has-feedback', 'has-feedback feedback--correct') : response}</fieldset>`;
 }
 
 export function renderScene(scenario, scene, state, index, options = {}) {

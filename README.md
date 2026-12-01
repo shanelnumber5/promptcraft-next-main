@@ -52,6 +52,8 @@ Prettier is the only development dependency. `npm run format` and `npm run forma
 
 Run `node scripts/review-screens.mjs` for local visual samples at `http://127.0.0.1:3081/review.html?screen=loading`. Change `screen` to `suggested`, `rubric`, or `final` for the four Babbage-related screens. Additional samples are `offline`, `empty-review`, `board-plan`, `board-wrong`, `board-last`, and `guide`. These previews render production components with fixed sample data; they do not call Babbage or change saved projects. They check presentation, not the live service or its response quality.
 
+The same local server provides `/audit.html`: a catalogue of 106 public pages, story states, Studio tasks and dialogs, with desktop, short, tablet and phone viewport choices. Its diagnostics flag horizontal overflow, unnamed controls and duplicate IDs. Inspect the rendered screens and keyboard behavior as well; these diagnostics do not establish accessibility conformance. The public pages use their normal navigation, while Studio samples use temporary sample state.
+
 Type `good`, `bad`, `joke`, or `test` into the subject or starting-directions field to load a development example. This replaces the current route’s activity, retains the previous draft as the earlier version, makes no request at the moment of filling, and does not approve the activity. Subsequent AI actions use the normal connection. `?mockBabbage=1` enables labeled Dev simulation.
 
 ## Maintenance
