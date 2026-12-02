@@ -240,7 +240,7 @@ const pages = {
       },
       {
         "title": "Resume and reset",
-        "body": "<p>Continue Where You Left Off returns to a saved path. Course Guide lets you review the current scenario and workspace designs without changing their progress.</p><p>Restart module and Reset workspace each ask for confirmation and affect their respective paths. Download a guide before replacing work. Resetting one path does not reset the other or delete information already sent to an external service.</p>",
+        "body": "<p>Continue Where You Left Off returns to a saved path. Course Guide lets you review the current scenario and workspace designs without changing their progress.</p><p>Start over asks for confirmation and clears only the current path. Download a guide before replacing work. Resetting one path does not reset the other or delete information already sent to an external service.</p>",
         "visual": "pixel"
       }
     ]

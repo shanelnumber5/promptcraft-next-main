@@ -245,7 +245,7 @@ if (name === 'restart') confirmRestart();
 if (name === 'references') openReferences(document.getElementById('site-menu-toggle'));
 if (name === 'maya-dialog')
   openMayaDialog(state, document.getElementById('site-menu-toggle'), {
-    initialError: 'This is a sample offline screen. Your saved work has not changed.',
+    initialError: new Error('This is a sample offline screen. Your saved work has not changed.'),
   });
 await document.fonts.ready;
 window.addEventListener('resize', () => fitWorkspace(app));
