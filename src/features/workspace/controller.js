@@ -336,8 +336,11 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
     if (notice) notice.textContent = state.saveNotice;
   }
   // Form edits keep saved context, AI suggestions, and approval in sync.
+  let fillingSample = false;
   function input(control) {
-    if (readError) return;
+    // Replacing a focused form can synchronously dispatch its pending change.
+    // Ignore that event, including any later event from the removed field.
+    if (readError || fillingSample || control.isConnected === false) return;
     if (control.dataset?.rubricCriterion !== undefined) {
       state.creative.rubric ||= emptyRubric();
       const names = state.creative.rubric.criteria.split('\n');
@@ -387,34 +390,42 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       return;
     }
     if (control.closest('[data-setup-form]') && isTestLessonKeyword(control)) {
-      ai.requestController?.abort();
-      reviews.cancel();
-      const previousPanel = state.designPanel;
-      const previewJoke = control.value.trim().toLowerCase() === 'joke';
-      fillTestLesson(state, control.value);
-      state.designPanel = previousPanel;
-      reworkForReview = false;
-      state.creative.review = emptyReview();
-      Object.assign(ai, {
-        configured: null,
-        pending: false,
-        suggestion: null,
-        error: '',
-        context: '',
-      });
-      partnerPage = 'work';
-      reviewPage = 'rationale';
-      saveSafely();
-      render({ focus: true });
-      if (previewJoke) {
-        showBabbageCameo(
-          state,
-          app,
-          'The printer applied for management. It already knows how to keep everyone in a jam.',
-          { preview: true },
-        );
+      fillingSample = true;
+      try {
+        const fieldName = control.name;
+        ai.requestController?.abort();
+        reviews.cancel();
+        const previousPanel = state.designPanel;
+        const previewJoke = control.value.trim().toLowerCase() === 'joke';
+        fillTestLesson(state, control.value);
+        state.designPanel = previousPanel;
+        reworkForReview = false;
+        state.creative.review = emptyReview();
+        Object.assign(ai, {
+          configured: null,
+          pending: false,
+          suggestion: null,
+          error: '',
+          context: '',
+        });
+        partnerPage = 'work';
+        reviewPage = 'rationale';
+        saveSafely();
+        render({ focus: true });
+        const replacement = app.querySelector(`[data-setup-form] [name="${fieldName}"]`);
+        replacement?.focus({ preventScroll: true });
+        if (previewJoke) {
+          showBabbageCameo(
+            state,
+            app,
+            'The printer applied for management. It already knows how to keep everyone in a jam.',
+            { preview: true },
+          );
+        }
+        controller.refreshBabbageConnection();
+      } finally {
+        fillingSample = false;
       }
-      controller.refreshBabbageConnection();
       return;
     }
     if (control.matches('[data-rubric-preference]')) {

@@ -27,6 +27,17 @@ const assert = require('node:assert/strict');
   assert(pages[1].text.includes('2. Explain a tradeoff.'));
   const long = Array.from({ length: 250 }, (_, index) => 'word' + index).join(' ');
   const bounded = readingSections(long);
+  assert.deepEqual(
+    bounded.map((page) => page.title),
+    ['Overview', 'Overview, part 2', 'Overview, part 3'],
+  );
+  const headedPages = readingSections(
+    '### Evidence\n' + long + '\n\n### Decision\nKeep this choice.',
+  );
+  assert.deepEqual(
+    headedPages.map((page) => page.title),
+    ['Evidence', 'Evidence, part 2', 'Evidence, part 3', 'Decision'],
+  );
   assert(bounded.every((page) => page.text.split(/\s+/).length <= 85));
   assert.equal(bounded.map((page) => page.text).join(' '), long, 'Paging preserves every word');
   assert(

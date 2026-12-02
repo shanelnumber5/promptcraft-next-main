@@ -7,9 +7,16 @@ export function readingSections(text, limit = 85) {
   const sections = [];
   let title = 'Overview',
     body = [],
-    words = 0;
+    words = 0,
+    part = 0;
   const flush = () => {
-    if (body.length) sections.push({ title, text: body.join('\n\n') });
+    if (body.length) {
+      part++;
+      sections.push({
+        title: part === 1 ? title : `${title}, part ${part}`,
+        text: body.join('\n\n'),
+      });
+    }
     body = [];
     words = 0;
   };
@@ -22,6 +29,7 @@ export function readingSections(text, limit = 85) {
     if (heading) {
       flush();
       title = heading[1].replace(/[*_]/g, '');
+      part = 0;
       source = heading[2];
     }
     const units = source.includes('\n')

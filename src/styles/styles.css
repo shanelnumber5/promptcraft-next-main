@@ -42,6 +42,6 @@
 /* Shared responsive components own their layout here, after feature styling. */
 @import url('./responsive-layout.css');
 @import url('./story-layout.css');
-@import url('./studio-pages.css');
+@import url('./studio-pages.css?v=20261202-keyword-1');
 
 @import url('./review-refinements.css?v=20261201-visual-2');
