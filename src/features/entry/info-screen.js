@@ -100,7 +100,7 @@ const pages = {
       },
       {
         "title": "Revise",
-        "body": "<p>In Build, name the creative core you want to protect. Develop student directions and consider timing, access, workload, feedback, and your own interaction with students.</p><p>Adapt practical details without losing the idea’s spark. Edit suggestions in your own words; AI-generated directions replace your draft only when you choose to apply them.</p>",
+        "body": "<p>In Build, decide what students should notice or rethink. Write the directions, set the timing, and plan when you’ll check in.</p><p>Read any suggested directions as a student would. Change what you need before you apply the suggestion to your draft.</p>",
         "visual": "engine"
       },
       {
@@ -135,7 +135,7 @@ const pages = {
       },
       {
         "title": "Prototype status",
-        "body": "<p>The current prototype includes one guided scenario, Creative Workspace for discussion redesign, and 12 illustrative Idea Lab starters. The workspace supports three creative sketches, combinations, saved alternatives, and an editable creative core.</p><p>Project backup and import are available. Other activity formats are still to come. Playing does not enroll you in research, and effectiveness has not been established.</p>",
+        "body": "<p>This prototype includes one Guided Scenario, a Creative Workspace for redesigning activities, and 12 Idea Lab starters. In the Workspace, you can compare ideas, combine parts, and save alternatives for later.</p><p>Project backup and import are available. Other activity formats are still to come. Playing does not enroll you in research, and effectiveness has not been established.</p>",
         "visual": "classroom"
       },
       {
@@ -160,7 +160,7 @@ const pages = {
     "sections": [
       {
         "title": "Babbage",
-        "body": "<p>Babbage is PromptCraft’s computer-based AI collaborator, represented by the mechanical engine. He helps you explore possibilities, clarify your goals, and consider the tradeoffs in a discussion activity.</p><p>Bring your course context and ask questions. His suggestions can be useful, incomplete, or mistaken. You decide what to accept, adapt, question, or reject before it becomes part of your design.</p>",
+        "body": "<p>Babbage is the AI collaborator you see as a mechanical engine. Ask him for a starting point or for help with a specific choice, such as what students should do if a reply arrives late.</p><p>Tell him what students need to learn and what you can realistically ask them to do. Check his suggestions against what you know about your class.</p>",
         "visual": "engine"
       },
       {
