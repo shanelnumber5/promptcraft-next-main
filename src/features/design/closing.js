@@ -14,12 +14,12 @@ export function renderClosing(state, stage, page = 0) {
   const goalEnd = goalText && /[.!?…]$/.test(goalText) ? '' : '.';
   const completion = workspace ? 'Design complete' : 'Module complete';
   const dialogue = [
-    `You’ve brought your activity, design choices, and reasoning together.${goal ? ' Your learning goal is “' + goalText + '”' + goalEnd : ''}`,
+    `Your activity is ready to try.${goal ? ' Your learning goal is “' + goalText + '”' + goalEnd : ''}`,
     intention
-      ? `Your chosen design intention was: “${brief(intention)}”.`
-      : 'Consider what sharing or feedback adds to the work students actually do.',
-    'The setting can give the activity personality; the goal should guide what students practice.',
-    'When you try it, look at their work and how they use feedback. That will help you decide what to keep or change. Your guide is ready to take with you.',
+      ? `Here’s the idea you wanted to try: “${brief(intention)}”.`
+      : 'If students share their work, what do you want them to do with a classmate’s response?',
+    'Before you teach it, read the directions once more. Can you point to where students practice the skill in your goal?',
+    'After you teach it, look at a few examples of student work. See where feedback changed a decision or helped a student explain it. Use your Course Guide to note what you’d change next time.',
   ];
   const scene = {
     id: 'module-closing',
