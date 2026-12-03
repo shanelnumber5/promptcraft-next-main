@@ -1,9 +1,9 @@
 import { characterArt } from '../../shared/character-art.js';
 export const infoPages = [
-  ['how-to-play', 'How to Play'],
+  ['how-to-play', 'How to get started'],
   ['about', 'About PromptCraft'],
-  ['babbage', 'Meet the Characters'],
-  ['privacy', 'Privacy & Progress'],
+  ['babbage', 'Meet the characters'],
+  ['privacy', 'Privacy and saved work'],
 ];
 
 export function renderInfoPage(view, index = 0) {
@@ -76,7 +76,7 @@ const topicVisuals = {
 
 const pages = {
   "how-to-play": {
-    "label": "How to Play",
+    "label": "How to get started",
     "sections": [
       {
         "title": "Try the scenario",
@@ -156,7 +156,7 @@ const pages = {
     ]
   },
   "babbage": {
-    "label": "Meet the Characters",
+    "label": "Meet the characters",
     "sections": [
       {
         "title": "Babbage",
@@ -191,7 +191,7 @@ const pages = {
     ]
   },
   "privacy": {
-    "label": "Privacy & Progress",
+    "label": "Privacy and saved work",
     "sections": [
       {
         "title": "About this prototype",
