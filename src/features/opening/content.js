@@ -55,7 +55,7 @@ export const discussionOpening = {
       title: 'Maya describes the old discussion',
       speaker: 'maya',
       dialogue:
-        "I posted my idea and replied to two people. Everyone said the plans looked good. I didn't really need to read their posts to finish.",
+        "I posted my plan and replied to two people. We all said some version of ‘Looks good.’ I could’ve written those replies without reading the plans.",
       board: {
         label: 'The old discussion',
         title: 'The old discussion: post once, reply twice',
@@ -70,7 +70,7 @@ export const discussionOpening = {
       title: 'Pixel introduces the shared plan',
       speaker: 'pixel',
       dialogue:
-        "Let's try a different approach. Each student checks one piece: customer steps, supplies, or helper roles. The group brings those findings together into a plan.",
+        "Let’s give each student one part of the stand to figure out. Someone looks at how customers order, someone checks the supplies, and someone works out who does what. Then the group puts one plan together.",
       board: {
         label: 'The supplied facts',
         title: 'A lemonade stand at a community event',
@@ -90,7 +90,7 @@ export const discussionOpening = {
       speaker: 'pixel',
       portraits: { pixel: characterArt.pixel.skeptical },
       dialogue:
-        'Their first plan assigns Alex to payments and drinks, and Sam to supplies. Where might it get stuck?',
+        'Alex takes the money and pours the lemonade. Sam keeps the supplies stocked. Where would the line get held up?',
       board: firstPlan,
       choice: {
         allowAnyResponse: true,
@@ -105,9 +105,9 @@ export const discussionOpening = {
             feedback:
               'This tests a specific choice against the supplied facts. The group must explain whether its division of work can handle a rush. The discussion has a job: examine the reasoning behind a decision.',
             narrative: {
-              maya: 'I would ask what happens during the rush before changing the jobs. That makes us test the plan instead of just adding detail.',
+              maya: 'I’d picture three people walking up at once. What would Alex do first?',
               pixel:
-                'This question tests a specific choice against the supplied facts. The group has to examine its reasoning before changing the plan.',
+                'That gives the group something to check. Can Alex keep taking orders while pouring drinks?',
             },
           },
           {
@@ -117,11 +117,11 @@ export const discussionOpening = {
             label:
               'Have Alex take payments and Sam pour drinks. That division of work will make service faster.',
             feedback:
-              'Maya: “I’d move Sam to pouring like you suggested. I’m still not sure what we’d do when the cups run out.” Pixel: What question would help the group test the new roles before committing to them?',
+              'Maya: “I’d put Sam on drinks. Then who grabs more cups when we run out?” Pixel: What would you ask the group before they settle on those jobs?',
             narrative: {
-              maya: 'I’d move Sam to pouring like you suggested. I’m still not sure what we’d do when the cups run out.',
+              maya: 'I’d put Sam on drinks. Then who grabs more cups when we run out?',
               pixel:
-                'What question would help the group test the new roles before committing to them?',
+                'What would you ask the group before they settle on those jobs?',
             },
           },
           {
@@ -131,10 +131,10 @@ export const discussionOpening = {
             label:
               'Explain the payment, pouring, and restocking steps in more detail so readers can understand the plan.',
             feedback:
-              'Maya: “I’d spell out each step, but I’d still leave Alex doing both jobs. I haven’t thought about what happens if three people arrive at once.” Pixel: What could you ask that would help the group think through that rush?',
+              'Maya: “I could write out every step and still leave Alex doing both jobs. Three people walk up, and we’re back where we started.” Pixel: What could you ask them about those three customers?',
             narrative: {
-              maya: 'I’d spell out each step, but I’d still leave Alex doing both jobs. I haven’t thought about what happens if three people arrive at once.',
-              pixel: 'What could you ask that would help the group think through that rush?',
+              maya: 'I could write out every step and still leave Alex doing both jobs. Three people walk up, and we’re back where we started.',
+              pixel: 'What could you ask them about those three customers?',
             },
           },
         ],
@@ -147,7 +147,7 @@ export const discussionOpening = {
       title: 'Give a peer question a useful job',
       speaker: 'pixel',
       dialogue:
-        'Another group connects a choice to a possible problem and asks the planners to examine it. Now consider what the assignment must require for that question to affect their learning.',
+        'Read the other group’s question. What would you ask students to do with it after they read it?',
       board: {
         label: "Another group's question",
         title: 'Could the second helper serve?',
@@ -166,9 +166,9 @@ export const discussionOpening = {
             feedback:
               'A summary shows students read the question, but they can still avoid examining their own plan. Require them to connect the concern to their decision and explain their response.',
             narrative: {
-              maya: 'I could summarize the question, but I still would not have to decide what to do about the rush.',
+              maya: 'I could write ‘They asked about the line’ and turn it in. Our plan would stay exactly the same.',
               pixel:
-                'A summary shows students noticed the question, but not whether they used it to examine the plan.',
+                'Ask them what they’d do about the line and why. A summary leaves that decision open.',
             },
           },
           {
@@ -179,9 +179,9 @@ export const discussionOpening = {
             feedback:
               'This makes peer input part of the reasoning students must show. They connect a specific concern to their plan and explain a revision or defense. A required reply alone does not create that connection.',
             narrative: {
-              maya: 'I would have to decide whether the second helper should serve, or explain why the original jobs still work.',
+              maya: 'Now I’d have to figure out if Sam should jump in. If we keep the jobs as they are, I need to say how we’d handle the line.',
               pixel:
-                'Students connect the concern to their plan and explain a revision or defense. The question becomes part of their reasoning.',
+                'Either choice can work here. Ask the group to explain how their plan handles a rush.',
             },
           },
           {
@@ -193,9 +193,9 @@ export const discussionOpening = {
             feedback:
               'Following a suggestion is not enough to show learning. Students need to evaluate it and explain why they changed the plan. Keeping the original roles can also be worthwhile if their reasons address the concern.',
             narrative: {
-              maya: 'I could copy the suggestion, but that would not show why the change helps.',
+              maya: 'I could put Sam on drinks because they told me to. I’d still have to figure out if it helps.',
               pixel:
-                'Following a suggestion is not the same as evaluating it. Students should explain the decision.',
+                'Ask what the change would do for people waiting. The group may have a good reason to keep the original jobs.',
             },
           },
         ],
@@ -208,7 +208,7 @@ export const discussionOpening = {
       speaker: 'pixel',
       portraits: { pixel: characterArt.pixel.confident },
       dialogue:
-        'They propose different roles and explain why. This is a plan to test, not proof that service will be faster. A group could also defend its original choice if it addresses the concern.',
+        'This group tries splitting the jobs. They’ll still need to see how it works during a rush. Another group could keep the original jobs if they can explain how they’d handle the line.',
       board: revisedPlan,
       choice: {
         question:
@@ -223,9 +223,9 @@ export const discussionOpening = {
             feedback:
               'This names the suggestion and a change, but leaves the reasoning unstated. Why does the change address the rush, and what still needs testing?',
             narrative: {
-              maya: 'We followed the suggestion, but I have not explained why the new jobs help during the rush.',
+              maya: 'We moved Sam to drinks. Reading that back, I can see I never said how it would help when there’s a line.',
               pixel:
-                'The change is visible, but the reasoning is missing. What still needs testing?',
+                'Why would splitting the jobs help during a rush? What would the group need to try out?',
             },
           },
           {
@@ -237,9 +237,9 @@ export const discussionOpening = {
             feedback:
               'This connects the change to the concern, but treats an untested plan as proof. The group still needs to consider the order handoff and what happens when supplies run low.',
             narrative: {
-              maya: 'We connected the change to the rush, but saying we know it will be faster feels too certain.',
+              maya: 'I wrote that it’ll go faster. We haven’t actually tried it with a line yet.',
               pixel:
-                'This uses the concern, but treats a plan as proof. Students should name what remains uncertain.',
+                'Have them try passing an order from Alex to Sam. What happens if Sam runs out of cups at the same time?',
             },
           },
           {
@@ -250,9 +250,9 @@ export const discussionOpening = {
             feedback:
               'This links the peer concern, the decision, and the reasons for it, while naming what remains uncertain. The learning is visible in how students evaluate and use the contribution, not simply in whether they change their answer.',
             narrative: {
-              maya: 'We explained the rush concern, why we split the jobs, and what we still need to test.',
+              maya: 'We’re trying two people on the line because Alex was doing both jobs. I want to see how we’ll pass orders and keep cups on the table.',
               pixel:
-                'This connects the concern, decision, and reasons while keeping the plan testable.',
+                'The group explains why they split the jobs and what they’ll check during a rush.',
             },
           },
         ],
@@ -268,7 +268,7 @@ export const discussionOpening = {
         pixel: characterArt.pixel.neutral,
       },
       dialogue:
-        "Another group asked what our second helper would do when a line formed. We hadn't thought about that. We changed the jobs and explained why.",
+        "We’d given Sam one job: keep the table stocked. When the other group asked about the line, we realized Sam could pour while Alex took payments. We still had to work out when to refill.",
       board: revisedPlan,
     },
     {
@@ -278,7 +278,7 @@ export const discussionOpening = {
       speaker: 'pixel',
       portraits: { pixel: characterArt.pixel.pleasant },
       dialogue:
-        "Their question gave the group a reason to reconsider a decision. Where could a classmate's contribution help students think something through in your course?",
+        "Think of a discussion you already teach. What decision could a student rethink after reading a classmate’s reply?",
       board: {
         label: 'The teaching move',
         title: 'Give the conversation a purpose',
