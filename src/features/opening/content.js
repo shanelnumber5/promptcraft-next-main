@@ -30,7 +30,7 @@ export const discussionOpening = {
   contentVersion: 1,
   title: 'Give the discussion a job',
   endNote:
-    'Now bring one discussion from your course. Identify a gap, explore possibilities with Babbage if you choose, and build a before-and-after example using your topic.',
+    'Bring a discussion from your course. Find a point where students could use a classmate’s input to rethink a choice, then draft a change. Ask Babbage for ideas if you get stuck.',
   characters: {
     maya: {
       id: 'maya',
@@ -52,7 +52,7 @@ export const discussionOpening = {
       id: 'student-before',
       portraits: { maya: characterArt.maya.skeptical },
       part: 'The experience',
-      title: 'Maya describes the old discussion',
+      title: 'Maya could finish without reading the plans',
       speaker: 'maya',
       dialogue:
         "I posted my plan and replied to two people. We all said some version of ‘Looks good.’ I could’ve written those replies without reading the plans.",
@@ -60,14 +60,14 @@ export const discussionOpening = {
         label: 'The old discussion',
         title: 'The old discussion: post once, reply twice',
         text: 'Describe a successful lemonade stand. Reply to two classmates.',
-        note: 'What does the conversation help students do?',
+        note: 'What would a student need from a classmate to finish this discussion?',
       },
     },
     {
       id: 'meet-plan',
       portraits: { pixel: characterArt.pixel.confident },
       part: 'The example',
-      title: 'Pixel introduces the shared plan',
+      title: 'Pixel gives the group a plan to make',
       speaker: 'pixel',
       dialogue:
         "Let’s give each student one part of the stand to figure out. Someone looks at how customers order, someone checks the supplies, and someone works out who does what. Then the group puts one plan together.",
@@ -86,7 +86,7 @@ export const discussionOpening = {
     {
       id: 'spot-hole',
       part: 'The example',
-      title: 'Find a useful concern in the first plan',
+      title: 'Where might the line slow down?',
       speaker: 'pixel',
       portraits: { pixel: characterArt.pixel.skeptical },
       dialogue:
@@ -144,7 +144,7 @@ export const discussionOpening = {
       id: 'peer-question',
       portraits: { pixel: characterArt.pixel.thoughtful },
       part: 'The exchange',
-      title: 'Give a peer question a useful job',
+      title: 'What should students do with the question?',
       speaker: 'pixel',
       dialogue:
         'Read the other group’s question. What would you ask students to do with it after they read it?',
@@ -204,7 +204,7 @@ export const discussionOpening = {
     {
       id: 'revised-plan',
       part: 'The response',
-      title: 'See how the group responds',
+      title: 'The group tries a new division of work',
       speaker: 'pixel',
       portraits: { pixel: characterArt.pixel.confident },
       dialogue:
@@ -261,7 +261,7 @@ export const discussionOpening = {
     {
       id: 'student-after',
       part: 'The response',
-      title: 'Maya explains what changed',
+      title: 'Maya remembers what the group missed',
       speaker: 'maya',
       portraits: {
         maya: characterArt.maya.friendly,
@@ -274,7 +274,7 @@ export const discussionOpening = {
     {
       id: 'bridge',
       part: 'Your course',
-      title: 'Connect the example to your assignment',
+      title: 'Try it with a discussion you teach',
       speaker: 'pixel',
       portraits: { pixel: characterArt.pixel.pleasant },
       dialogue:
@@ -287,7 +287,7 @@ export const discussionOpening = {
           { title: 'Question', detail: 'Test a specific part.' },
           { title: 'Respond', detail: 'Revise or defend with reasons.' },
         ],
-        note: 'One manageable change to one discussion forum.',
+        note: 'Start with one decision students already make in your course.',
       },
     },
   ],
