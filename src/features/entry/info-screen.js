@@ -79,23 +79,23 @@ const pages = {
     "label": "How to Play",
     "sections": [
       {
-        "title": "Encounter",
-        "body": "<p>Start with Professor Pixel’s teaching challenge. Read the dialogue, examine the activity, and choose a response on the board.</p><p>Look for the problem students are experiencing before choosing a solution. Then enter Explore, Build, and Review. These are the same design screens used in Creative Workspace, with a separate scenario save.</p>",
+        "title": "Try the scenario",
+        "body": "<p>Read Maya’s account of a discussion where everyone posted and replied. Then work through Pixel’s lemonade stand example and choose a response on the board.</p><p>Look for what students can finish without thinking through a classmate’s idea. After the story, try a change in Explore, Build, and Review. The scenario saves separately from Creative Workspace.</p>",
         "visual": "pixel"
       },
       {
         "title": "Explore",
-        "body": "<p>In Creative Workspace, bring a discussion or a rough idea; develop the learning goal as your design takes shape. Ask Babbage for three different creative sketches, then choose, combine, reject, or request new possibilities.</p><p>Save promising alternatives for later. Explore and Build are connected spaces: move between them whenever useful, without completing a questionnaire first.</p>",
+        "body": "<p>Bring a discussion or a rough idea to Creative Workspace. Ask Babbage for three sketches. Pick one, combine parts, or ask for a fresh set.</p><p>Save any ideas you want to revisit. You can move between Explore and Build as your goal takes shape.</p>",
         "visual": "pixelThinking"
       },
       {
         "title": "Evaluate",
-        "body": "<p>Compare each possibility with your learning goal and essential constraints. Question familiar formats and notice the student experience that makes an idea worth developing.</p><p>Maya offers a simulated student’s first read of your draft. In Creative Workspace, her feedback is optional, can be paused, and never blocks your approval.</p>",
+        "body": "<p>Ask what students would actually do in each version. Check whether that work fits your goal and the time and resources they have.</p><p>Maya offers a simulated student’s first read of your draft. In Creative Workspace, her feedback is optional, can be paused, and never blocks your approval.</p>",
         "visual": "engine"
       },
       {
         "title": "Decide",
-        "body": "<p>Accept, adapt, question, or reject a suggestion. A polished AI response can still miss the purpose of your activity or ask more of students than you intend.</p><p>Keep the parts that support learning and explain your reasoning. You can ask Babbage for clarification before making a choice; agreement with the AI is not the goal.</p>",
+        "body": "<p>Accept, adapt, question, or reject a suggestion. A polished AI response can still miss the purpose of your activity or ask more of students than you intend.</p><p>Keep what serves your learning goal and write down why. If a suggestion is unclear, ask Babbage what students would do differently.</p>",
         "visual": "pixelListening"
       },
       {
@@ -165,7 +165,7 @@ const pages = {
       },
       {
         "title": "Professor Pixel",
-        "body": "<p>Professor Pixel is the narrator, facilitator, and learning guide. She introduces the teaching challenge, explains useful concepts, and helps connect each activity to its purpose.</p><p>Her role is to support your reasoning and keep the experience moving. She is distinct from Babbage, the AI collaborator, and Maya, the simulated student whose experience you consider.</p>",
+        "body": "<p>Professor Pixel walks you through the classroom story. She asks questions you can take back to your course, such as what students should do after a classmate challenges their plan.</p><p>After Maya reads your draft, Pixel helps you connect that reaction to a choice you made in the directions.</p>",
         "visual": "pixel"
       },
       {
@@ -240,7 +240,7 @@ const pages = {
       },
       {
         "title": "Resume and reset",
-        "body": "<p>Continue Where You Left Off returns to a saved path. Course Guide lets you review the current scenario and workspace designs without changing their progress.</p><p>Restart module and Reset workspace each ask for confirmation and affect their respective paths. Download a guide before replacing work. Resetting one path does not reset the other or delete information already sent to an external service.</p>",
+        "body": "<p>Continue your saved work opens your most recent path. Course Guide lets you review the current scenario and workspace designs without changing their progress.</p><p>Restart module and Reset workspace each ask for confirmation and affect their respective paths. Download a guide before replacing work. Resetting one path does not reset the other or delete information already sent to an external service.</p>",
         "visual": "pixel"
       }
     ]
