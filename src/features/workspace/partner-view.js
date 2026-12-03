@@ -43,7 +43,7 @@ export function renderPartner(state, ai, page, preview, ui = {}) {
     content = `<h3>Earlier conversation</h3>${turn ? `<p>${turn.role === 'assistant' ? 'Babbage' : 'Your answers'}</p>${renderBabbageMessage(turn.display || turn.content)}<nav class="workspace-reading-nav"><button type="button" data-history-index="${index - 1}"${index === 0 ? ' disabled' : ''}>Earlier message</button><span>${index + 1} / ${conversation.history.length}</span><button type="button" data-history-index="${index + 1}"${index === conversation.history.length - 1 ? ' disabled' : ''}>Later message</button></nav>` : '<p>No earlier messages yet.</p>'}`;
     actions = '';
   } else if (page === 'options') {
-    content = `<h3>Connection status</h3><p>${offline ? 'The connection is currently unavailable.' : dev ? 'Creative sketches require a live connection.' : ai.configured === true ? 'Babbage is connected.' : 'Checking the connection…'}</p>`;
+    content = `<h3>Connection status</h3><p>${offline ? 'Can’t reach Babbage right now.' : dev ? 'Creative sketches require a live connection.' : ai.configured === true ? 'Babbage is connected.' : 'Checking the connection…'}</p>`;
     actions = `${!dev ? '<button type="button" class="primary" data-action="retry-babbage">Retry connection</button>' : ''}`;
   } else if (page === 'rationale' && ai.suggestion) {
     content = `<h3>Why this design?</h3>${renderReading(ai.suggestion.reason, renderDesignRationale)}`;
@@ -72,13 +72,13 @@ export function renderPartner(state, ai, page, preview, ui = {}) {
   } else if (!hasDirections) {
     welcome = true;
     content =
-      '<h3>What could your activity become?</h3><p>Bring an activity or a rough idea. Explore three possibilities, combine what works, and make the design your own.</p>';
+      '<h3>Start with an activity or idea</h3><p>Bring your current directions or describe an idea. Ask Babbage for options, or go to Build to work on it yourself.</p>';
     actions =
       '<button type="button" class="primary" data-action="edit-context">Add a starting point</button>';
   } else if (initialExploration) {
     welcome = true;
     content =
-      '<h3>Give your activity a new purpose.</h3><p>Explore three possibilities for your activity. Keep what matters, challenge the familiar parts, and shape a design of your own.</p>';
+      '<h3>Choose what to try</h3><p>Compare the ideas. Pick one that fits your goal, or combine parts you want to try.</p>';
     actions = `<button type="button" class="primary" data-action="explore-directions"${available ? '' : ' disabled'}>Start exploring</button>`;
   } else if (conversation.questions.length) {
     const questions = renderQuestion(conversation, available, false, true, '', { workspace: true });
@@ -86,7 +86,7 @@ export function renderPartner(state, ai, page, preview, ui = {}) {
     content = questions.replace(/<div class="question-actions">[\s\S]*?<\/div>/, '');
     actions = (questionActions?.[1] || '') + '';
   } else if (state.workspace.selectedDirection) {
-    content = `<div class="chosen-idea-layout"><section><h3>Build on your chosen idea</h3><p>Work through your design with Babbage, then decide which changes support your learning goal.</p><div data-chosen-idea-actions></div></section><section aria-label="Your chosen idea"><h3 class="chosen-idea-title">${e(state.workspace.selectedDirection.title)}</h3><p>${e(state.workspace.selectedDirection.description || state.workspace.creativeCore || state.workspace.selectedDirection.core)}</p></section></div>`;
+    content = `<div class="chosen-idea-layout"><section><h3>Build on your chosen idea</h3><p>Tell Babbage what you want students to practice and ask for help with one part of the activity.</p><div data-chosen-idea-actions></div></section><section aria-label="Your chosen idea"><h3 class="chosen-idea-title">${e(state.workspace.selectedDirection.title)}</h3><p>${e(state.workspace.selectedDirection.description || state.workspace.creativeCore || state.workspace.selectedDirection.core)}</p></section></div>`;
     actions = `<button type="button" class="primary" data-action="consult-babbage"${available ? '' : ' disabled'}>Consult Babbage</button><button type="button" data-partner-page="ideas">Other ideas</button>`;
   } else if ((conversation.ready || hasIdeas) && !dev) {
     content = renderPossibilities(state, ai, '', false);
@@ -103,7 +103,7 @@ export function renderPartner(state, ai, page, preview, ui = {}) {
   } else {
     welcome = true;
     content =
-      '<h3>Give your activity a new purpose.</h3><p>Explore three possibilities for your activity. Keep what matters, challenge the familiar parts, and shape a design of your own.</p>';
+      '<h3>Choose what to try</h3><p>Compare the ideas. Pick one that fits your goal, or combine parts you want to try.</p>';
     actions = `<button type="button" class="primary" data-action="explore-directions"${available ? '' : ' disabled'}>Start exploring</button>`;
   }
   const hasPreviewAction = welcome && (hasDirections || state.design.revision.trim());
@@ -178,7 +178,7 @@ export function renderPartner(state, ai, page, preview, ui = {}) {
   return `<div class="workspace-design workspace-design--focused partner-layout partner-layout--focused${utilityPage ? ' partner-layout--utility' : ''}">${renderStudioPage(
     {
       title: welcome
-        ? 'What could your activity become?'
+        ? 'Start with an activity or idea'
         : page === 'options'
           ? 'Babbage connection'
           : ui.task === 'draft'

@@ -12,5 +12,5 @@ export function renderPossibilityActions(state, ai, extraActions='') {
     +extraActions+(state.creative.alternatives.length?`<button type="button" data-workspace-view="saved">Saved possibilities (${state.creative.alternatives.length})</button>`:'');
 }
 export function renderCreativeCore(state) {
-  return `<div class="creative-core">${state.workspace.selectedDirection?`<p>${e(state.workspace.selectedDirection.title)}</p>`:''}<label for="creative-core">What should the interaction help students notice, improve, or reconsider?</label><textarea id="creative-core" data-workspace-meta="creativeCore" rows="3">${e(state.workspace.creativeCore||'')}</textarea><p>Keep or change the learning mechanism in this starting point. If you are unsure, ask Babbage for examples.</p></div>`;
+  return `<div class="creative-core">${state.workspace.selectedDirection?`<p>${e(state.workspace.selectedDirection.title)}</p>`:''}<label for="creative-core">What should students notice or rethink as they work?</label><textarea id="creative-core" data-workspace-meta="creativeCore" rows="3">${e(state.workspace.creativeCore||'')}</textarea><p>Name what you want to keep from this idea or change for your course.</p></div>`;
 }

@@ -1,9 +1,9 @@
 import { characterArt } from '../../shared/character-art.js';
 export const infoPages = [
-  ['how-to-play', 'How to Play'],
+  ['how-to-play', 'How to get started'],
   ['about', 'About PromptCraft'],
-  ['babbage', 'Meet the Characters'],
-  ['privacy', 'Privacy & Progress'],
+  ['babbage', 'Meet the characters'],
+  ['privacy', 'Privacy and saved work'],
 ];
 
 export function renderInfoPage(view, index = 0) {
@@ -76,31 +76,31 @@ const topicVisuals = {
 
 const pages = {
   "how-to-play": {
-    "label": "How to Play",
+    "label": "How to get started",
     "sections": [
       {
-        "title": "Encounter",
-        "body": "<p>Start with Professor Pixel’s teaching challenge. Read the dialogue, examine the activity, and choose a response on the board.</p><p>Look for the problem students are experiencing before choosing a solution. Then enter Explore, Build, and Review. These are the same design screens used in Creative Workspace, with a separate scenario save.</p>",
+        "title": "Try the scenario",
+        "body": "<p>Read Maya’s account of a discussion where everyone posted and replied. Then work through Pixel’s lemonade stand example and choose a response on the board.</p><p>Look for what students can finish without thinking through a classmate’s idea. After the story, try a change in Explore, Build, and Review. The scenario saves separately from Creative Workspace.</p>",
         "visual": "pixel"
       },
       {
         "title": "Explore",
-        "body": "<p>In Creative Workspace, bring a discussion or a rough idea; develop the learning goal as your design takes shape. Ask Babbage for three different creative sketches, then choose, combine, reject, or request new possibilities.</p><p>Save promising alternatives for later. Explore and Build are connected spaces: move between them whenever useful, without completing a questionnaire first.</p>",
+        "body": "<p>Bring a discussion or a rough idea to Creative Workspace. Ask Babbage for three sketches. Pick one, combine parts, or ask for a fresh set.</p><p>Save any ideas you want to revisit. You can move between Explore and Build as your goal takes shape.</p>",
         "visual": "pixelThinking"
       },
       {
         "title": "Evaluate",
-        "body": "<p>Compare each possibility with your learning goal and essential constraints. Question familiar formats and notice the student experience that makes an idea worth developing.</p><p>Maya offers a simulated student’s first read of your draft. In Creative Workspace, her feedback is optional, can be paused, and never blocks your approval.</p>",
+        "body": "<p>Ask what students would actually do in each version. Check whether that work fits your goal and the time and resources they have.</p><p>Maya offers a simulated student’s first read of your draft. In Creative Workspace, her feedback is optional, can be paused, and never blocks your approval.</p>",
         "visual": "engine"
       },
       {
         "title": "Decide",
-        "body": "<p>Accept, adapt, question, or reject a suggestion. A polished AI response can still miss the purpose of your activity or ask more of students than you intend.</p><p>Keep the parts that support learning and explain your reasoning. You can ask Babbage for clarification before making a choice; agreement with the AI is not the goal.</p>",
+        "body": "<p>Accept, adapt, question, or reject a suggestion. A polished AI response can still miss the purpose of your activity or ask more of students than you intend.</p><p>Keep what serves your learning goal and write down why. If a suggestion is unclear, ask Babbage what students would do differently.</p>",
         "visual": "pixelListening"
       },
       {
         "title": "Revise",
-        "body": "<p>In Build, name the creative core you want to protect. Develop student directions and consider timing, access, workload, feedback, and your own interaction with students.</p><p>Adapt practical details without losing the idea’s spark. Edit suggestions in your own words; AI-generated directions replace your draft only when you choose to apply them.</p>",
+        "body": "<p>In Build, decide what students should notice or rethink. Write the directions, set the timing, and plan when you’ll check in.</p><p>Read any suggested directions as a student would. Change what you need before you apply the suggestion to your draft.</p>",
         "visual": "engine"
       },
       {
@@ -135,7 +135,7 @@ const pages = {
       },
       {
         "title": "Prototype status",
-        "body": "<p>The current prototype includes one guided scenario, Creative Workspace for discussion redesign, and 12 illustrative Idea Lab starters. The workspace supports three creative sketches, combinations, saved alternatives, and an editable creative core.</p><p>Project backup and import are available. Other activity formats are still to come. Playing does not enroll you in research, and effectiveness has not been established.</p>",
+        "body": "<p>This prototype includes one Guided Scenario, a Creative Workspace for redesigning activities, and 12 Idea Lab starters. In the Workspace, you can compare ideas, combine parts, and save alternatives for later.</p><p>Project backup and import are available. Other activity formats are still to come. Playing does not enroll you in research, and effectiveness has not been established.</p>",
         "visual": "classroom"
       },
       {
@@ -156,16 +156,16 @@ const pages = {
     ]
   },
   "babbage": {
-    "label": "Meet the Characters",
+    "label": "Meet the characters",
     "sections": [
       {
         "title": "Babbage",
-        "body": "<p>Babbage is PromptCraft’s computer-based AI collaborator, represented by the mechanical engine. He helps you explore possibilities, clarify your goals, and consider the tradeoffs in a discussion activity.</p><p>Bring your course context and ask questions. His suggestions can be useful, incomplete, or mistaken. You decide what to accept, adapt, question, or reject before it becomes part of your design.</p>",
+        "body": "<p>Babbage is the AI collaborator you see as a mechanical engine. Ask him for a starting point or for help with a specific choice, such as what students should do if a reply arrives late.</p><p>Tell him what students need to learn and what you can realistically ask them to do. Check his suggestions against what you know about your class.</p>",
         "visual": "engine"
       },
       {
         "title": "Professor Pixel",
-        "body": "<p>Professor Pixel is the narrator, facilitator, and learning guide. She introduces the teaching challenge, explains useful concepts, and helps connect each activity to its purpose.</p><p>Her role is to support your reasoning and keep the experience moving. She is distinct from Babbage, the AI collaborator, and Maya, the simulated student whose experience you consider.</p>",
+        "body": "<p>Professor Pixel walks you through the classroom story. She asks questions you can take back to your course, such as what students should do after a classmate challenges their plan.</p><p>After Maya reads your draft, Pixel helps you connect that reaction to a choice you made in the directions.</p>",
         "visual": "pixel"
       },
       {
@@ -191,7 +191,7 @@ const pages = {
     ]
   },
   "privacy": {
-    "label": "Privacy & Progress",
+    "label": "Privacy and saved work",
     "sections": [
       {
         "title": "About this prototype",
@@ -240,7 +240,7 @@ const pages = {
       },
       {
         "title": "Resume and reset",
-        "body": "<p>Continue Where You Left Off returns to a saved path. Course Guide lets you review the current scenario and workspace designs without changing their progress.</p><p>Restart module and Reset workspace each ask for confirmation and affect their respective paths. Download a guide before replacing work. Resetting one path does not reset the other or delete information already sent to an external service.</p>",
+        "body": "<p>Continue your saved work opens your most recent path. Course Guide lets you review the current scenario and workspace designs without changing their progress.</p><p>Restart module and Reset workspace each ask for confirmation and affect their respective paths. Download a guide before replacing work. Resetting one path does not reset the other or delete information already sent to an external service.</p>",
         "visual": "pixel"
       }
     ]
