@@ -5,11 +5,11 @@ export function mountHomeInteractions(app) {
   const controller = new AbortController(),
     options = { signal: controller.signal };
   const captions = {
-    0: 'A place to experiment with your teaching.',
-    1: 'Meet Pixel and Maya through a guided classroom challenge.',
-    2: 'Shape an activity around your learners and learning goal.',
-    3: 'Find a starting point. Make it your own.',
-    4: 'Take your assignment and rubric into your course.',
+    0: 'Try a change before teaching it.',
+    1: 'Can a classmate’s question improve the plan?',
+    2: 'Start with your course and the students you teach.',
+    3: 'Pick a starter and see what you’d change.',
+    4: 'Preview your guide or download a copy.',
   };
   function show(id) {
     root.querySelectorAll('[data-workshop-plate]').forEach((plate) => {
