@@ -103,7 +103,7 @@ export const discussionOpening = {
               'If several customers arrive while supplies are full, what happens when Alex handles both payment and pouring? How could Sam help?',
             correct: true,
             feedback:
-              'This tests a specific choice against the supplied facts. The group must explain whether its division of work can handle a rush. The discussion has a job: examine the reasoning behind a decision.',
+              'Picture a line forming while Alex takes payments and pours. Asking what Sam could do gives the group a way to test the jobs they assigned.',
             narrative: {
               maya: 'I’d picture three people walking up at once. What would Alex do first?',
               pixel:
@@ -113,7 +113,7 @@ export const discussionOpening = {
           {
             id: 'drink',
             resultReason:
-              'This changes the roles before testing how the original plan works during a rush.',
+              'The group switches jobs before checking where the line would slow down.',
             label:
               'Have Alex take payments and Sam pour drinks. That division of work will make service faster.',
             feedback:
@@ -127,7 +127,7 @@ export const discussionOpening = {
           {
             id: 'length',
             resultReason:
-              'More detail alone does not test whether the division of work can handle a rush.',
+              'Alex still takes the money and pours every drink. Listing the steps leaves that bottleneck in place.',
             label:
               'Explain the payment, pouring, and restocking steps in more detail so readers can understand the plan.',
             feedback:
@@ -162,9 +162,9 @@ export const discussionOpening = {
             id: 'roles',
             label:
               'Summarize the peer question and describe why feedback is useful when planning a stand.',
-            resultReason: 'A summary can leave the group’s own decision and reasoning unexamined.',
+            resultReason: 'Students can summarize the question without deciding how to handle the line.',
             feedback:
-              'A summary shows students read the question, but they can still avoid examining their own plan. Require them to connect the concern to their decision and explain their response.',
+              'The summary tells you what the peer asked. To see what the group made of it, ask whether they’d change the jobs and why.',
             narrative: {
               maya: 'I could write ‘They asked about the line’ and turn it in. Our plan would stay exactly the same.',
               pixel:
@@ -177,7 +177,7 @@ export const discussionOpening = {
               'Use the concern about a customer rush to revise or defend the helper roles, explaining the reasons for that decision.',
             correct: true,
             feedback:
-              'This makes peer input part of the reasoning students must show. They connect a specific concern to their plan and explain a revision or defense. A required reply alone does not create that connection.',
+              'The group has to explain how its plan would work during a rush. They can split the jobs or give a reason to keep them.',
             narrative: {
               maya: 'Now I’d have to figure out if Sam should jump in. If we keep the jobs as they are, I need to say how we’d handle the line.',
               pixel:
@@ -187,11 +187,11 @@ export const discussionOpening = {
           {
             id: 'agree',
             resultReason:
-              'Following a suggestion does not explain why the change addresses the concern.',
+              'The group follows the suggestion without explaining how it would help people waiting.',
             label:
               'Change the helper roles to match the peer suggestion and describe the new plan.',
             feedback:
-              'Following a suggestion is not enough to show learning. Students need to evaluate it and explain why they changed the plan. Keeping the original roles can also be worthwhile if their reasons address the concern.',
+              'Ask the group what they expect to happen when Sam takes over pouring. If they keep the original jobs, they can explain how Alex would keep the line moving.',
             narrative: {
               maya: 'I could put Sam on drinks because they told me to. I’d still have to figure out if it helps.',
               pixel:
@@ -217,11 +217,11 @@ export const discussionOpening = {
           {
             id: 'changed',
             resultReason:
-              'This names a change, but does not explain why it could address the rush.',
+              'The group says who switched jobs and leaves out how that might help.',
             label:
               'We moved Sam to pouring because the other group recommended sharing service work. Our revised plan uses their suggestion.',
             feedback:
-              'This names the suggestion and a change, but leaves the reasoning unstated. Why does the change address the rush, and what still needs testing?',
+              'We know Sam is pouring now. What does that free Alex to do when several customers arrive? What should the group try before settling on the plan?',
             narrative: {
               maya: 'We moved Sam to drinks. Reading that back, I can see I never said how it would help when there’s a line.',
               pixel:
@@ -231,11 +231,11 @@ export const discussionOpening = {
           {
             id: 'proven',
             resultReason:
-              'The revised plan has not been tested, so faster service is still a possibility.',
+              'The group needs to try the new jobs during a rush before it can say service is faster.',
             label:
               'We split payment and pouring after the peer raised the rush. Both helpers now serve customers, so we know the line will move faster.',
             feedback:
-              'This connects the change to the concern, but treats an untested plan as proof. The group still needs to consider the order handoff and what happens when supplies run low.',
+              'Splitting the jobs could help. Try a rush and watch how Alex passes orders to Sam and what happens when the cups run out.',
             narrative: {
               maya: 'I wrote that it’ll go faster. We haven’t actually tried it with a line yet.',
               pixel:
@@ -248,7 +248,7 @@ export const discussionOpening = {
               'The peer’s rush question exposed a possible delay: Alex does both service steps. We split the roles to let both helpers serve, and will test the order handoff and restocking during a rush.',
             correct: true,
             feedback:
-              'This links the peer concern, the decision, and the reasons for it, while naming what remains uncertain. The learning is visible in how students evaluate and use the contribution, not simply in whether they change their answer.',
+              'The group explains why Alex doing both jobs could slow the line. Splitting the jobs is a response to that concern, and trying the handoff and restocking will show where the new plan needs work.',
             narrative: {
               maya: 'We’re trying two people on the line because Alex was doing both jobs. I want to see how we’ll pass orders and keep cups on the table.',
               pixel:
