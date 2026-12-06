@@ -44,6 +44,6 @@ export function conversationBeats(scene,split,interactive) {
     const spoken=questions.reduce((text,q)=>text.replace(q.text,''),turn.text).trim();
     return [...(turn.draft_quote?[{speaker:name,emotion:turn.emotion,text:'“'+turn.draft_quote+'”',excerpt:true}]:[]),...(spoken?split({[name]:{...turn,text:spoken}}):[]),...questions.map(question=>({speaker:name,emotion:turn.emotion,text:question.text,question}))];
   });
-  if(interactive) beats.push({speaker:'pixel',emotion:'thoughtful',summary:true,text:'Your decisions are saved. Request one focused edit, or keep this draft and review your guide. Another reading is optional.'});
+  if(interactive) beats.push({speaker:'pixel',emotion:'thoughtful',summary:true,text:'I’ve saved your notes. Want to change one thing before you open your guide? You can keep this draft if it’s ready.'});
   return beats;
 }

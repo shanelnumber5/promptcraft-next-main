@@ -179,7 +179,7 @@ const assert = require('node:assert/strict');
   assert.ok(guide.includes('Sam serves drinks'));
   assert.ok(guide.includes('href="#design-sources"'));
   assert.ok(guide.includes('Carless, D., &amp; Boud, D. (2018)'));
-  assert.ok(guide.includes('fictional illustration'));
+  assert.ok(guide.includes('fictional lemonade stand example'));
   assert.ok(guide.includes('not proof of faster service'));
   assert.ok(
     createGuide({ revision: 'Draft', reason: '' }, { approved: false }).includes(

@@ -423,7 +423,7 @@ body.site-menu-open {
   grid-auto-rows: auto;
   justify-items: start;
   align-items: start;
-  gap: 8px;
+  gap: 16px;
   min-width: 0;
   margin: 0;
   padding: 0 !important;

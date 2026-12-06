@@ -86,9 +86,9 @@ const assert = require('node:assert/strict');
       renderWorkspace(restored, { pending: false, configured: true }, '', 'sharing') +
       renderWorkspace(restored, { pending: false, configured: true }, '', 'intentions');
     for (const label of [
-      'What will students share, create, decide, or investigate?',
-      'How will students interact with one another’s work?',
-      'What should the interaction help students notice, improve, or reconsider?',
+      'What will students make or do?',
+      'How will students use each other’s work, if at all?',
+      'What should students notice or rethink as they work?',
     ])
       assert(html.includes(label));
     assert(assignmentContext(restored).includes('Give focused material feedback.'));

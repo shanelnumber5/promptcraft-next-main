@@ -227,7 +227,7 @@ const assert = require('node:assert/strict');
   assert(html.includes('aria-busy="true"'));
   assert(!html.includes('data-action="check-workspace-revision"'));
   assert(!html.includes('data-action="continue-to-maya"'), 'Maya waits for the review request');
-  assert(!html.includes('Your first review will begin automatically.'));
+  assert(!html.includes('Babbage will review this draft automatically.'));
   assert(html.includes('data-design-page="draft"'), 'Back returns to the working draft');
   assert(html.indexOf('workspace-ai-disclosure') > html.indexOf('workspace-review-feedback'));
   state.babbage.mode = 'dev';
@@ -295,7 +295,7 @@ const assert = require('node:assert/strict');
     assert(course.includes(`id="${id}"`), `${id} is on Course & learners`);
     assert(!requirements.includes(`id="${id}"`), `${id} is removed from requirements`);
   }
-  assert(requirements.includes('AI-use instructions and limits'));
+  assert(requirements.includes('AI instructions for students'));
   const draftPage = renderWorkspace(buildState, { pending: false, configured: true }, '', 'draft');
   assert(
     draftPage.includes('contenteditable="true"') &&

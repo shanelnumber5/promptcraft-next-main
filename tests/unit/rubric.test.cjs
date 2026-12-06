@@ -80,7 +80,7 @@ const assert = require('node:assert/strict');
   });
   assert(guideWithRubric.includes('Staffing choices rubric'));
   assert(guideWithRubric.includes('How PromptCraft uses this:'));
-  assert(guideWithRubric.includes('attach the imported rubric to your assignment'));
+  assert(guideWithRubric.includes('attach it to your assignment'));
   state.creative.rubric.requested = true;
   assert(guideWithRubric.includes('Download rubric for Canvas import (.csv)'));
   const encoded = guideWithRubric.match(/href="data:text\/csv;charset=utf-8,([^"]+)"/)[1];

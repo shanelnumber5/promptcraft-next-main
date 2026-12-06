@@ -65,15 +65,12 @@ module.exports = async ({ send, evaluate, waitFor, shot }) => {
     );
     await seed('bridge', 'dialogue');
     await capture(width + '-dialogue');
+    const beforeRestart = await evaluate('document.querySelector(".speech-bubble").textContent');
     // Menu and final-step restart share the same confirmation and reset path.
     await click('[data-action=restart-module]');
     await waitFor('!!document.querySelector(".restart-dialog[open]")');
     await click('.restart-dialog button[value=cancel]');
-    assert(
-      await evaluate(
-        'document.querySelector(".speech-bubble").textContent.includes("Their question")',
-      ),
-    );
+    assert.equal(await evaluate('document.querySelector(".speech-bubble").textContent'), beforeRestart, 'Cancel preserves the current dialogue');
     await click('[data-action=restart-module]');
     await click('[data-action=confirm-restart]');
     await waitFor('document.querySelector(".speech-bubble").textContent.includes("I posted")');

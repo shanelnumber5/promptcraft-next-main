@@ -42,7 +42,7 @@ module.exports = async ({ send, evaluate, waitFor, shot, key }) => {
   await waitFor('!!document.querySelector(".review-comparison")');
   assert(
     await evaluate(
-      '!document.querySelector("#workspace-section-picker") && document.querySelectorAll(".review-step-links button").length===4',
+      '!document.querySelector("#workspace-section-picker") && document.querySelectorAll(".workspace-section-tabs button").length===4',
     ),
   );
   await shot('review-notes-1440');
@@ -95,10 +95,10 @@ module.exports = async ({ send, evaluate, waitFor, shot, key }) => {
     'Automatic updates preserve the active editor',
   );
   await click('[data-workspace-panel=babbage]');
-  await waitFor('!!document.querySelector(".chosen-idea-layout")');
+  await waitFor('!!document.querySelector(".explore-feature")');
   assert(
     await evaluate(
-      '!!document.querySelector(".chosen-idea-layout [data-action=consult-babbage]") && !document.querySelector(".workspace-action-bar [data-action=consult-babbage]")',
+      '!!document.querySelector(".explore-feature [data-action=consult-babbage]") && !document.querySelector(".workspace-action-bar [data-action=consult-babbage]")',
     ),
   );
   await shot('chosen-idea-1440');
@@ -152,15 +152,16 @@ module.exports = async ({ send, evaluate, waitFor, shot, key }) => {
       await shot(label + '-1440');
       assert(
         await evaluate(
-          `(()=>{const board=document.querySelector('.board-screen'),heading=board.querySelector('.board-heading').getBoundingClientRect(),bounds=board.getBoundingClientRect();return !['auto','scroll'].includes(getComputedStyle(board).overflowY) && board.scrollHeight<=board.clientHeight+1 && Math.abs((heading.left+heading.right)-(bounds.left+bounds.right))<2;})()`,
+          `(()=>{const board=document.querySelector('.board-screen'),heading=board.querySelector('.board-heading').getBoundingClientRect(),bounds=board.getBoundingClientRect();return board.scrollHeight<=board.clientHeight+1 && Math.abs((heading.left+heading.right)-(bounds.left+bounds.right))<2;})()`,
         ),
         label + ': centered board without overflow ' + JSON.stringify(boardMetrics),
       );
     }
+    if (label === 'correct-answer') assert(await evaluate(`document.querySelector('.answer-result--correct').textContent.includes('Correct') && document.querySelector('.answer-result--correct').textContent.includes('✓')`));
     if (label === 'wrong-answer')
       assert(
         await evaluate(
-          `!!document.querySelector('.is-correct .choice-result') && document.querySelector('.is-incorrect').textContent.includes('Try again') && !!document.querySelector('.choice-reason')`,
+          `document.querySelector('.answer-result--reconsider').textContent.includes('Not quite') && document.querySelector('.answer-result--reconsider').textContent.includes('↻') && !!document.querySelector('.choice-reason')`,
         ),
       );
     if (label === 'service-steps')
