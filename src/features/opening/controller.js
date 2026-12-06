@@ -13,6 +13,7 @@ import {
   mountHeaderNarration,
 } from '../../shared/narration-controls.js';
 import { storyNarration } from './narration.js';
+import { transitionStory } from './flow.js';
 
 // The scenario owns its story only. All design forms and AI work are mounted by
 // the shared studio after this single handoff.
@@ -89,18 +90,27 @@ export function mountOpening(
   const observer =
     typeof ResizeObserver === 'function' ? new ResizeObserver(positionPixelTag) : null;
   observer?.observe(app);
+  let comparisonMode = 'revised';
   function render(focus = false, choice = null) {
     const scene = discussionOpening.scenes[index()];
     document.querySelector('.skip-link')?.setAttribute('href', '#scene-title');
     const className = `scene-${scene.id}${scene.choice && state.answers[scene.id] ? ' answer-selected' : ''}`;
-    const markup = renderScene(discussionOpening, scene, state, index(), { className, replay });
+    const markup = renderScene(discussionOpening, scene, state, index(), {
+      className,
+      replay,
+      comparisonMode,
+    });
     const current = app.firstElementChild;
-    if (current?.classList.contains('focus--dialogue') && state.storyStage === 'dialogue') {
+    if (
+      current?.classList.contains('focus--dialogue') &&
+      ['dialogue', 'response-maya', 'response-pixel'].includes(state.storyStage)
+    ) {
       // Retain the classroom, cast and speech panel between consecutive lines.
       const template = document.createElement('template');
       template.innerHTML = markup;
       const incoming = template.content.firstElementChild;
       current.className = incoming.className;
+      current.dataset.storyStage = incoming.dataset.storyStage;
       for (const selector of [
         '.chapter-line',
         '#scene-title',
@@ -122,30 +132,6 @@ export function mountOpening(
       updateDialoguePortrait(image, nextImage.getAttribute('src'));
       current.querySelector('.speech-bubble').className =
         incoming.querySelector('.speech-bubble').className;
-    } else if (choice && current?.classList.contains('focus--question')) {
-      // Keep the board and decoded cast mounted while an answer changes.
-      const template = document.createElement('template');
-      template.innerHTML = markup;
-      const incoming = template.content.firstElementChild;
-      current.className = incoming.className;
-      const boardScreen = current.querySelector('.board-screen');
-      const scrollTop = boardScreen?.scrollTop;
-      for (const input of current.querySelectorAll('input[name="scene-choice"]')) {
-        input.checked = input.value === choice;
-        input.closest('.choice').classList.toggle('is-selected', input.checked);
-      }
-      for (const selector of ['.choices > .feedback', '.scene-actions', '.save-notice']) {
-        const existing = current.querySelector(selector);
-        const replacement = incoming.querySelector(selector);
-        if (existing && replacement) existing.replaceWith(replacement);
-      }
-      if (boardScreen) boardScreen.scrollTop = scrollTop;
-      for (const image of current.querySelectorAll('.smartboard-cast img')) {
-        const nextImage = incoming.querySelector(
-          `img[data-character="${image.dataset.character}"]`,
-        );
-        if (nextImage) updateDialoguePortrait(image, nextImage.getAttribute('src'));
-      }
     } else {
       app.innerHTML = markup;
     }
@@ -167,8 +153,11 @@ export function mountOpening(
     const next = app.querySelector('.scene-actions button.primary:not(:disabled)');
     next?.classList.add('suggested-next');
     next?.setAttribute('aria-description', 'Suggested next action');
-    if (choice) app.querySelector(`input[value="${choice}"]`)?.focus({ preventScroll: true });
-    else if (focus) document.getElementById('scene-title')?.focus({ preventScroll: true });
+    if (choice) {
+      const result = app.querySelector('.answer-result');
+      result?.setAttribute('tabindex', '-1');
+      result?.focus({ preventScroll: true });
+    } else if (focus) document.getElementById('scene-title')?.focus({ preventScroll: true });
   }
   app.addEventListener(
     'change',
@@ -185,6 +174,13 @@ export function mountOpening(
   app.addEventListener(
     'click',
     (event) => {
+      const comparison = event.target.closest('[data-plan-comparison]');
+      if (comparison?.dataset.planComparison) {
+        comparisonMode = comparison.dataset.planComparison === 'original' ? 'original' : 'revised';
+        render();
+        app.querySelector('[data-plan-comparison="' + comparisonMode + '"]')?.focus();
+        return;
+      }
       const action = event.target.closest('[data-action]')?.dataset.action;
       if (action === 'restart-scenario') {
         restart?.click();
@@ -203,22 +199,7 @@ export function mountOpening(
         if (index() === discussionOpening.scenes.length - 1 && sceneReady(scene, state)) studio();
         return;
       }
-      if (action === 'reveal-board' || action === 'reveal-question')
-        state.storyStage = action === 'reveal-board' ? 'board' : 'question';
-      else if (action === 'next') {
-        if (!sceneReady(scene, state)) return;
-        state.sceneId =
-          discussionOpening.scenes[Math.min(index() + 1, discussionOpening.scenes.length - 1)].id;
-        state.storyStage = 'dialogue';
-      } else if (action === 'back') {
-        if (state.storyStage === 'question') state.storyStage = 'board';
-        else if (state.storyStage === 'board') state.storyStage = 'dialogue';
-        else {
-          const prior = discussionOpening.scenes[Math.max(0, index() - 1)];
-          state.sceneId = prior.id;
-          state.storyStage = prior.choice ? 'question' : 'board';
-        }
-      } else return;
+      if (!transitionStory(discussionOpening, state, action)) return;
       save();
       render(true);
       preloadDialoguePortraits(

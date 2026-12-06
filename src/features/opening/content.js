@@ -94,6 +94,7 @@ export const discussionOpening = {
       board: firstPlan,
       choice: {
         allowAnyResponse: true,
+        checkIn: 'What assumption about the two helpers would you ask the group to test?',
         question:
           'Which reply best helps the group examine its reasoning before changing the plan?',
         options: [
@@ -156,6 +157,7 @@ export const discussionOpening = {
       },
       choice: {
         allowAnyResponse: true,
+        checkIn: 'What would students need to explain to show they used the peer question?',
         question:
           'Which follow-up requirement would make students use this peer question to deepen their reasoning?',
         options: [
@@ -213,6 +215,7 @@ export const discussionOpening = {
       board: revisedPlan,
       choice: {
         allowAnyResponse: true,
+        checkIn: 'What evidence would help the group decide whether its revised plan works?',
         question:
           'Which response best shows that the group used peer input to examine its decision?',
         options: [

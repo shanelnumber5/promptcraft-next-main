@@ -30,6 +30,7 @@ const tests = [
   'viewport-layout',
   'round-two',
   'educator-work-protection',
+  'story-flow.test.mjs',
 ];
 for (const name of tests) {
   const result = spawnSync(
@@ -37,7 +38,7 @@ for (const name of tests) {
     [
       '--require',
       path.join(__dirname, 'helpers/offline-fetch.cjs'),
-      path.join(__dirname, 'unit', name + '.test.cjs'),
+      path.join(__dirname, 'unit', name.endsWith('.mjs') ? name : name + '.test.cjs'),
     ],
     { cwd: root, stdio: 'inherit', timeout: 120000 },
   );

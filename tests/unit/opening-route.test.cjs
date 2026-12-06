@@ -67,6 +67,10 @@ const assert = require('node:assert/strict');
   assert.doesNotMatch(app.innerHTML, /data-action="next" disabled/);
   handlers.change({ target: { name: 'scene-choice', value: 'length' } });
   handlers.click({ target: { closest: () => ({ dataset: { action: 'next' } }) } });
+  assert.equal(loadState(discussionOpening, storage).storyStage, 'response-maya');
+  handlers.click({ target: { closest: () => ({ dataset: { action: 'next' } }) } });
+  assert.equal(loadState(discussionOpening, storage).storyStage, 'response-pixel');
+  handlers.click({ target: { closest: () => ({ dataset: { action: 'next' } }) } });
   assert.equal(loadState(discussionOpening, storage).sceneId, 'peer-question');
   assert.equal(loadState(discussionOpening, storage).answers[firstChoice.id], 'length');
   disposeTrial();
@@ -127,6 +131,10 @@ const assert = require('node:assert/strict');
         handlers.change({
           target: { name: 'scene-choice', value: scene.choice.options.find((o) => o.correct).id },
         });
+      }
+      if (scene.choice) {
+        handlers.click({ target: { closest: () => ({ dataset: { action: 'hear-maya' } }) } });
+        handlers.click({ target: { closest: () => ({ dataset: { action: 'hear-pixel' } }) } });
       }
       handlers.click({
         target: {
