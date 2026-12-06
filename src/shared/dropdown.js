@@ -29,7 +29,9 @@ export function mountDropdowns(root = document) {
       panel = menu.querySelector('.dropdown-panel');
     if (!panel.hidden) return;
     if (panel.id === 'site-menu-panel') {
-      panel.querySelector('.site-menu-journeys').hidden = true;
+      const navigation = root.querySelector('.public-navigation');
+      panel.querySelector('.site-menu-journeys').hidden =
+        navigation && getComputedStyle(navigation).display !== 'none';
       panel.querySelector('[data-current-activity-tools]')?.remove();
       const actions = [
         ...root.querySelectorAll('#app [data-activity-tools] button, #app [data-activity-tools] a'),

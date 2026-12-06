@@ -16,3 +16,9 @@ Validation: 29 offline suites pass (including 10 new story-flow cases), plus ser
 Split Learning goal & access and Required elements into directly addressable Build sections. Kept existing radio styling hooks and field IDs/storage schema. Final checks link to the corresponding page and field; delegated links prevent a full navigation and restore focus. All registry page IDs are accepted in Build deep links. Retained the existing final-check reference material; local paging follows in batch 3.
 
 Validation: all 29 offline suites and server checks pass. Existing field-preservation tests now check the new section locations without dropping fields. Both Scenario and Workspace render all nine Build sections. Phase 1 fault-injection, sample opt-in, confirmation, reentry and recovery tests remain passing.
+
+## Batch 3 — Reading controls and menus
+
+Integrated complete-draft comparison tabs, short reading pages, final-check paging and local tools tabs, Review section navigation, keyboard handlers, and a Resources event target shared across routes. Preserved the earlier draft comparison in Review, final-check reference text and reasoning edit, empty Review invitation, draft approval gates, and existing controller ownership/cancellation. Menu journeys appear only where the public nav is hidden. Retained the existing menu size pending responsive styling.
+
+Validation: all 30 offline suites and server checks pass. Added paging boundary, text preservation, roving tabindex, Arrow/Home/End navigation, selection and focus checks against the real delegated handlers with a mock DOM. Download actions are asserted once in the new Downloads panel rather than in the old footer. Rendered keyboard/layout acceptance remains pending.

@@ -31,6 +31,7 @@ const tests = [
   'round-two',
   'educator-work-protection',
   'story-flow.test.mjs',
+  'reading-controls',
 ];
 for (const name of tests) {
   const result = spawnSync(

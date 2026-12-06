@@ -4,15 +4,9 @@ import { escapeHTML as e } from '../../shared/html.js';
 // event path intact, so page navigation and saved edits behave as before.
 export function renderSectionFrame(items, current, attribute, content, label) {
   if (attribute === 'data-review-page') {
-    const buttons = items
-      .map(
-        ([id, title], index) =>
-          `<button type="button" ${attribute}="${e(id)}" aria-label="${index + 1}. ${e(title)}"${id === current ? ' aria-current="page"' : ''}><span>${index + 1}.</span> <span class="review-step-label">${e(title)}</span></button>`,
-      )
-      .join('');
-    return `<div class="workspace-section-frame workspace-section-frame--review"><nav class="review-step-links" aria-label="Review steps">${buttons}</nav><div class="workspace-section-main">${content}</div></div>`;
+    return `<div class="workspace-section-frame workspace-section-frame--tabs"><nav class="workspace-section-tabs" aria-label="${e(label)}">${items.map(([id, title]) => `<button type="button" ${attribute}="${e(id)}"${id === current ? ' aria-current="page"' : ''}>${e(title)}</button>`).join('')}</nav><div class="workspace-section-main">${content}</div></div>`;
   }
-  if (attribute === 'data-design-page') {
+  if (attribute === 'data-design-page' || attribute === 'data-review-page') {
     const buttons = items
       .map(
         ([id, title], index) =>

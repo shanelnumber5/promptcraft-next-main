@@ -191,9 +191,10 @@ const assert = require('node:assert/strict');
   );
   const checkFooter = checks.slice(checks.indexOf('<footer class="workspace-action-bar'));
   assert(
-    checkFooter.includes('data-action="preview-guide"') &&
-      checkFooter.includes('data-action="download-guide"'),
-    'Guide controls are in the gold footer',
+    !checkFooter.includes('data-action="preview-guide"') &&
+      !checkFooter.includes('data-action="download-guide"') &&
+      checks.includes('data-local-panel="download"'),
+    'Guide controls appear once in the Downloads panel',
   );
   assert.equal((checks.match(/data-action="preview-guide"/g) || []).length, 1);
   assert.equal((checks.match(/data-action="download-guide"/g) || []).length, 1);
