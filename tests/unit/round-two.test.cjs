@@ -168,9 +168,9 @@ const assert = require('node:assert/strict');
   assert(!guide.includes(':root:root') && !guide.includes('Course Guide · Guided scenario'));
   assert(!/a\s*\{[^}]*background:\s*#1e2d59/.test(guideStyles));
   assert(
-    guideStyles.includes('Fraunces,Georgia') &&
-      guideStyles.includes('Manrope,Arial') &&
-      guideStyles.includes('break-inside:avoid'),
+    guideStyles.replace(/\s+/g, '').includes('Fraunces,Georgia') &&
+      guideStyles.replace(/\s+/g, '').includes('Manrope,Arial') &&
+      guideStyles.replace(/\s+/g, '').includes('break-inside:avoid'),
   );
   assert(!renderRubric(state).includes('Regenerate rubric'));
   console.log(

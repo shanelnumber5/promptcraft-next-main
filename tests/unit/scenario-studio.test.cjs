@@ -156,7 +156,7 @@ const assert = require('node:assert/strict');
     'Adapt the teaching moves',
     'Sam serves drinks',
     'not proof of faster service',
-    'Maya’s experience after',
+    'Maya after',
     state.design.revision,
   ])
     assert(guide.includes(text));

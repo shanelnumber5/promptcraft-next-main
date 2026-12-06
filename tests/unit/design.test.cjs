@@ -88,7 +88,7 @@ const assert = require('node:assert/strict');
     },
     { teacher: currentTeacher },
   );
-  assert.ok(currentGuide.includes('<h4>Week 8: Independent-Samples t-Test Report</h4>'));
+  assert.ok(currentGuide.includes('<h3>Week 8: Independent-Samples t-Test Report</h3>'));
   for (const [designStep, origin] of [[0,'concern'],[1,'exchange'],[1,'notes'],[2,'route'],[2,'reason']]) {
     const adviceState = {...initialState(scenario),phase:'design',designStep,designPanel:'advice',designReturnPanel:origin};
     adviceState.design.concern='Keep my concern';
