@@ -319,14 +319,28 @@ const assert = require('node:assert/strict');
     'A compiled draft proceeds to its rubric without another rewrite',
   );
   assert(draftPage.includes('data-action="compile-activity"'), 'A compiled draft can be rebuilt');
-  assert(
-    course.indexOf('id="daysAvailable"') < course.indexOf('workspace-course-long'),
-    'All short course fields are in the left column',
+  const learning = renderWorkspace(
+    buildState,
+    { pending: false, configured: true },
+    '',
+    'learning',
   );
-  assert(
-    course.indexOf('id="learningGoal"') > course.indexOf('workspace-course-long'),
-    'Larger fields are on the right',
+  const required = renderWorkspace(
+    buildState,
+    { pending: false, configured: true },
+    '',
+    'requirements',
   );
+  assert(course.includes('id="daysAvailable"') && !course.includes('id="learningGoal"'));
+  assert(learning.includes('id="learningGoal"') && learning.includes('id="student-needs"'));
+  assert(required.includes('id="mustStay"') && !requirements.includes('id="mustStay"'));
+  for (const [page, field] of [
+    ['draft', 'design-page-title'],
+    ['learning', 'learningGoal'],
+    ['requirements', 'mustStay'],
+  ]) {
+    assert(checks.includes('data-design-page="' + page + '" data-focus-field="' + field + '"'));
+  }
   assert(
     requirements.includes('name="aiUse"') && !requirements.includes('open-ai-use-popup'),
     'AI-use choices stay inside Build',

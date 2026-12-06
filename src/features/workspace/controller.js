@@ -26,7 +26,7 @@ import {
   workspacePlanningFields,
   workspacePanelIds,
 } from './config.js';
-import { workspaceViews } from './views.js';
+import { workspaceViews, buildPages } from './views.js';
 import { downloadProjectFile, parseProjectFile, MAX_PROJECT_BYTES } from './project-file.js';
 import { combineDirections } from './creative.js';
 import { exploreWorkspace } from './exploration-controller.js';
@@ -90,7 +90,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
   ];
   let closingStage = scenario ? 'board' : 'dialogue';
   let closingPage = 0;
-  if (['start', 'draft'].includes(params.get('build'))) {
+  if (buildPages.some(([id]) => id === params.get('build'))) {
     state.designPanel = 'revision';
     designPage = params.get('build');
     showingWrapUp = false;
@@ -1078,12 +1078,15 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
     }
     const page = event.target.closest('[data-design-page]');
     if (page) {
+      event.preventDefault?.();
       ui = workspaceViews();
       state.designPanel = 'revision';
       designPage = page.dataset.designPage;
       saveSafely();
       render();
-      document.getElementById('design-page-title')?.focus({ preventScroll: true });
+      document
+        .getElementById(page.dataset.focusField || 'design-page-title')
+        ?.focus({ preventScroll: true });
       return;
     }
     const tab = event.target.closest('[data-workspace-panel]');

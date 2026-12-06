@@ -150,15 +150,19 @@ const assert = require('node:assert/strict');
   assert(invitation.indexOf('>Explore</button>') < invitation.indexOf('>Build</button>'));
   empty.designPanel = 'revision';
   const build = renderWorkspace(empty, { configured: true }, '', 'start', 'work', 'rationale', {screen:'sections'});
-  for (const section of ['start', 'subject', 'ai-use', 'intentions', 'presence', 'draft'])
+  for (const section of ['start', 'subject', 'learning', 'ai-use', 'requirements', 'sharing', 'intentions', 'presence', 'draft'])
     assert(build.includes('data-design-page="' + section + '"'), 'Every combined Build section is directly reachable');
   // Combining screens must retain all persisted form fields and editable IDs.
   const subjectPage = renderWorkspace(empty, { configured: true }, '', 'subject');
-  for (const field of ['subject', 'learningGoal', 'learnerLevel', 'student-needs'])
+  for (const field of ['subject', 'learnerLevel'])
     assert(subjectPage.includes(field), 'Combined course context retains ' + field);
   const requirementsPage = renderWorkspace(empty, { configured: true }, '', 'ai-use');
-  for (const field of ['aiUse', 'mustStay', 'aiUseDetails'])
+  for (const field of ['aiUse', 'aiUseDetails'])
     assert(requirementsPage.includes(field), 'Combined activity decisions retain ' + field);
+  for (const [page, ids] of [['learning', ['learningGoal', 'student-needs']], ['requirements', ['mustStay']]]) {
+    const html = renderWorkspace(empty, { configured: true }, '', page);
+    for (const id of ids) assert(html.includes(id), page + ' retains ' + id);
+  }
   const presencePage = renderWorkspace(empty, { configured: true }, '', 'presence');
   for (const field of ['instructor-plan', 'open-questions'])
     assert(presencePage.includes(field), 'Combined interaction page retains ' + field);
