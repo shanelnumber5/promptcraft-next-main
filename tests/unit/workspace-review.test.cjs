@@ -219,7 +219,7 @@ const assert = require('node:assert/strict');
   assert(!renderReview(state, { pending: true }, 'rationale').includes('Check My Revision'));
   state.creative.review.status = 'pending';
   html = renderReview(state, { pending: false }, 'rationale');
-  assert(html.includes('Babbage is working'), 'Review-specific pending state is visible');
+  assert(html.includes('Reviewing your activity'), 'Review-specific pending state is visible');
   assert(
     html.includes('babbage-engine') && html.includes('babbage-progress'),
     'Review uses the shared loading animation',

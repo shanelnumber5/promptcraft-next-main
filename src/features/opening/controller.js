@@ -183,7 +183,7 @@ export function mountOpening(
       }
       const action = event.target.closest('[data-action]')?.dataset.action;
       if (action === 'restart-scenario') {
-        restart?.click();
+        void restartScenario();
         return;
       }
       const scene = discussionOpening.scenes[index()];
@@ -211,37 +211,30 @@ export function mountOpening(
     { signal: life.signal },
   );
   const restart = document.querySelector('[data-action="restart-module"]');
+  async function restartScenario() {
+    if (
+      !(await confirmRestart({
+        title: replay ? 'Replay from the beginning?' : 'Restart scenario?',
+        description: replay
+          ? 'This restarts the story replay. Your saved design stays in this browser.'
+          : 'This clears scenario progress and its design. Your Creative Workspace stays saved.',
+        confirmLabel: 'Restart scenario',
+      }))
+    )
+      return;
+    if (!replay && !resetScenarioStudio(storage)) {
+      state.saveNotice = 'Scenario progress could not be reset.';
+      render();
+      return;
+    }
+    state = initialState(discussionOpening);
+    save();
+    render(true);
+  }
   if (restart) {
     restart.hidden = false;
-    restart.textContent = replay ? 'Replay from beginning' : 'Start over';
-    restart.addEventListener(
-      'click',
-      async () => {
-        if (replay) {
-          state = initialState(discussionOpening);
-          render(true);
-          return;
-        }
-        if (
-          !(await confirmRestart({
-            title: 'Restart Scenario 1?',
-            description:
-              'This clears Scenario 1 progress and its design. Your Creative Workspace stays saved.',
-            confirmLabel: 'Restart scenario',
-          }))
-        )
-          return;
-        if (!resetScenarioStudio(storage)) {
-          state.saveNotice = 'Scenario progress could not be reset.';
-          render();
-          return;
-        }
-        state = initialState(discussionOpening);
-        save();
-        render(true);
-      },
-      { signal: life.signal },
-    );
+    restart.textContent = 'Restart scenario';
+    restart.addEventListener('click', restartScenario, { signal: life.signal });
   }
   if (state.phase !== 'opening') studio();
   else {
