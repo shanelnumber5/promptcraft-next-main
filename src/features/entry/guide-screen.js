@@ -1,4 +1,5 @@
 import { STORAGE_KEY } from '../../app/storage.js';
+import { readScenarioMain } from '../../app/scenario-record.js';
 import { readScenarioStudio } from '../workspace/scenario-storage.js';
 import { discussionOpening } from '../opening/content.js';
 import { readWorkspace } from '../workspace/storage.js';
@@ -11,7 +12,7 @@ export function mountCourseGuide(app, storage = window.localStorage) {
   const entries = [];
   let notice = '';
   try {
-    const raw = JSON.parse(storage.getItem(STORAGE_KEY) || 'null');
+    const raw = JSON.parse(readScenarioMain(storage, STORAGE_KEY) || 'null');
     if (raw) {
       if (
         raw.version !== 1 ||

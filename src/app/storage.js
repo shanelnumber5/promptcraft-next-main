@@ -1,4 +1,5 @@
 import { teacherSetupDefaults, teacherSetup } from '../features/setup/content.js';
+import { readScenarioMain } from './scenario-record.js';
 import { designPanels } from '../features/design/panels.js';
 import { conversationDefaults, assignmentContext } from '../features/design/babbage-client.js';
 import {
@@ -39,7 +40,7 @@ export function initialState(scenario) {
 export function loadState(scenario, storage = window.localStorage, workspace = null) {
   const fresh = initialState(scenario);
   try {
-    const saved = JSON.parse(storage.getItem(STORAGE_KEY) || 'null');
+    const saved = JSON.parse(readScenarioMain(storage, STORAGE_KEY) || 'null');
     if (
       !saved ||
       saved.version !== 1 ||
@@ -113,7 +114,8 @@ export function loadState(scenario, storage = window.localStorage, workspace = n
       for (const key of ['instructions', 'learning', 'requirements'])
         finalCheck[key] = saved.finalCheck[key] === true;
       finalCheck.completed =
-        saved.finalCheck.completed === true && finalCheckReady({ teacher, design, finalCheck, ...(workspace ? { workspace } : {}) });
+        saved.finalCheck.completed === true &&
+        finalCheckReady({ teacher, design, finalCheck, ...(workspace ? { workspace } : {}) });
       finalCheck.approved = saved.finalCheck.approved === true && finalCheck.completed;
     }
     const designStep = Math.max(
@@ -124,15 +126,22 @@ export function loadState(scenario, storage = window.localStorage, workspace = n
       ? saved.phase
       : 'opening';
     if (phase === 'closing' && !finalCheck.approved) phase = 'design';
-    const savedSetupStep = saved.setupContentVersion !== 2 && saved.setupStep === 2 ? 3 : saved.setupStep;
+    const savedSetupStep =
+      saved.setupContentVersion !== 2 && saved.setupStep === 2 ? 3 : saved.setupStep;
     const setupStep = Math.max(
       0,
-      Math.min(teacherSetup.steps.length - 1, Number.isInteger(savedSetupStep) ? savedSetupStep : 0),
+      Math.min(
+        teacherSetup.steps.length - 1,
+        Number.isInteger(savedSetupStep) ? savedSetupStep : 0,
+      ),
     );
     const babbage = conversationDefaults();
     // Mode is a preference, even when an outdated conversation must be discarded.
     babbage.mode = saved.babbage?.mode === 'dev' ? 'dev' : 'live';
-    if (saved.babbage?.context === assignmentContext({ teacher, design, ...(workspace ? { workspace } : {}) })) {
+    if (
+      saved.babbage?.context ===
+      assignmentContext({ teacher, design, ...(workspace ? { workspace } : {}) })
+    ) {
       babbage.context = saved.babbage.context;
       babbage.history = Array.isArray(saved.babbage.history)
         ? saved.babbage.history
@@ -170,7 +179,10 @@ export function loadState(scenario, storage = window.localStorage, workspace = n
           babbage.answers[q.id] = saved.babbage.answers[q.id];
       babbage.questionIndex = Math.max(
         0,
-        Math.min(babbage.questions.length - 1, Number.isInteger(saved.babbage.questionIndex) ? saved.babbage.questionIndex : 0),
+        Math.min(
+          babbage.questions.length - 1,
+          Number.isInteger(saved.babbage.questionIndex) ? saved.babbage.questionIndex : 0,
+        ),
       );
       babbage.ready =
         saved.babbage.ready === true &&
@@ -189,9 +201,15 @@ export function loadState(scenario, storage = window.localStorage, workspace = n
       teacher,
       design,
       designStep,
-      designPanel: designPanels[designStep]?.includes(saved.designPanel) ? saved.designPanel : designPanels[designStep]?.[0] || '',
-      designReadPage: Number.isInteger(saved.designReadPage) ? Math.max(0, Math.min(100, saved.designReadPage)) : 0,
-      designReturnPanel: designPanels[designStep]?.includes(saved.designReturnPanel) ? saved.designReturnPanel : '',
+      designPanel: designPanels[designStep]?.includes(saved.designPanel)
+        ? saved.designPanel
+        : designPanels[designStep]?.[0] || '',
+      designReadPage: Number.isInteger(saved.designReadPage)
+        ? Math.max(0, Math.min(100, saved.designReadPage))
+        : 0,
+      designReturnPanel: designPanels[designStep]?.includes(saved.designReturnPanel)
+        ? saved.designReturnPanel
+        : '',
       finalCheck,
       babbage,
       ...(workspace ? { workspace } : {}),
@@ -222,6 +240,9 @@ export function clearState(storage = window.localStorage) {
 }
 export function sceneReady(scene, state) {
   return (
-    !scene.choice || scene.choice.options.some((o) => o.id === state.answers[scene.id] && (scene.choice.allowAnyResponse || o.correct))
+    !scene.choice ||
+    scene.choice.options.some(
+      (o) => o.id === state.answers[scene.id] && (scene.choice.allowAnyResponse || o.correct),
+    )
   );
 }

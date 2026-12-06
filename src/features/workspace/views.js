@@ -5,6 +5,7 @@ import { escapeHTML as e } from '../../shared/html.js';
 import { renderAssignmentDirections } from '../../shared/directions.js';
 import { renderStudioPage } from './page-frame.js';
 import { designRoute } from './routes.js';
+import { renderDevelopmentSamples } from './development-samples.js';
 
 export const workspaceViews = () => ({ screen: 'work', index: 0, saved: false, part: 'overview' });
 export function renderReading(text, renderer = renderAssignmentDirections) {
@@ -43,6 +44,7 @@ export function renderUtility(state, ai, ui) {
           </nav>
         </section>
       </div>
+      ${renderDevelopmentSamples(ai.developmentSamples)}
       <input type="file" data-project-file-input accept=".json,application/json" aria-label="Choose a saved PromptCraft project" hidden>`;
   } else if (ui.screen === 'sections') {
     title = 'What would you like to work on?';

@@ -29,6 +29,7 @@ const tests = [
   'narration',
   'viewport-layout',
   'round-two',
+  'educator-work-protection',
 ];
 for (const name of tests) {
   const result = spawnSync(
