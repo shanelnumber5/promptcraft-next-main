@@ -358,24 +358,6 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
     );
     await go('guide');
     await capture(`${device}-guide-saved`);
-    for (const [popup, rubricPart] of [
-      ['ai-use', ''],
-      ['rubric-choice', ''],
-      ['rubric', 'view'],
-      ['rubric', 'edit'],
-      ['rubric', 'criteria'],
-    ]) {
-      await evaluate(`(async()=>{
-        const {mountWorkspacePopup}=await import('/src/features/workspace/popups.js');
-        const {readWorkspace}=await import('/src/features/workspace/storage.js');
-        const state=readWorkspace().state;
-        Object.assign(state.creative.rubric,{title:'Staffing decision rubric',criteria:['Evidence','Reasoning'].join(String.fromCharCode(10)),basis:state.design.revision,rows:['Evidence','Reasoning'].map(name=>({name,description:'Assess '+name,points:50,ratings:['Explains the decision with case evidence.','Provides some evidence but leaves its connection unclear.','No supporting evidence is supplied.']}))});
-        mountWorkspacePopup(document.getElementById('app'),state,{popup:${JSON.stringify(popup)},rubricPart:${JSON.stringify(rubricPart)}},()=>document.querySelector('dialog[open]')?.close());
-      })()`);
-      await capture(`${device}-popup-${popup}-${rubricPart || 'choices'}`);
-      await evaluate('document.querySelector("dialog[open]").close()');
-      await waitFor('!document.querySelector("dialog[open]")');
-    }
     await go('lab');
     const ids = await evaluate(
       `(async()=>{const {ideas}=await import('/src/features/idea-lab/ideas.js');return ideas.map(idea=>idea.id);})()`,

@@ -2,9 +2,6 @@
 body[data-app-view='workspace'] #app .workspace-shell--focused {
   min-height: 0;
 }
-body[data-app-view='workspace'] #app #workspace-panel .workspace-page {
-  gap: 0;
-}
 body[data-app-view]:is([data-app-view='workspace'], [data-app-view='play']) > header.app-header {
   height: auto;
   min-height: 64px;
@@ -53,10 +50,7 @@ body[data-app-view]:is([data-app-view='workspace'], [data-app-view='play'])
 }
 body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 0;
-  gap: 0;
-  background: #d8edfc;
   border-bottom: 2px solid #1e2d59;
 }
 body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs button {
@@ -66,16 +60,10 @@ body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs button {
   gap: 10px;
   min-height: 48px;
   margin: 0;
-  padding: 10px;
-  border: 0;
   border-radius: 0;
-  background: transparent;
-  color: #1e2d59;
-  font-weight: 700;
 }
 body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs button[aria-selected='true'] {
   background: #d98f06;
-  color: #111;
 }
 body[data-app-view='workspace'] #app .workspace-tabs button:focus-visible {
   outline: 3px solid #1e2d59;
@@ -321,7 +309,6 @@ body[data-app-view='workspace'] #app #workspace-panel .workspace-check-item {
   border: 0;
   border-bottom: 1px solid #b9c2d2;
   border-radius: 0;
-  padding: 16px 0;
 }
 
 @media (max-width: 760px) {
@@ -525,9 +512,6 @@ body[data-app-view]:is([data-app-view='workspace'], [data-app-view='play'])
 }
 
 /* Sky surrounds a readable task surface; gold marks the current stage and next action. */
-body[data-app-view][data-app-view='workspace'] {
-  background: #d8edfc;
-}
 body[data-app-view='workspace'] #app .workspace-section-sidebar {
   background: #e4f3ff;
 }

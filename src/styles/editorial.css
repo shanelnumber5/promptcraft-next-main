@@ -6,7 +6,6 @@ body[data-app-view] {
   background: #fff;
   color: #1e2d59;
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 18px;
   line-height: 1.5;
 }
 body[data-app-view]:not([data-app-view='']) {
@@ -20,10 +19,6 @@ body[data-app-view] .app-footer {
 }
 body[data-app-view='home'] .app-footer {
   background: #15213f !important;
-}
-body[data-app-view] .campus-signature {
-  border-radius: 0 !important;
-  box-shadow: none;
 }
 body[data-app-view] :is(.lab-phases li, .assessment-level-grid article) {
   background: transparent !important;
@@ -45,13 +40,11 @@ body[data-app-view] .maya-dialog :is(.maya-body, .maya-scene-nav) {
 }
 body[data-app-view] #app .focused-scene .smartboard .flow-number {
   background: transparent !important;
-  color: #1e2d59 !important;
   -webkit-text-fill-color: currentColor !important;
 }
 body[data-app-view] #app .focused-scene .smartboard .board-heading {
   background: transparent !important;
   color: #1e2d59;
-  padding: 0;
 }
 body[data-app-view] .focused-scene :is(.dialogue, .scene-actions) {
   background: #f3bf4b !important;
@@ -114,13 +107,11 @@ body[data-app-view] #app .focused-scene .smartboard {
 }
 body[data-app-view] #app .focused-scene .smartboard .board-screen {
   border: 0 !important;
-  border-radius: 0;
 }
 body[data-app-view] #app .focused-scene .smartboard .board-heading h2 {
   background: transparent !important;
   color: #1e2d59 !important;
   border-radius: 0 !important;
-  text-align: left;
   padding: 0;
 }
 body[data-app-view] #app .focused-scene .smartboard .choices .choice {
@@ -185,11 +176,8 @@ body[data-app-view]
   box-shadow: none !important;
 }
 body[data-app-view]:not([data-app-view='']) > header.app-header {
-  min-height: 64px;
   padding: 8px var(--editorial-gutter);
-  border: 0;
   background: #fff !important;
-  box-shadow: none;
 }
 body[data-app-view='home']:not([data-app-view='']) > header.app-header {
   background: #1e2d59 !important;
@@ -403,13 +391,10 @@ body[data-app-view='workspace'] #app .workspace-shell {
   background: #fff;
 }
 body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs {
-  background: #fff;
   border: 0;
-  padding: 0 var(--editorial-gutter);
   gap: 24px;
 }
 body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs button {
-  justify-content: flex-start;
   background: transparent;
   color: #1e2d59;
   border: 0;
@@ -419,9 +404,7 @@ body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs button {
 body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs button[aria-selected='true'] {
   background: transparent;
   color: #1e2d59;
-  font-weight: 700;
   text-decoration: none;
-  text-underline-offset: 8px;
 }
 body[data-app-view='workspace'] #app .studio-stage-number {
   font-size: 18px;
@@ -442,7 +425,6 @@ body[data-app-view='workspace'] #app #workspace-panel .workspace-section-sidebar
 body[data-app-view='workspace'] #app #workspace-panel .workspace-section-sidebar button {
   background: transparent;
   border: 0;
-  padding: 10px 0;
 }
 body[data-app-view='workspace']
   #app
@@ -451,7 +433,6 @@ body[data-app-view='workspace']
   button[aria-current='page'] {
   border: 0;
   text-decoration: none;
-  text-underline-offset: 6px;
 }
 body[data-app-view='workspace'] #app #workspace-panel .workspace-page {
   background: #fff;
@@ -751,7 +732,6 @@ body[data-app-view] ::selection {
   }
   body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs {
     padding: 0 24px;
-    gap: 12px;
   }
   body[data-app-view='workspace'] #app #workspace-panel .design-page-heading,
   body[data-app-view='workspace'] #app #workspace-panel .partner-heading {
@@ -837,37 +817,23 @@ body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel {
   height: 100%;
   grid-template-columns: minmax(0, 1.5fr) minmax(180px, 1fr);
   align-items: end;
-  gap: 32px;
 }
 body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel .cast {
-  grid-column: 2;
-  grid-row: 1;
-  width: 100%;
   height: 100%;
   min-height: 0;
   max-height: none;
-  overflow: hidden;
 }
 body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel .character {
-  position: relative;
   inset: auto;
   height: 100%;
-  width: 100%;
 }
 body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel .character img {
-  position: absolute;
   inset: auto 0 0;
-  width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
   max-width: none;
-  transform: none;
   filter: none;
 }
 body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel > .speech-bubble {
-  grid-column: 1;
-  grid-row: 1;
   background: transparent;
   color: #fff;
   max-width: none;
@@ -900,7 +866,6 @@ body[data-app-view] #app .focused-scene .dialogue {
 }
 body[data-app-view] #app .focused-scene .scene-actions {
   padding-inline: 0;
-  width: 100%;
   order: 0;
 }
 body[data-app-view] #app .focused-scene .scene-actions :is(button, button.primary) {
@@ -995,10 +960,8 @@ body[data-app-view]
   color: #fff;
   background: transparent;
   border: 0;
-  padding: 0;
   margin: 0 0 24px;
   font-size: clamp(18px, 2vw, 28px);
-  line-height: 1.5;
 }
 @media (max-width: 700px) {
   body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel {

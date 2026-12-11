@@ -37,17 +37,6 @@ body[data-app-view] :is(.setup-shell, .workspace-shell) {
   background: transparent;
   box-shadow: none;
 }
-body[data-app-view] .setup-shell .setup-header {
-  background: transparent;
-  border: 0;
-  color: #405674;
-  box-shadow: none;
-}
-body[data-app-view] .setup-shell .setup-header strong {
-  color: #405674;
-  font-weight: 600;
-}
-body[data-app-view] .setup-shell .setup-intro h1,
 body[data-app-view] .workspace-shell .workspace-heading h1 {
   font-family: Georgia, 'Times New Roman', serif;
   font-weight: 400;
@@ -114,27 +103,8 @@ body[data-app-view='play']
   border-radius: 0;
   box-shadow: none;
 }
-body[data-app-view='play'] .setup-shell .summary-sections > section {
-  background: transparent;
-}
 body[data-app-view='play'] .setup-shell .setup-field :is(input[type='text'], textarea, select) {
   border-radius: 3px;
-}
-body[data-app-view='play'] .setup-shell .summary-tabs {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-}
-body[data-app-view='play'] .setup-shell .summary-tabs button {
-  background: transparent;
-  border: 0;
-  color: #405674;
-  border-radius: 0;
-}
-body[data-app-view='play'] .setup-shell .summary-tabs button[aria-selected='true'] {
-  background: transparent;
-  color: #001f5b;
-  border-bottom: 2px solid #001f5b;
 }
 body[data-app-view='play']
   .setup-shell
@@ -146,9 +116,6 @@ body[data-app-view='play']
 }
 body[data-app-view='play'] .setup-shell .ai-panel-heading h2 {
   color: #001f5b;
-}
-body[data-app-view='play'] .setup-shell .babbage-eyebrow {
-  color: #405674;
 }
 body[data-app-view='play'] .setup-shell .comparison-card {
   border-radius: 3px;
@@ -201,17 +168,6 @@ body[data-app-view] .workspace-shell .workspace-heading .action-link {
   font-size: 18px;
   padding: 8px 14px;
 }
-body[data-app-view] .workspace-shell .workspace-live h2 {
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 18px;
-  font-weight: 600;
-}
-body[data-app-view] .workspace-shell .assignment-paper {
-  background: white;
-  border: 1px solid #dce5ef;
-  border-radius: 3px;
-  box-shadow: none;
-}
 body[data-app-view] .workspace-shell .creative-possibilities {
   border-top: 0;
 }
@@ -229,20 +185,9 @@ body[data-app-view] .workspace-shell .creative-sketch h4 {
 body[data-app-view] .workspace-shell .creative-sketch dt {
   font-weight: 600;
 }
-body[data-app-view] .workspace-shell .creative-actions button {
-  background: transparent;
-  border-color: #aeb9c2;
-  color: #001f5b;
-}
-body[data-app-view] .workspace-shell .creative-actions button[data-save-direction] {
-  border-color: transparent;
-}
 
 /* Dialogue keeps its classroom and character geometry, with matching type. */
 body[data-app-view] .focused-scene .speaker-panel .speech-bubble {
-  background: #faf9f5;
-  border: 0;
-  border-radius: 6px;
   box-shadow: none;
 }
 body[data-app-view] .focused-scene .speech-bubble h2 {
@@ -289,9 +234,6 @@ body[data-app-view] .focused-scene .speech-bubble h2 {
 }
 
 /* Small, direct workspace views. Long documents remain readable in sections. */
-body[data-app-view='workspace'] .workspace-shell--focused {
-  max-width: 900px;
-}
 body[data-app-view='workspace'] .workspace-heading {
   gap: 12px;
   align-items: center;
@@ -619,7 +561,6 @@ body[data-app-view] .focused-scene .chapter-line span {
 }
 body[data-app-view] .focused-scene .speaker-panel .speech-bubble {
   background: #001f5b;
-  color: #fff;
   border: 0;
   border-radius: 4px;
   box-shadow: 0 8px 24px #00112b24;
@@ -635,10 +576,7 @@ body[data-app-view] .focused-scene .speaker-panel .speech-bubble p {
   color: #fff;
 }
 body[data-app-view] .focused-scene .scene-actions {
-  background: #edaa00;
-  color: #001f5b;
   border-top: 0;
-  box-shadow: none;
 }
 body[data-app-view] .focused-scene .scene-actions .navigation-hint {
   color: #001f5b;
@@ -659,12 +597,10 @@ body[data-app-view] .focused-scene .dialogue {
 /* Back is a secondary companion to the filled forward action. */
 body[data-app-view] .focused-scene .scene-actions button.nav-button--back {
   background: transparent;
-  color: #001f5b;
   border: 1px solid #001f5b;
   border-radius: 3px;
 }
 body[data-app-view] .focused-scene .scene-actions button.nav-button--back:enabled:hover {
-  background: #ffcf58;
   color: #001f5b;
   border-color: #001f5b;
 }
@@ -721,7 +657,6 @@ body[data-app-view] .focused-scene .board-heading h2 {
   line-height: 1.2;
   letter-spacing: -0.4px;
   margin: 8px 0 14px;
-  color: #001f5b;
 }
 body[data-app-view] .focused-scene .board-heading .eyebrow {
   font-family: Arial, Helvetica, sans-serif;
@@ -773,12 +708,10 @@ body[data-app-view] .focused-scene .choices legend {
     padding-bottom: 24px;
   }
   body[data-app-view] .focused-scene.focus--question .board-heading h2 {
-    font-size: 26px;
     margin: 4px 0 8px;
   }
   body[data-app-view] .focused-scene.focus--question .choices legend {
     font-size: 18px;
-    margin-bottom: 8px;
   }
 }
 @media (min-width: 1000px) and (min-height: 650px) and (max-height: 820px) {
@@ -980,36 +913,6 @@ body[data-app-view] .focused-scene .smartboard:has(.handoff) .flow-number {
   background: #001f5b;
   color: #fff;
 }
-body[data-app-view='play']
-  .setup-shell.design-shell--guided
-  :is(#revision-label, #guided-preview-title) {
-  grid-row: 1;
-  align-self: center;
-  font:
-    600 18px/1.4 Arial,
-    Helvetica,
-    sans-serif;
-  margin: 0;
-  padding: 0;
-}
-body[data-app-view='play']
-  .setup-shell.design-shell--guided
-  :is(.directions-editor, .guided-live-preview .guided-document) {
-  grid-row: 3;
-  height: auto;
-  min-height: 100px;
-  max-height: none;
-  padding: 16px;
-  margin: 0;
-  background: #fff;
-  border: 1px solid #9aabbd;
-  border-radius: 3px;
-  font:
-    18px/1.55 Arial,
-    Helvetica,
-    sans-serif;
-  overflow: auto;
-}
 /* Automatic student reading continues the classroom visual novel. */
 body[data-app-view] .maya-dialog.maya-dialog--novel {
   position: fixed;
@@ -1058,8 +961,6 @@ body[data-app-view] .maya-dialog--novel .maya-dialogue {
   width: 56%;
   margin-left: 40%;
   padding: 28px 32px;
-  background: #001f5b;
-  color: #fff;
   border: 0;
   border-radius: 4px;
   box-shadow: none;
@@ -1087,15 +988,12 @@ body[data-app-view] .maya-dialog--novel[data-speaker='pixel'] .maya-dialogue {
 }
 body[data-app-view] .maya-dialog--novel .maya-body {
   background: #edaa00;
-  padding: 12px 20px;
   color: #001f5b;
 }
 body[data-app-view] .maya-dialog--novel .maya-scene-nav {
   margin: 0;
 }
 body[data-app-view] .maya-dialog--novel .maya-scene-nav button {
-  min-height: 56px;
-  min-width: 180px;
   border-radius: 3px;
 }
 body[data-app-view] .maya-dialog--novel [data-maya-back] {
@@ -1113,24 +1011,17 @@ body[data-app-view] .maya-dialog--novel .maya-actions:has([data-maya-ask][hidden
 }
 body[data-app-view] .maya-dialog--novel .maya-reading-note {
   margin: 8px 0 0;
-  font-size: 18px;
-  line-height: 1.4;
-  color: #001f5b;
-  text-align: center;
 }
 @media (max-width: 600px) {
   body[data-app-view] .maya-dialog--novel > header {
     padding: 8px 12px;
   }
   body[data-app-view] .maya-dialog--novel .maya-stage {
-    min-height: 360px;
-    padding: 190px 12px 16px;
     align-items: end;
   }
   body[data-app-view] .maya-dialog--novel .maya-actor,
   body[data-app-view] .maya-dialog--novel[data-speaker='pixel'] .maya-actor {
     left: 50%;
-    right: auto;
     transform: translateX(-50%);
     width: 180px;
     height: 185px;
@@ -1147,14 +1038,9 @@ body[data-app-view] .maya-dialog--novel .maya-reading-note {
   body[data-app-view] .maya-dialog--novel .maya-dialogue h3 {
     font-size: 24px;
   }
-  body[data-app-view] .maya-dialog--novel .maya-body {
-    padding: 12px;
-  }
   body[data-app-view] .maya-dialog--novel .maya-scene-nav button {
-    min-width: 0;
     flex: 1;
     font-size: 18px;
-    padding: 8px 12px;
   }
 }
 body[data-app-view] .maya-dialog--novel .maya-dialogue {
@@ -1196,89 +1082,8 @@ body[data-app-view] .maya-dialog--novel .maya-scene-label {
   font-weight: 600;
   line-height: 1.4;
 }
-body[data-app-view='play']
-  .setup-shell.design-shell--guided:has(.ai-suggestion--focused)
-  :is(.ai-panel, .babbage-workspace) {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-}
-body[data-app-view='play']
-  .setup-shell.design-shell--guided
-  .suggestion-reading
-  .guided-document
-  :is(ol, ul) {
-  padding-left: 24px;
-  margin: 12px 0;
-}
-body[data-app-view='play']
-  .setup-shell.design-shell--guided:has(.ai-suggestion--focused)
-  .ai-status:not(:empty) {
-  flex-shrink: 0;
-  font-size: 18px;
-  line-height: 1.45;
-  font-weight: 400;
-  margin: 0 0 12px;
-}
-.guided-feedback {
-  max-width: 850px;
-  margin: 0 auto;
-}
-.guided-feedback-caption {
-  color: #48607c;
-  margin: 0 0 24px;
-}
-.guided-feedback section {
-  margin: 0 0 22px;
-  padding: 0 0 0 18px;
-}
-.guided-feedback section h2 {
-  font:
-    700 18px Arial,
-    sans-serif;
-  margin: 0 0 8px;
-}
-.guided-feedback section p {
-  margin: 0;
-  line-height: 1.6;
-}
-.guided-feedback .guided-context {
-  margin-bottom: 20px;
-}
 
 /* A single readable document replaces the crowded before-and-after wall. */
-body:has(.design-shell--review) #app {
-  max-width: 1240px;
-  padding: 12px 20px;
-}
-body[data-app-view='play'] .design-shell--review .setup-header {
-  background: #001f5b;
-  color: #fff;
-  padding: 14px 20px;
-  border-radius: 4px 4px 0 0;
-}
-body[data-app-view='play'] .design-shell--review .setup-header strong {
-  color: #fff;
-}
-body[data-app-view='play'] .design-shell--review .setup-form {
-  padding: 16px 20px 8px;
-  gap: 16px;
-}
-body[data-app-view='play'] .design-shell--review .setup-intro {
-  max-width: 960px;
-  width: 100%;
-  margin: 0 auto;
-}
-body[data-app-view='play'] .design-shell--review .design-body {
-  max-width: 960px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 0;
-  overflow: hidden;
-  display: flex;
-  scrollbar-gutter: auto;
-}
 .review-reader {
   display: flex;
   flex-direction: column;
@@ -1345,30 +1150,7 @@ body[data-app-view='play'] .review-tabs button[aria-pressed='true'] {
   margin: 0 0 12px;
   line-height: 1.6;
 }
-body[data-app-view='play'] .design-shell--review .setup-actions {
-  background: #edaa00;
-  padding: 12px 16px;
-  border: 0;
-  border-radius: 4px;
-  margin-top: auto;
-}
-body[data-app-view='play'] .design-shell--review .setup-actions .nav-button--back {
-  background: #fff;
-  border: 2px solid #001f5b;
-  color: #001f5b;
-}
-body[data-app-view='play'] .design-shell--review .setup-actions .nav-button--next {
-  background: #001f5b;
-  border: 2px solid #fff;
-  color: #fff;
-}
 @media (max-width: 700px) {
-  body:has(.design-shell--review) #app {
-    padding: 12px;
-  }
-  body[data-app-view='play'] .design-shell--review .setup-form {
-    padding: 12px 0;
-  }
   .review-tabs {
     gap: 0;
   }
@@ -1382,22 +1164,6 @@ body[data-app-view='play'] .design-shell--review .setup-actions .nav-button--nex
   }
 }
 
-body[data-app-view='play']
-  .setup-shell.design-shell--review
-  .setup-actions
-  button.nav-button--back {
-  background: #fff;
-  border: 2px solid #001f5b;
-  color: #001f5b;
-}
-body[data-app-view='play']
-  .setup-shell.design-shell--review
-  .setup-actions
-  button.primary.nav-button--next {
-  background: #001f5b;
-  border: 2px solid #fff;
-  color: #fff;
-}
 .review-reading .guided-document {
   border: 0;
   border-radius: 0;
@@ -1415,143 +1181,9 @@ body[data-app-view='play']
     18px Arial,
     sans-serif;
 }
-@media (min-width: 701px) and (min-height: 650px) {
-  body:has(.design-shell--review) {
-    height: 100dvh;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    padding-bottom: 0;
-  }
-  body:has(.design-shell--review) #app {
-    flex: 1;
-    min-height: 0;
-    height: auto;
-  }
-  .design-shell--review {
-    height: 100%;
-    min-height: 0;
-  }
-  .design-shell--review .setup-form {
-    flex: 1;
-    min-height: 0;
-  }
-}
-
-@media (min-width: 701px) and (min-height: 650px) {
-  body[data-app-view='play'] .setup-shell.design-shell--review .setup-actions {
-    position: relative;
-    inset: auto;
-    width: auto;
-    margin-top: auto;
-    flex: none;
-  }
-  body[data-app-view='play'] .setup-shell.design-shell--review .setup-actions > span {
-    display: block;
-  }
-}
 
 /* Review uses the Sources & samples reader: navy categories, gold selection, quiet section rail. */
-body[data-app-view='play'] .design-shell--review .review-reader {
-  background: #faf9f5;
-  border-radius: 4px;
-  overflow: hidden;
-}
-body[data-app-view='play'] .design-shell--review .review-tabs.reference-tabs {
-  padding: 12px 18px;
-  gap: 8px;
-  margin: 0;
-  background: #001f5b;
-}
-body[data-app-view='play'] .design-shell--review .review-tabs.reference-tabs button {
-  color: #fff;
-  border: 0;
-  border-radius: 3px;
-  padding: 10px 14px;
-  flex: 0 1 auto;
-  font-weight: 400;
-}
-body[data-app-view='play']
-  .design-shell--review
-  .review-tabs.reference-tabs
-  button[aria-pressed='true'] {
-  background: #edaa00;
-  color: #001f5b;
-}
-body[data-app-view='play'] .design-shell--review .review-reference-content {
-  grid-template-columns: 210px minmax(0, 1fr);
-  overflow: hidden;
-  background: #fff;
-  flex: 1 1 auto;
-  min-height: 0;
-  min-width: 0;
-}
-body[data-app-view='play'] .design-shell--review .review-reference-content .reference-topics {
-  overflow: auto;
-}
-body[data-app-view='play'] .design-shell--review .review-reading {
-  display: block;
-  border: 0;
-  border-radius: 0;
-  background: #fff;
-  overflow: auto;
-  min-height: 0;
-  min-width: 0;
-  padding: 24px 28px;
-}
 /* Keep guided Review and Final Check scrolling inside the reader while the gold actions remain anchored. */
-@media (min-width: 701px) and (min-height: 650px) {
-  body[data-app-view='play'] .design-shell--review .setup-form {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
-  }
-  body[data-app-view='play'] .design-shell--review .design-body {
-    flex: 1 1 auto;
-    min-height: 0;
-  }
-  body[data-app-view='play'] .design-shell--review .review-reader {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: hidden;
-  }
-  body[data-app-view='play'] .design-shell--review .setup-actions {
-    flex: 0 0 auto;
-  }
-}
-body[data-app-view='play'] .design-shell--review .review-reading h4 {
-  font:
-    400 26px/1.25 Georgia,
-    'Times New Roman',
-    serif;
-  margin: 0 0 18px;
-}
-body[data-app-view='play'] .design-shell--review .review-reading :is(ol, ul) {
-  padding-left: 24px;
-}
-body[data-app-view='play'] .design-shell--review .review-reading li {
-  margin: 8px 0;
-  line-height: 1.55;
-}
-@media (max-width: 700px) {
-  body[data-app-view='play'] .design-shell--review .review-tabs.reference-tabs {
-    padding: 10px;
-    gap: 4px;
-  }
-  body[data-app-view='play'] .design-shell--review .review-tabs.reference-tabs button {
-    flex: 1;
-    padding: 8px 6px;
-    font-size: 18px;
-  }
-  body[data-app-view='play'] .design-shell--review .review-reference-content {
-    overflow: visible;
-  }
-  body[data-app-view='play'] .design-shell--review .review-reading {
-    padding: 20px 16px;
-  }
-}
 
 body[data-app-view='play'] .review-reference-content #review-section-picker {
   display: none;
@@ -1570,61 +1202,6 @@ body[data-app-view='play'] .review-reference-content #review-section-picker {
 }
 
 /* The last step shares the reference reader, one check per topic. */
-.design-shell--final-reference [hidden] {
-  display: none !important;
-}
-body[data-app-view='play'] .design-shell--final-reference .final-check-card {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-  margin: 0;
-}
-body[data-app-view='play'] .design-shell--final-reference .final-check-card label {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 16px;
-  background: #f3f6fa;
-  border-radius: 3px;
-  font-weight: 600;
-  line-height: 1.55;
-}
-.design-shell--final-reference .final-check-card input {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  margin: 2px 0 0;
-  accent-color: #001f5b;
-}
-body[data-app-view='play'] .design-shell--final-reference .final-edit-link {
-  border: 0;
-  background: transparent;
-  color: #001f5b;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  min-height: 44px;
-  font-size: 18px;
-  padding: 8px 0;
-}
-body[data-app-view='play'] .design-shell--final-reference .final-check-status {
-  margin: 24px 0 0;
-  padding: 0;
-  font-size: 18px;
-  color: #405674;
-}
-body[data-app-view='play'] .design-shell--final-reference .guide-access {
-  display: block;
-  background: transparent;
-  border: 0;
-  margin: 0;
-  padding: 0;
-}
-body[data-app-view='play'] .design-shell--final-reference .guide-access-actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
 body[data-app-view='play'] .review-reference-content #final-topic-picker {
   display: none;
 }
@@ -1818,15 +1395,6 @@ body[data-app-view] .focused-scene.focus--question .board-screen > .choices .fee
   }
 }
 
-@media (max-width: 700px) {
-  body[data-app-view='play'] .design-shell--final-reference .setup-actions > span {
-    display: block;
-    grid-column: 1 / -1;
-    grid-row: 2;
-    text-align: center;
-  }
-}
-
 /* Keep the opening scene balanced before the compact speaker layout takes over. */
 @media (min-width: 1100px) and (max-width: 1399px) {
   body[data-app-view] .focused-scene .smartboard-stage {
@@ -1868,7 +1436,6 @@ body[data-app-view] .focused-scene.focus--question .board-screen > .choices .fee
     max-width: none;
   }
   body[data-app-view] .focused-scene.focus--question .smartboard:has(.feedback) .board-screen {
-    overflow: hidden;
     padding: 10px 18px 14px;
   }
   body[data-app-view] .focused-scene.focus--question .board-heading h2 {
@@ -2021,17 +1588,6 @@ body[data-app-view] .focused-scene.focus--question .smartboard .choices .choice:
     overflow: hidden;
     padding-bottom: 14px;
   }
-}
-
-body[data-app-view='play']
-  .setup-shell.design-shell--final-reference
-  .setup-actions
-  button.primary.nav-button--next:disabled {
-  background: #e1e6ed;
-  color: #52617a;
-  border: 2px solid #bcc8d6;
-  opacity: 1;
-  cursor: not-allowed;
 }
 
 .rationale-prose {
@@ -2213,9 +1769,6 @@ body[data-app-view] .focused-scene.closing-experience .closing-goal strong {
 }
 
 /* Workspace entry follows the same navy-and-gold menu as the reference screens. */
-body[data-app-view='workspace'] .workspace-shell--focused {
-  max-width: 1040px;
-}
 body[data-app-view='workspace'] .workspace-shell .workspace-tabs {
   background: #001f5b;
   border: 0;
@@ -2271,11 +1824,6 @@ body[data-app-view='workspace'] .partner-card--welcome .ai-status:empty {
 }
 body[data-app-view='workspace'] .partner-card--welcome .ai-status {
   color: #fff;
-}
-body[data-app-view='workspace'] .workspace-welcome-label {
-  color: #f5ca58;
-  font-size: 18px;
-  font-weight: 700;
 }
 body[data-app-view='workspace'] .partner-card--welcome .partner-content h3 {
   color: #fff;
@@ -2403,15 +1951,11 @@ body[data-app-view='workspace']
   max-width: none;
 }
 body[data-app-view='workspace'] .workspace-section-main .design-page-heading {
-  padding: 20px 24px 0;
   margin: 0;
 }
 body[data-app-view='workspace'] .workspace-section-main .design-page-heading h2 {
   margin: 0 0 18px;
   font-size: 27px;
-}
-body[data-app-view='workspace'] .workspace-section-main .design-page-fields {
-  padding: 0 24px 20px;
 }
 body[data-app-view='workspace']
   .workspace-section-main
@@ -2446,9 +1990,6 @@ body[data-app-view='workspace']
   font-size: 18px;
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-body[data-app-view='workspace'] .workspace-section-main .workspace-view-actions--gold {
-  background: #edaa00;
 }
 
 /* Every Workspace action group uses the same gold footer treatment. */
@@ -2598,7 +2139,6 @@ body[data-app-view='workspace'] .workspace-section-main textarea {
   border: 1px solid #9aabbd;
 }
 body[data-app-view='workspace'] .workspace-section-main .workspace-reason textarea {
-  min-height: 170px !important;
   height: clamp(170px, 25vh, 260px);
 }
 body[data-app-view='workspace'] .workspace-section-main .workspace-check {
@@ -2631,9 +2171,6 @@ body[data-app-view='workspace'] .workspace-section-main .workspace-checks {
   .workspace-section-frame {
     display: block;
   }
-  .workspace-section-rail {
-    padding: 12px 16px;
-  }
   .workspace-section-rail nav {
     display: none;
   }
@@ -2653,12 +2190,6 @@ body[data-app-view='workspace'] .workspace-section-main .workspace-checks {
     background: #fff;
     padding: 8px;
     font-size: 18px;
-  }
-  body[data-app-view='workspace'] .workspace-section-main .design-page-heading {
-    padding: 18px 16px 0;
-  }
-  body[data-app-view='workspace'] .workspace-section-main .design-page-fields {
-    padding: 0 16px 18px;
   }
   body[data-app-view='workspace']
     .workspace-section-main
@@ -2716,24 +2247,11 @@ body[data-app-view='workspace']:has(.workspace-section-frame) .app-footer {
 }
 
 /* A stable workspace frame: navigation, panel boundaries, and actions never follow content height. */
-html:has(.workspace-shell--focused) {
-  scrollbar-gutter: auto;
-}
 body[data-app-view='workspace']:has(.workspace-shell--focused) .app-footer {
   display: none;
 }
-body[data-app-view='workspace'] .workspace-shell--focused {
-  width: 100%;
-  max-width: 1040px;
-}
 body[data-app-view='workspace'] .workspace-shell .workspace-heading {
-  min-height: 44px;
   margin-bottom: 12px;
-}
-body[data-app-view='workspace'] .workspace-shell .workspace-tabs,
-body[data-app-view='workspace'] .workspace-shell:not(:has(.partner-card--welcome)) .workspace-tabs {
-  padding: 4px 8px;
-  margin: 0 0 12px;
 }
 body[data-app-view='workspace'] .workspace-shell .workspace-tabs button,
 body[data-app-view='workspace']
@@ -2745,8 +2263,6 @@ body[data-app-view='workspace']
 }
 body[data-app-view='workspace'] #workspace-panel {
   width: 100%;
-  height: auto;
-  min-height: 0;
 }
 body[data-app-view='workspace']
   #workspace-panel
@@ -2857,10 +2373,6 @@ body[data-app-view='workspace'] .workspace-section-main .workspace-writing #revi
   height: auto;
 }
 @media (max-width: 700px) {
-  body[data-app-view='workspace'] #workspace-panel {
-    height: auto;
-    min-height: 0;
-  }
   body[data-app-view='workspace'] .workspace-section-frame {
     display: flex;
     flex-direction: column;
@@ -2885,14 +2397,6 @@ body[data-app-view='workspace'] .workspace-section-main .workspace-writing #revi
 body[data-app-view='workspace'] #workspace-panel {
   height: auto;
   min-height: 0;
-}
-body[data-app-view='workspace']
-  .workspace-section-main
-  :is(.workspace-view-actions, .review-actions),
-body[data-app-view='workspace'] .partner-card .partner-actions {
-  height: auto;
-  min-height: 76px;
-  box-sizing: border-box;
 }
 /* Keep action rows content-sized; malformed nested media rule removed. */
 body[data-app-view='workspace']
@@ -3007,14 +2511,11 @@ body[data-app-view='workspace']
 }
 
 /* Consistent AI-request disclosures in the gold action region. */
-body[data-app-view='play'] .setup-shell.design-shell--guided .setup-actions > .guided-sharing-note,
 body[data-app-view] .maya-dialog--novel .maya-reading-note {
-  color: #001b45;
   font-family: Arial, Helvetica, sans-serif;
   font-size: 18px;
   font-weight: 400;
   line-height: 1.5;
-  text-align: center;
 }
 body[data-app-view] .maya-dialog--novel .maya-body {
   position: relative;
@@ -3056,9 +2557,6 @@ body[data-app-view='workspace'] .workspace-section-rail--simple select {
     Helvetica,
     sans-serif;
 }
-body[data-app-view='workspace'] .workspace-section-rail--simple .workspace-section-hint {
-  display: none;
-}
 body[data-app-view='workspace'] .workspace-section-main :is(.review-card, .workspace-page) {
   border: 1px solid #aebbd1;
   border-radius: 8px;
@@ -3078,11 +2576,9 @@ body[data-app-view='workspace'] .workspace-section-main .design-page-nav {
 }
 body[data-app-view='workspace'] .workspace-ai-review {
   padding: 0 0 16px;
-  margin: 0 0 18px;
   border-bottom: 1px solid #cad4e2;
 }
 body[data-app-view='workspace'] .workspace-ai-review h3 {
-  margin: 0 0 8px;
   font:
     700 21px/1.3 Arial,
     Helvetica,

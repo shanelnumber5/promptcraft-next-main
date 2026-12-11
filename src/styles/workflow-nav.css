@@ -37,21 +37,6 @@
   outline: 3px solid #aa6200;
   outline-offset: 3px;
 }
-.workflow-nav .workflow-nav-leave {
-  background: #1e2d59;
-  color: #fff;
-  border-color: #1e2d59;
-}
-.workflow-nav .workflow-nav-leave:hover {
-  background: #25587e;
-  color: #fff;
-}
-.workflow-nav-note {
-  flex-basis: 100%;
-  font-size: 1rem;
-  line-height: 1.5;
-  color: #24465e;
-}
 @media (max-width: 550px) {
   .workflow-nav a,
   .workflow-nav button {
@@ -97,13 +82,6 @@
   outline: 3px solid #aa6200;
   outline-offset: 2px;
 }
-.workspace-section-rail--simple .workspace-section-hint {
-  flex-basis: 100%;
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.4;
-  color: #24465e;
-}
 .workspace-section-frame--simple .workspace-section-main {
   width: 100%;
   min-width: 0;
@@ -140,13 +118,10 @@ body:is([data-app-view='play'], [data-app-view='workspace']) {
   --pc-design-focus: #a96700;
 }
 /* Headings are consistent in scale while each experience keeps its layout. */
-body[data-app-view='workspace'] .workspace-shell .workspace-heading h1,
-body[data-app-view='play'] .design-shell--guided .setup-intro h1 {
+body[data-app-view='workspace'] .workspace-shell .workspace-heading h1 {
   font-family: Arial, Helvetica, sans-serif !important;
   font-size: clamp(1.5rem, 3vw, 2rem);
-  font-weight: 700;
   line-height: 1.25;
-  letter-spacing: normal;
   color: var(--pc-design-ink);
 }
 body[data-app-view='workspace']
@@ -155,8 +130,7 @@ body[data-app-view='workspace']
     .workspace-view > h2,
     .design-page-heading h2,
     .partner-card:not(.partner-card--welcome) .partner-content > h3
-  ),
-body[data-app-view='play'] .design-shell--guided :is(.guided-feedback h3, .design-body h2) {
+  ) {
   font-family: Arial, Helvetica, sans-serif !important;
   font-size: clamp(1.25rem, 2.5vw, 1.625rem);
   font-weight: 700;
@@ -167,8 +141,7 @@ body[data-app-view='play'] .design-shell--guided :is(.guided-feedback h3, .desig
 }
 /* Longer educator text remains readable on narrow screens. */
 body[data-app-view='workspace']
-  :is(.workspace-view-body, .workspace-reading, .design-page-fields, .partner-content),
-body[data-app-view='play'] .design-shell--guided :is(.design-body, .guided-feedback) {
+  :is(.workspace-view-body, .workspace-reading, .design-page-fields, .partner-content) {
   min-width: 0;
   overflow-wrap: break-word;
   line-height: 1.55;
@@ -209,8 +182,7 @@ body:is([data-app-view='play'], [data-app-view='workspace'])
 body[data-app-view='workspace']
   .workspace-shell
   :is(.workspace-view-actions, .partner-actions, .design-page-nav)
-  button:not(.primary),
-body[data-app-view='play'] .design-shell--guided .setup-actions button:not(.primary) {
+  button:not(.primary) {
   border: 1px solid var(--pc-design-line);
   border-radius: 0.5rem;
   background: #e8f1f7;
@@ -219,16 +191,14 @@ body[data-app-view='play'] .design-shell--guided .setup-actions button:not(.prim
 body[data-app-view='workspace']
   .workspace-shell
   :is(.workspace-view-actions, .partner-actions, .design-page-nav)
-  button:not(.primary):enabled:hover,
-body[data-app-view='play'] .design-shell--guided .setup-actions button:not(.primary):enabled:hover {
+  button:not(.primary):enabled:hover {
   background: #d6eaf5;
   border-color: #17649a;
 }
 /* Cards share a quiet border and spacing instead of competing decorations. */
 body[data-app-view='workspace']
   .workspace-shell
-  :is(.creative-sketch, .partner-card:not(.partner-card--welcome)),
-body[data-app-view='play'] .design-shell--guided .guided-feedback {
+  :is(.creative-sketch, .partner-card:not(.partner-card--welcome)) {
   box-sizing: border-box;
   border: 1px solid var(--pc-design-line);
   border-radius: 0.75rem;
@@ -236,8 +206,7 @@ body[data-app-view='play'] .design-shell--guided .guided-feedback {
   background: #fff;
   max-width: 100%;
 }
-body[data-app-view='workspace'] .workspace-shell .creative-sketch :is(h3, h4),
-body[data-app-view='play'] .design-shell--guided .guided-feedback h3 {
+body[data-app-view='workspace'] .workspace-shell .creative-sketch :is(h3, h4) {
   margin-top: 0;
 }
 body:is([data-app-view='play'], [data-app-view='workspace'])
@@ -250,8 +219,7 @@ body:is([data-app-view='play'], [data-app-view='workspace'])
   body[data-app-view='workspace']
     .workspace-shell
     :is(.workspace-view-actions, .partner-actions, .design-page-nav)
-    > button,
-  body[data-app-view='play'] .design-shell--guided .setup-actions > button {
+    > button {
     flex: 1 1 auto;
   }
 }
@@ -389,7 +357,6 @@ body[data-app-view]
 }
 body[data-app-view] ::selection {
   background: var(--pc-brand-gold);
-  color: #111;
 }
 body[data-app-view]
   :is(
@@ -511,32 +478,10 @@ body:is([data-app-view='play'], [data-app-view='workspace'])
 body[data-app-view] :is(.workflow-nav a, .workflow-nav button) {
   color: var(--pc-brand-navy);
 }
-body[data-app-view] .workflow-nav .workflow-nav-leave,
-body[data-app-view] .workflow-nav .workflow-nav-leave:hover {
-  background: var(--pc-brand-navy);
-  border-color: var(--pc-brand-navy);
-  color: #fff;
-}
 /* Dark action labels and dark welcome surfaces must retain their own foregrounds. */
-body[data-app-view='workspace'] .workspace-shell .workflow-nav a.workflow-nav-leave,
-body[data-app-view='workspace'] .workspace-shell .workflow-nav a.workflow-nav-leave:hover,
-body[data-app-view='play'] .workflow-nav a.workflow-nav-leave {
-  background: var(--pc-brand-navy);
-  color: #fff;
-  border-color: var(--pc-brand-navy);
-}
 body[data-app-view='workspace'] .workspace-shell .partner-card--welcome .partner-content > h3,
-body[data-app-view='workspace'] .workspace-shell .partner-card--welcome .partner-content > p,
-body[data-app-view='workspace'] .workspace-shell .partner-card--welcome .workspace-welcome-label {
+body[data-app-view='workspace'] .workspace-shell .partner-card--welcome .partner-content > p {
   color: #fff;
-}
-body[data-app-view='workspace']
-  .workspace-shell
-  .partner-card--welcome
-  .partner-content
-  .workspace-welcome-label {
-  color: #fff;
-  font-weight: 700;
 }
 
 /* Home and top navigation: dark navy backgrounds require white copy. */
@@ -599,9 +544,6 @@ body[data-app-view]
 /* Pass 13: dialogue readability and return controls.
    Scope these rules to actual Babbage/Maya dialogue instead of general cards.
    River Otter: 7:1 text target; 4:1 meaningful visual target. */
-body[data-app-view='play']
-  .design-shell--guided
-  :is(.babbage-prompt, .babbage-ready, .babbage-history article),
 body[data-app-view='workspace'] .workspace-shell .babbage-history article {
   box-sizing: border-box;
   width: 100%;
@@ -612,18 +554,15 @@ body[data-app-view='workspace'] .workspace-shell .babbage-history article {
   overflow-wrap: anywhere;
   line-height: 1.6;
 }
-body[data-app-view='play'] .design-shell--guided .babbage-history,
 body[data-app-view='workspace'] .workspace-shell .babbage-history {
   min-width: 0;
   max-width: 100%;
   gap: 0.75rem;
 }
-body[data-app-view='play'] .design-shell--guided .babbage-history article,
 body[data-app-view='workspace'] .workspace-shell .babbage-history article {
   background: #f2f2f2;
   color: #1e2d59;
 }
-body[data-app-view='play'] .design-shell--guided .babbage-history article :is(p, h3, strong),
 body[data-app-view='workspace'] .workspace-shell .babbage-history article :is(p, h3, strong) {
   color: #1e2d59;
 }
@@ -688,9 +627,6 @@ body[data-app-view]
   }
   body[data-app-view] .maya-dialog .maya-scene-nav {
     flex-wrap: wrap;
-  }
-  body[data-app-view] .maya-dialog .maya-scene-nav button {
-    flex: 1 1 9rem;
   }
 }
 
@@ -821,7 +757,6 @@ body[data-app-view] > header.app-header .brand strong {
     700 24px/1.15 Arial,
     Helvetica,
     sans-serif;
-  letter-spacing: -0.3px;
 }
 body[data-app-view] > header.app-header .brand small {
   font:
@@ -888,10 +823,6 @@ body[data-app-view] > header.app-header .header-actions :is(button, a.action-lin
 body[data-app-view] > header.app-header .header-actions [hidden] {
   display: none !important;
 }
-body[data-app-view] > header.app-header .campus-signature {
-  background: #1e2d59;
-  border-radius: 4px;
-}
 @media (max-width: 700px) {
   body[data-app-view] > header.app-header {
     min-height: 0;
@@ -930,19 +861,6 @@ body[data-app-view] > header.app-header .campus-signature {
   body[data-app-view] > header.app-header .header-actions {
     align-self: center;
   }
-  body[data-app-view] > header.app-header .header-actions .campus-signature {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    max-height: 60px;
-    padding: 4px 8px;
-  }
-  body[data-app-view] > header.app-header .header-actions .campus-signature img {
-    width: min(200px, 22vw);
-    max-height: 48px;
-    height: auto;
-    object-fit: contain;
-  }
 }
 /* Information tabs are a separate row by design, but share the header's inset,
    minimum target size, typography and clean rectangular edges. */
@@ -973,8 +891,7 @@ body[data-app-view='workspace'] .workspace-shell .workspace-heading {
   min-height: 0;
   margin: 0 0 12px;
 }
-body[data-app-view='workspace'] .workspace-shell .workspace-heading h1,
-body[data-app-view='play'] .design-shell .setup-intro h1 {
+body[data-app-view='workspace'] .workspace-shell .workspace-heading h1 {
   font-family: Arial, Helvetica, sans-serif;
   font-weight: 700;
   letter-spacing: normal;
@@ -988,69 +905,10 @@ body[data-app-view='workspace'] .workspace-shell:not(:has(.partner-card--welcome
   margin: 0 0 12px;
   padding: 5px;
 }
-body[data-app-view='workspace'] .workspace-shell .workspace-tabs .workspace-tabs-option {
-  margin-left: auto;
-  min-width: 0;
-  min-height: 40px;
-  border: 2px solid #f2f2f2;
-  background: #f2f2f2;
-  color: #1e2d59;
-  font:
-    700 18px/1.35 Arial,
-    Helvetica,
-    sans-serif;
-  padding: 7px 14px;
-  border-radius: 4px;
-}
-body[data-app-view='workspace'] .workspace-shell .workspace-tabs .workspace-tabs-option:hover,
-body[data-app-view='workspace']
-  .workspace-shell
-  .workspace-tabs
-  .workspace-tabs-option:focus-visible {
-  background: white;
-  color: #1e2d59;
-}
-body[data-app-view='workspace'] .workspace-shell .workspace-project-actions .workspace-option-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 2px solid #1e2d59;
-  border-radius: 5px;
-  color: #1e2d59;
-  background: #fff;
-  font:
-    700 18px/1.4 Arial,
-    Helvetica,
-    sans-serif;
-  text-decoration: none;
-}
-body[data-app-view='workspace']
-  .workspace-shell
-  .workspace-project-actions
-  .workspace-option-link:hover {
-  background: #f2f2f2;
-}
 body[data-app-view='workspace']
   .workspace-shell
   :is(.design-notice:empty, .save-notice:empty, .workspace-privacy) {
   display: none;
-}
-body[data-app-view='play'] .design-shell .workflow-nav {
-  padding: 6px 10px;
-  margin: 6px 0 12px;
-  min-height: 0;
-  gap: 8px;
-  border-radius: 6px;
-}
-body[data-app-view='play'] .design-shell .workflow-nav :is(a, button) {
-  min-height: 40px;
-  padding: 6px 12px;
-}
-@media (max-width: 520px) {
-  body[data-app-view='workspace'] .workspace-shell .workspace-tabs .workspace-tabs-option {
-    margin-left: 0;
-  }
 }
 /* Keep the single Build section picker visible; old rail rules hid its controls. */
 body[data-app-view='workspace'] .workspace-shell .workspace-section-rail--simple {
@@ -1331,7 +1189,6 @@ body[data-app-view='workspace']
   body[data-app-view='workspace'] .workspace-shell .workspace-section-frame--sidebar {
     grid-template-columns: 1fr;
     grid-template-rows: auto minmax(0, 1fr);
-    min-height: 0;
   }
   body[data-app-view='workspace'] .workspace-shell .workspace-section-sidebar {
     flex-direction: row;
@@ -1520,9 +1377,6 @@ body[data-app-view='workspace']
 }
 
 /* Workspace form groups and visible controls. */
-body[data-app-view='workspace'] .workspace-shell--focused #workspace-panel .workspace-field-wide {
-  grid-column: 1 / -1;
-}
 body[data-app-view='workspace']
   .workspace-shell--focused
   #workspace-panel
@@ -1742,11 +1596,6 @@ body[data-app-view='workspace']
   :is(button, a):hover {
   background: #fff;
   color: #1e2d59;
-}
-
-body[data-app-view='workspace'] .workspace-shell--focused #workspace-panel .workspace-option {
-  padding: 10px 12px;
-  min-height: 52px;
 }
 
 @media (max-width: 700px) {
@@ -2037,18 +1886,6 @@ body[data-app-view]
   flex: 1;
   min-height: 110px;
 }
-#workspace-panel .workspace-ai-columns > [data-setup-form] > .setup-field {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-#workspace-panel .workspace-ai-columns #aiUseDetails {
-  flex: 1;
-  min-height: 110px;
-}
-#workspace-panel .workspace-ai-columns > .workspace-field-help {
-  margin: 0;
-}
 #workspace-panel .workspace-ai-disclosure {
   max-width: none;
   width: 100%;
@@ -2132,21 +1969,6 @@ body[data-app-view='workspace']
   li {
   margin: 5px 0;
   line-height: 1.55;
-}
-#workspace-panel .workspace-ai-columns > [data-setup-form] > .setup-field {
-  margin: 0;
-}
-#workspace-panel .workspace-ai-columns .radio-cards {
-  flex: 1;
-  margin: 0;
-  grid-auto-rows: 1fr;
-}
-#workspace-panel .workspace-ai-columns .radio-cards label {
-  margin: 0;
-}
-#workspace-panel .workspace-ai-columns #aiUseDetails {
-  margin: 0;
-  box-sizing: border-box;
 }
 
 /* Reuse the guided editor while keeping the Workspace footer outside its scroll area. */
@@ -2283,53 +2105,6 @@ body[data-app-view='workspace']
 }
 
 /* Optional editable proposals use the established review card and control scale. */
-#workspace-panel .workspace-teaching-suggestions {
-  margin-top: 24px;
-}
-#workspace-panel .workspace-teaching-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  margin: 16px 0;
-}
-#workspace-panel .workspace-teaching-suggestion {
-  min-width: 0;
-  margin: 0;
-  padding: 16px;
-  background: #f2f2f2;
-  color: #1e2d59;
-  border: 1px solid #1e2d59;
-  border-radius: 5px;
-}
-#workspace-panel .workspace-teaching-suggestion h4 {
-  margin: 0 0 12px;
-  font:
-    700 20px/1.35 Arial,
-    Helvetica,
-    sans-serif;
-}
-#workspace-panel .workspace-teaching-suggestion label {
-  display: block;
-  margin: 12px 0 8px;
-  font-weight: 700;
-}
-#workspace-panel .workspace-teaching-suggestion textarea {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 112px;
-  padding: 12px;
-  font:
-    400 18px/1.5 Arial,
-    Helvetica,
-    sans-serif;
-  background: #fff;
-  color: #1e2d59;
-  border: 2px solid #1e2d59;
-  border-radius: 4px;
-}
-#workspace-panel .workspace-teaching-suggestion button {
-  margin-top: 12px;
-}
 
 #workspace-panel .workspace-feedback-question {
   margin: 20px 0;
@@ -2374,13 +2149,6 @@ body[data-app-view] .info-sidebar .info-topic-label {
     width: 100%;
     min-width: 0;
     min-height: 44px;
-    padding: 6px 2px;
-  }
-  body[data-app-view='workspace']
-    .workspace-shell.workspace-shell--focused
-    .workspace-tabs
-    .workspace-tabs-option {
-    margin: 0;
     padding: 6px 2px;
   }
   body[data-app-view='workspace'] .workspace-shell--focused .workspace-heading {

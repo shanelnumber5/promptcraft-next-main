@@ -65,8 +65,7 @@
   overflow-y: auto;
 }
 .draft-section > summary,
-.babbage-history > summary,
-.babbage-mode-actions > summary {
+.babbage-history > summary {
   cursor: pointer;
   font-weight: 700;
   color: var(--navy);
@@ -84,21 +83,10 @@
 .answer-guidance {
   min-height: 24px;
 }
-.babbage-mode-actions,
 .babbage-history {
   margin-top: 20px;
 }
 
-.setup-step--assignment .setup-fields {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto;
-}
-.setup-step--assignment #directions {
-  height: clamp(180px, 30dvh, 340px);
-}
-.setup-step--learning .setup-fields {
-  grid-template-columns: minmax(0, 1fr);
-}
 @media (forced-colors: active) {
   .suggested-next {
     outline-color: Highlight;
@@ -106,22 +94,6 @@
 }
 .speaker-panel {
   display: contents;
-}
-.pixel-suggests-frame {
-  position: relative;
-  align-self: center;
-  flex: 0 0 76px;
-  height: 110px;
-  overflow: hidden;
-}
-.pixel-suggests-frame .pixel-suggests-portrait {
-  position: absolute;
-  top: 0;
-  left: 40%;
-  width: auto;
-  height: 200px;
-  max-width: none;
-  transform: translateX(-50%);
 }
 @media (max-width: 1180px), (max-height: 820px) {
   body:has(.experience) {
@@ -255,15 +227,10 @@
     justify-content: space-between;
     gap: 6px 16px;
   }
-  .summary-tabs {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .scene-actions,
-  .setup-actions {
+  .scene-actions {
     flex-wrap: wrap;
   }
-  .scene-actions .nav-button,
-  .setup-actions .nav-button {
+  .scene-actions .nav-button {
     height: auto;
     min-height: 50px;
     max-width: 100%;
@@ -277,20 +244,6 @@
     flex-basis: 100%;
     order: 3;
     text-align: center;
-  }
-  .babbage-prompt:has(.pixel-suggests-portrait) {
-    display: flow-root;
-    padding: 14px;
-  }
-  .pixel-suggests-frame {
-    float: left;
-    width: 76px;
-    height: 110px;
-    margin: 0 12px 8px 0;
-  }
-  .babbage-prompt:has(.pixel-suggests-portrait) p {
-    padding-bottom: 0;
-    font-size: 18px;
   }
   .classroom {
     padding: 14px 12px;
@@ -326,8 +279,7 @@
     font-size: 18px;
     line-height: 1.45;
   }
-  .service-flow,
-  .summary-tabs {
+  .service-flow {
     grid-template-columns: 1fr;
   }
   .service-flow--roles li {

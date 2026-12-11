@@ -78,20 +78,6 @@ export function guideOptions(state) {
   };
 }
 
-let logoPromise;
-export function loadGuideLogo() {
-  return (logoPromise ??= fetch(
-    new URL('../../../assets/brand/babbage-mark-small.svg', import.meta.url),
-    { signal: AbortSignal.timeout(5000) },
-  )
-    .then((response) => {
-      if (!response.ok) throw Error('Logo unavailable');
-      return response.text();
-    })
-    .then((svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg))
-    .catch(() => null));
-}
-
 export function createGuide(
   design,
   {
