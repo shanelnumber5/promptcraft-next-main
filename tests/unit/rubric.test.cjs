@@ -10,6 +10,7 @@ const assert = require('node:assert/strict');
     renderRubricTable,
     rubricIssue,
     renderAssessmentSetup,
+    renderRubric,
     renderRubricEditor,
   } = await import('../../src/features/workspace/rubric.js');
   const { createProjectFile, parseProjectFile } = await import(
@@ -85,7 +86,14 @@ const assert = require('node:assert/strict');
   assert(guideWithRubric.includes('Download rubric for Canvas import (.csv)'));
   const encoded = guideWithRubric.match(/href="data:text\/csv;charset=utf-8,([^"]+)"/)[1];
   assert.equal(decodeURIComponent(encoded), rubricCSV(rubricForState(state)));
-  assert(renderRubricEditor(rubricForState(state)).includes('Criterion 1 of'));
+  const editor = renderRubricEditor(rubricForState(state));
+  assert(editor.includes('Criterion 1 of'));
+  assert(editor.includes('Criterion name'));
+  assert(editor.includes('data-rubric-row="0"'));
+  assert(editor.includes('Next criterion'));
+  const rubricView = renderRubric(state);
+  assert(rubricView.includes('Customize criteria'));
+  assert(!rubricView.includes('Regenerate') && !rubricView.includes('rubric-stale'));
   assert(renderRubricTable(rubricForState(state)).includes('rubric-score'));
 
   assert(guideWithRubric.includes('<title>Staffing choices</title>'));
@@ -176,53 +184,6 @@ const assert = require('node:assert/strict');
     /incomplete/,
   );
 
-  const { mountWorkspacePopup } = await import('../../src/features/workspace/popups.js');
-  const originalDocument = global.document;
-  let mounted,
-    closed = false,
-    opened = false,
-    cancel;
-  global.document = {
-    createElement: () => ({
-      setAttribute() {},
-      addEventListener(name, fn) {
-        if (name === 'cancel') cancel = fn;
-      },
-      showModal() {
-        opened = true;
-      },
-      querySelector() {
-        return { focus() {} };
-      },
-    }),
-  };
-  try {
-    const app = {
-      append(node) {
-        mounted = node;
-      },
-    };
-    mountWorkspacePopup(app, state, { popup: 'rubric' }, () => {
-      closed = true;
-    });
-    assert(opened, 'Rubric opens as a modal');
-    assert(mounted.innerHTML.includes('rubric-criterion-editor'));
-    assert(mounted.innerHTML.includes('Criterion name'));
-    assert(mounted.innerHTML.includes('Customize criteria'));
-    assert(
-      !mounted.innerHTML.includes('Regenerate') && !mounted.innerHTML.includes('rubric-stale'),
-    );
-    cancel({ preventDefault() {} });
-    assert(closed, 'Escape closes popup');
-    mountWorkspacePopup(app, state, { popup: 'rubric', rubricPart: 'edit' }, () => {});
-    assert(mounted.innerHTML.includes('data-rubric-row="0"'));
-    assert(mounted.innerHTML.includes('Next criterion'));
-    mountWorkspacePopup(app, state, { popup: 'rubric-choice' }, () => {});
-    assert(mounted.innerHTML.includes('create a rubric automatically'));
-    assert(mounted.innerHTML.includes('Continue without a rubric'));
-  } finally {
-    global.document = originalDocument;
-  }
   console.log(
     'PASS: rubric grounding, exact Canvas template columns, weights, CSV escaping, editable visual, guide inclusion, persistence and malformed responses. Mocked AI.',
   );

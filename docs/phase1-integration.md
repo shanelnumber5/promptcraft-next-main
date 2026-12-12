@@ -158,3 +158,12 @@ Recommended next steps: review this branch and its seven commits; run the regist
 Final source-position recheck on 2026-12-06 confirmed visual `0d0a85dd069206dfaf74f36402880c9a32e31d34` and writing `61bee735f9364ee97aefa1fae635db3066c41844`. The local technical branch remains `abc71f355fd0ab297329c989dde984c2f17fa2bf`. Technical and integration branches have no remote head. No subsequent source changes were incorporated.
 
 Compatibility: existing saved-project keys, version-1 portable backups, legacy Scenario records and canonical snapshots remain supported by the unchanged Phase 1 implementation. New story response stages are explicitly restored. Build page IDs and all educator field IDs remain stable, with two additive navigation sections. The embedded fonts use the existing licensed variable-font files. The CSS and guide DOM still require rendered acceptance; offline tests do not certify browser layout, screen-reader behavior, print pagination or artistic quality.
+
+
+## Pull-request reconciliation, 2026-12-11
+
+Merged the current `chatmt-browser-test` branch (`982a2ab`) into this integration branch to resolve PR #10's conflict. Retained the recent unused-style and retired-dialog cleanup. The controller keeps the protected development-sample action and removes retired popup actions. Canonical Scenario storage, backup/recovery safeguards, authored copy and the selected visual-flow changes remain in place.
+
+Validation: `npm test` passes all 31 offline unit suites and the server checks after installing the existing lockfile dependencies. `git diff --check` and controller syntax checks pass. No live AI requests were made. Rendered layout, animation, assistive-technology and artistic acceptance remain pending. PRs #8 and #9 are superseded by the selective integration recorded above; their branches are retained.
+
+Secret-scanning triage found one old Chrome test-profile artifact in the initial commit, rather than an application credential. The current tracked source has no matching key or tracked environment files. `artifacts/` and `.env` files remain ignored. The alert was closed as used in tests with an explanatory note; history was not rewritten and no credentials were revoked.

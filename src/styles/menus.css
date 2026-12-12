@@ -6,11 +6,8 @@
 body[data-app-view] #site-menu-toggle {
   display: inline-flex !important;
   min-height: 44px;
-  padding: 8px 14px;
   border: 2px solid #1e2d59 !important;
-  border-radius: 5px;
   background: #d8edfc !important;
-  color: #1e2d59 !important;
   text-decoration: none !important;
   font:
     700 18px/1.4 Arial,
@@ -85,16 +82,12 @@ body[data-app-view] .dropdown > button[data-dropdown-toggle] {
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 8px 14px;
   border: 2px solid #1e2d59 !important;
-  border-radius: 5px;
   background: #d8edfc !important;
-  color: #1e2d59 !important;
   font:
     700 18px/1.4 Arial,
     Helvetica,
     sans-serif;
-  text-decoration: none;
 }
 body[data-app-view] .dropdown > button[aria-expanded='true'] {
   background: #ffd579 !important;
@@ -103,13 +96,9 @@ body[data-app-view]:not([data-app-view='']) > header.app-header {
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
-  align-items: center;
   justify-content: space-between;
   height: auto;
-  min-height: 64px;
   padding: 8px 24px;
-  gap: 16px;
-  background: #d8edfc !important;
   border-bottom: 1px solid #1e2d59;
 }
 body[data-app-view]:not([data-app-view='']) > header.app-header .brand {
@@ -121,13 +110,6 @@ body[data-app-view]:not([data-app-view='']) > header.app-header .brand {
 }
 body[data-app-view]:not([data-app-view='']) > header.app-header .brand :is(strong, span, small) {
   color: #1e2d59 !important;
-}
-body[data-app-view]:not([data-app-view='']) > header.app-header .brand > img {
-  width: 36px;
-  height: 36px;
-}
-body[data-app-view]:not([data-app-view='']) > header.app-header .brand strong {
-  font-size: 22px;
 }
 body[data-app-view]:not([data-app-view='']) > header.app-header .header-actions {
   display: flex;
@@ -145,7 +127,6 @@ body[data-app-view] .app-footer {
 
 body[data-app-view][data-app-view='workspace'] #app {
   margin: 12px auto;
-  padding: 0;
   width: calc(100% - 48px);
   max-width: 1400px;
 }
@@ -170,11 +151,6 @@ body[data-app-view] .story-toolbar {
   gap: 8px;
   padding: 8px 16px;
 }
-@media (max-width: 900px) {
-  body[data-app-view] > header.app-header .header-actions .campus-signature {
-    display: none !important;
-  }
-}
 @media (max-height: 650px) {
   #site-menu-panel:not([hidden]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -187,8 +163,6 @@ body[data-app-view] .story-toolbar {
     margin: 8px auto;
   }
   body[data-app-view]:not([data-app-view='']) > header.app-header {
-    min-height: 56px;
-    padding: 4px 12px;
     gap: 8px;
   }
   body[data-app-view]:not([data-app-view='']) > header.app-header .brand small {
@@ -218,9 +192,6 @@ body[data-app-view] #site-menu-panel .site-menu-journeys a {
     700 clamp(22px, 2.2vw, 32px) / 1.15 Georgia,
     'Times New Roman',
     serif;
-  padding: 10px 0 !important;
-}
-body[data-app-view] #site-menu-panel .site-menu-group :is(a, button) {
   padding: 10px 0 !important;
 }
 @media (max-width: 600px) {

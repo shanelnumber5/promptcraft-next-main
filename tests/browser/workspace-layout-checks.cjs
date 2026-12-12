@@ -293,7 +293,7 @@ module.exports = async ({
     for (const page of ['rationale', 'reasoning', 'rubric', 'checks']) {
       await choose(`[data-review-page="${page}"]`);
       await evaluate(
-        `document.querySelector('[data-action=close-workspace-popup]')?.click();document.querySelector('[data-guide-close]')?.click();`,
+        `document.querySelector('[data-guide-close]')?.click();`,
       );
       assert(
         await evaluate('document.documentElement.scrollWidth<=innerWidth'),

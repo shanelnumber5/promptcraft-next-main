@@ -23,8 +23,11 @@ module.exports = async ({ send, evaluate, waitFor, accessibleScreen, shot, key }
       'lab',
       'play',
     ]) {
-      await send('Page.navigate', { url: `http://127.0.0.1:8783/?view=${view}` });
-      await waitFor('document.readyState === "complete" && !!document.querySelector("h1")');
+      const url = `http://127.0.0.1:8783/?view=${view}`;
+      await send('Page.navigate', { url });
+      await waitFor(
+        `location.href === ${JSON.stringify(url)} && document.readyState === "complete" && !!document.querySelector("#app h1")`,
+      );
       await accessibleScreen(`${width}/${view}`);
       assert(
         await evaluate(
@@ -49,9 +52,13 @@ module.exports = async ({ send, evaluate, waitFor, accessibleScreen, shot, key }
       await evaluate('document.activeElement.matches("[data-action=open-references]")'),
       'References restore focus',
     );
-    await evaluate(
-      'document.querySelector("[data-action=restart-module]").focus(); document.querySelector("[data-action=restart-module]").click()',
-    );
+    await evaluate(`(() => {
+      const toggle = document.getElementById('site-menu-toggle');
+      if (toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
+      const restart = document.querySelector('button[data-action=restart-module]');
+      restart.focus();
+      restart.click();
+    })()`);
     await waitFor('!!document.querySelector("dialog[open]")');
     await accessibleScreen(`${width}/restart`);
     await shot(`accessibility-${width}-restart`);

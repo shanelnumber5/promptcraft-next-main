@@ -2,7 +2,6 @@
 body[data-app-view] {
   font-family: var(--font-body);
   font-size: max(18px, var(--type-body));
-  line-height: 1.55;
 }
 body[data-app-view] :is(button, input, textarea, select, summary) {
   font-family: var(--font-body) !important;

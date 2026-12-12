@@ -14,7 +14,6 @@ body[data-app-view] > header.app-header .public-navigation a.public-nav-button {
   background: transparent !important;
 }
 body[data-app-view] > header.app-header .public-navigation {
-  gap: 28px;
   margin-top: 0;
 }
 body[data-app-view] > header.app-header .public-navigation a.public-nav-button {
@@ -203,9 +202,6 @@ body[data-app-view]
   :is(.service-flow li, .board-note, .reference-comparison) {
   border-color: #aab4c3 !important;
 }
-body[data-app-view] #app .focused-scene .reference-comparison-controls button {
-  color: #202d56 !important;
-}
 body[data-app-view] #app .focused-scene .choices legend {
   font-size: 18px !important;
   line-height: 1.45;
@@ -225,16 +221,6 @@ body[data-app-view] #app .focused-scene .choice input {
 }
 body[data-app-view] #app .focused-scene .feedback :is(p, strong) {
   color: #202d56 !important;
-}
-body[data-app-view] #app .focused-scene .smartboard .choices .feedback .answer-result {
-  background: #e0f0e4 !important;
-  border-left-color: #317249 !important;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-}
-body[data-app-view] #app .focused-scene .smartboard .choices .feedback .answer-result--reconsider {
-  background: #fff0cb !important;
-  border-left-color: #967017 !important;
 }
 body[data-app-view] #app .focused-scene .feedback-turn strong {
   color: #12355b !important;
@@ -340,22 +326,6 @@ body[data-app-view='workspace']
   .workspace-section-frame:has(.rubric-builder)
   > .workspace-section-sidebar {
   display: none;
-}
-body[data-app-view='workspace'] #app .rubric-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 20px;
-  align-items: center;
-  margin: 0 0 24px;
-}
-body[data-app-view='workspace'] #app .rubric-toolbar p {
-  flex: 1 1 400px;
-  margin: 0;
-}
-body[data-app-view='workspace'] #app .rubric-toolbar button {
-  border: 1px solid #202d56 !important;
-  padding: 10px 16px;
-  min-height: 44px;
 }
 body[data-app-view] .assignment-rubric {
   width: 100%;
