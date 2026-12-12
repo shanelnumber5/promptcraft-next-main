@@ -29,7 +29,9 @@ export function mountDropdowns(root = document) {
       panel = menu.querySelector('.dropdown-panel');
     if (!panel.hidden) return;
     if (panel.id === 'site-menu-panel') {
-      panel.querySelector('.site-menu-journeys').hidden = true;
+      const navigation = root.querySelector('.public-navigation');
+      panel.querySelector('.site-menu-journeys').hidden =
+        navigation && getComputedStyle(navigation).display !== 'none';
       panel.querySelector('[data-current-activity-tools]')?.remove();
       const actions = [
         ...root.querySelectorAll('#app [data-activity-tools] button, #app [data-activity-tools] a'),
@@ -72,14 +74,10 @@ export function mountDropdowns(root = document) {
     if (panel.id === 'site-menu-panel') {
       const header = toggle.closest('.app-header');
       const top = Math.max(0, header.getBoundingClientRect().bottom);
-      panel.style.left =
-        Math.max(
-          0,
-          innerWidth - panel.getBoundingClientRect().width - (innerWidth > 700 ? 16 : 0),
-        ) + 'px';
+      panel.style.left = '0px';
       panel.style.top = top + 'px';
-      panel.style.height = 'auto';
-      panel.style.maxHeight = Math.max(0, innerHeight - top - 16) + 'px';
+      panel.style.height = Math.max(0, innerHeight - top) + 'px';
+      panel.style.maxHeight = panel.style.height;
       for (const element of [...document.body.children, ...header.children]) {
         if (element === header || element.contains(toggle)) continue;
         suspended.set(element, element.inert);

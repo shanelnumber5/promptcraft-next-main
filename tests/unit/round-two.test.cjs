@@ -48,13 +48,19 @@ const assert = require('node:assert/strict');
   const question = discussionOpening.scenes.find((scene) => scene.choice).choice;
   const wrong = question.options.find((option) => !option.correct);
   const answer = renderChoices(question, wrong.id);
-  assert(
-    answer.includes('✓') &&
-      answer.includes('Strong choice') &&
-      answer.includes('↻') &&
-      answer.includes('Try again, see the feedback below'),
+  const correctAnswer = renderChoices(
+    question,
+    question.options.find((option) => option.correct).id,
   );
-  assert(answer.includes(wrong.resultReason) && answer.includes('is-muted'));
+  assert(
+    correctAnswer.includes('✓') &&
+      correctAnswer.includes('Correct') &&
+      answer.includes('↻') &&
+      answer.includes('Not quite'),
+  );
+  assert(
+    answer.includes(wrong.resultReason) && answer.includes('data-action="try-another-answer"'),
+  );
   assert(!renderChoices(question, '').includes('choice-result'));
   for (const scene of discussionOpening.scenes.filter((item) => item.choice)) {
     assert(!sceneReady(scene, { answers: {} }), 'Every question requires a response');
@@ -162,9 +168,9 @@ const assert = require('node:assert/strict');
   assert(!guide.includes(':root:root') && !guide.includes('Course Guide · Guided scenario'));
   assert(!/a\s*\{[^}]*background:\s*#1e2d59/.test(guideStyles));
   assert(
-    guideStyles.includes('Fraunces,Georgia') &&
-      guideStyles.includes('Manrope,Arial') &&
-      guideStyles.includes('break-inside:avoid'),
+    guideStyles.replace(/\s+/g, '').includes('Fraunces,Georgia') &&
+      guideStyles.replace(/\s+/g, '').includes('Manrope,Arial') &&
+      guideStyles.replace(/\s+/g, '').includes('break-inside:avoid'),
   );
   assert(!renderRubric(state).includes('Regenerate rubric'));
   console.log(

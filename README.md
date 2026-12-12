@@ -29,7 +29,7 @@ The browser uses the existing backend at `https://promptcraft-discussion.netlify
 
 ## Checks
 
-- `npm run test:unit`: 27 offline suites; unmocked global fetch is blocked.
+- `npm run test:unit`: 28 offline suites; unmocked global fetch is blocked.
 - `node tests/browser/story-audio.test.cjs`: keyboard story entry, replay preservation, and narration controls; speech output is mocked.
 - `node tests/browser/menu-navigation.test.cjs`: keyboard dropdowns, full-bleed home layout, saved-work entry, and no-scroll checks at six sizes.
 - `npm test`: offline suites plus local static-server checks.
@@ -58,7 +58,9 @@ The November 30–December 1, 2026 visual pass inspected the 106 catalogue state
 
 The December 2, 2026 regression check used native Chrome on a separate local origin. Typing `test` and `joke` with individual keystrokes preserved field focus and normal Tab navigation; the joke cameo opened without the reported DOM-removal exception. The centered activity editor, continuation labels in Review and Final checks, and the earlier draft’s last lines above the footer were inspected. The production Babbage health endpoint returned HTTP 200, and a fictional sample received live feedback through both the client API and the local browser; Maya and Pixel’s feedback screens also loaded. The reported “Failed to fetch” was not reproduced on this machine. This does not verify a deployed frontend or every network environment.
 
-Type `good`, `bad`, `joke`, `test`, or `dev` into the subject or starting-directions field to load a development example. This replaces the current route’s activity, retains the previous draft as the earlier version, does not request AI feedback while filling, and does not approve the activity. Subsequent AI actions use the normal connection. `?mockBabbage=1` enables labeled Dev simulation.
+Development samples require an explicit local opt-in: open `http://127.0.0.1:3080/?view=workspace&devSamples=1` (or add `devSamples=1` to the local Scenario Studio URL). In Help → Activity options → Project tools, choose `good`, `bad`, `joke`, `test`, or `dev`, select **Load development sample**, and confirm replacement. The controls and action are unavailable on non-loopback hosts. Typing those words in any activity field never loads a sample, even with the local opt-in enabled. Samples retain the previous draft, do not approve the activity, and subsequent AI actions use the normal connection. `?mockBabbage=1` separately enables labeled Dev simulation.
+
+Scenario Studio now commits its complete project in one atomic write to the existing `promptcraft_scenario_studio_v1` key, marked with `scenarioSaveVersion: 1`. The original `promptcraft_next_opening_v1` record is retained as a compatibility copy. Current Studio, story/replay, resume and Guide readers use the committed snapshot if that copy is missing or stale, and Studio displays a recovery notice. A failed snapshot write leaves the previous save untouched. Existing unmarked saves and version-1 project backups remain supported; agreeing legacy pairs upgrade only when saved. Disagreeing legacy pairs are blocked from autosave and offer a complete-project recovery download or backup import instead of combining records. No collection fields were added.
 
 ## Maintenance
 

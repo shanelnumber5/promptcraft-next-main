@@ -191,9 +191,10 @@ const assert = require('node:assert/strict');
   );
   const checkFooter = checks.slice(checks.indexOf('<footer class="workspace-action-bar'));
   assert(
-    checkFooter.includes('data-action="preview-guide"') &&
-      checkFooter.includes('data-action="download-guide"'),
-    'Guide controls are in the gold footer',
+    !checkFooter.includes('data-action="preview-guide"') &&
+      !checkFooter.includes('data-action="download-guide"') &&
+      checks.includes('data-local-panel="download"'),
+    'Guide controls appear once in the Downloads panel',
   );
   assert.equal((checks.match(/data-action="preview-guide"/g) || []).length, 1);
   assert.equal((checks.match(/data-action="download-guide"/g) || []).length, 1);
@@ -218,7 +219,7 @@ const assert = require('node:assert/strict');
   assert(!renderReview(state, { pending: true }, 'rationale').includes('Check My Revision'));
   state.creative.review.status = 'pending';
   html = renderReview(state, { pending: false }, 'rationale');
-  assert(html.includes('Babbage is working'), 'Review-specific pending state is visible');
+  assert(html.includes('Reviewing your activity'), 'Review-specific pending state is visible');
   assert(
     html.includes('babbage-engine') && html.includes('babbage-progress'),
     'Review uses the shared loading animation',
@@ -226,7 +227,7 @@ const assert = require('node:assert/strict');
   assert(html.includes('aria-busy="true"'));
   assert(!html.includes('data-action="check-workspace-revision"'));
   assert(!html.includes('data-action="continue-to-maya"'), 'Maya waits for the review request');
-  assert(!html.includes('Your first review will begin automatically.'));
+  assert(!html.includes('Babbage will review this draft automatically.'));
   assert(html.includes('data-design-page="draft"'), 'Back returns to the working draft');
   assert(html.indexOf('workspace-ai-disclosure') > html.indexOf('workspace-review-feedback'));
   state.babbage.mode = 'dev';
@@ -294,7 +295,7 @@ const assert = require('node:assert/strict');
     assert(course.includes(`id="${id}"`), `${id} is on Course & learners`);
     assert(!requirements.includes(`id="${id}"`), `${id} is removed from requirements`);
   }
-  assert(requirements.includes('AI-use instructions and limits'));
+  assert(requirements.includes('AI instructions for students'));
   const draftPage = renderWorkspace(buildState, { pending: false, configured: true }, '', 'draft');
   assert(
     draftPage.includes('contenteditable="true"') &&
@@ -319,14 +320,28 @@ const assert = require('node:assert/strict');
     'A compiled draft proceeds to its rubric without another rewrite',
   );
   assert(draftPage.includes('data-action="compile-activity"'), 'A compiled draft can be rebuilt');
-  assert(
-    course.indexOf('id="daysAvailable"') < course.indexOf('workspace-course-long'),
-    'All short course fields are in the left column',
+  const learning = renderWorkspace(
+    buildState,
+    { pending: false, configured: true },
+    '',
+    'learning',
   );
-  assert(
-    course.indexOf('id="learningGoal"') > course.indexOf('workspace-course-long'),
-    'Larger fields are on the right',
+  const required = renderWorkspace(
+    buildState,
+    { pending: false, configured: true },
+    '',
+    'requirements',
   );
+  assert(course.includes('id="daysAvailable"') && !course.includes('id="learningGoal"'));
+  assert(learning.includes('id="learningGoal"') && learning.includes('id="student-needs"'));
+  assert(required.includes('id="mustStay"') && !requirements.includes('id="mustStay"'));
+  for (const [page, field] of [
+    ['draft', 'design-page-title'],
+    ['learning', 'learningGoal'],
+    ['requirements', 'mustStay'],
+  ]) {
+    assert(checks.includes('data-design-page="' + page + '" data-focus-field="' + field + '"'));
+  }
   assert(
     requirements.includes('name="aiUse"') && !requirements.includes('open-ai-use-popup'),
     'AI-use choices stay inside Build',

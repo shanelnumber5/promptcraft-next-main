@@ -32,6 +32,12 @@ const assert = require('node:assert/strict');
         const sent = JSON.parse(options.body);
         assert.equal(sent.model, 'override-model');
         assert.equal(sent.max_tokens, 1400);
+        assert(sent.system.includes('Use no em dashes in original prose'));
+        assert(sent.system.includes('Preserve exact quotations'));
+        assert(sent.system.includes('Keep their voices distinct'));
+        assert(sent.system.includes('You are writing the separate Maya and Pixel dialogue turns specified below.'));
+        assert(sent.system.includes('Return only a valid JSON object matching this schema:'));
+        assert.deepEqual(sent.messages, incoming.messages);
         return new Response(JSON.stringify({ content: [{ type: 'text', text: JSON.stringify({version:1,maya:{emotion:'thoughtful',text:'Grounded character feedback'},pixel:{emotion:'explaining',text:'A separate teaching perspective'}}) }], stop_reason: 'end_turn', model: sent.model }));
       },
     });
@@ -41,6 +47,22 @@ const assert = require('node:assert/strict');
     assert.equal(result.body.analysis.revised_discussion_prompt, '');
     assert.deepEqual(parseChatmtAnalysis('Here is the result: {"feedback_summary":"Line one\nLine two"} done.'), {feedback_summary:'Line one\nLine two'});
     assert.throws(() => parseChatmtAnalysis('{"feedback_summary":"unfinished'), SyntaxError);
+    for (const kind of ['draft', 'review', 'targeted_revision']) {
+      const request = { ...incoming, response_kind: kind, system: 'Fictional caller instruction', messages: [{ role: 'user', content: 'Keep this exact quotation: “Tradeoffs—our example.”' }] };
+      let sent;
+      const response = await handleChatmt({httpMethod:'POST',body:JSON.stringify(request)},getAnalysisContract_,(status,body)=>({status,body}),'writing-test',{
+        fetchImpl: async (_url,options) => {
+          sent = JSON.parse(options.body);
+          return new Response(JSON.stringify({content:[{type:'text',text:JSON.stringify({feedback_summary:'Fictional feedback',revised_discussion_prompt:'Fictional draft'})}],stop_reason:'end_turn'}));
+        }
+      });
+      assert.equal(response.status,200);
+      assert(sent.system.startsWith(request.system));
+      assert(sent.system.includes("You are Babbage, PromptCraft's instructional-design collaborator."));
+      for (const guidance of ['Preserve exact quotations','Keep uncertainty that affects a design decision','never invent quotes, citations, outcomes, or details','Preserve blanks and placeholders','Follow the existing response contract']) assert(sent.system.includes(guidance));
+      assert(sent.system.includes(JSON.stringify(chatmtProfile(request,contract,'draft-model').schema)));
+      assert.deepEqual(sent.messages, request.messages, 'Writing guidance never rewrites educator data or quotations');
+    }
     let attempts = 0;
     const recovered = await handleChatmt({httpMethod:'POST', body:JSON.stringify(incoming)}, getAnalysisContract_, (status,body)=>({status,body}), 'retry-test', {
       fetchImpl: async () => new Response(JSON.stringify({content:[{type:'text',text:++attempts === 1 ? '{"feedback_summary":"truncated' : '{"feedback_summary":"Complete feedback"}'}],stop_reason:'end_turn'}))

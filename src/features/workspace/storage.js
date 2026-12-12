@@ -1,4 +1,5 @@
 import { initialState, loadState, STORAGE_KEY } from '../../app/storage.js';
+import { readScenarioMain } from '../../app/scenario-record.js';
 import { discussionOpening } from '../opening/content.js';
 import { findIdea, catalogVersion } from '../idea-lab/ideas.js';
 import { creativeDefaults, restoreCreative, normalizeDirection } from './creative.js';
@@ -107,7 +108,7 @@ export function resumePath(storage = window.localStorage) {
     workspace = false,
     last = '';
   try {
-    const raw = JSON.parse(storage.getItem(STORAGE_KEY) || 'null');
+    const raw = JSON.parse(readScenarioMain(storage, STORAGE_KEY) || 'null');
     guided =
       raw?.version === 1 &&
       raw.scenarioId === discussionOpening.id &&

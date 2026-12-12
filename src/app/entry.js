@@ -3,10 +3,12 @@ import { infoPages } from '../features/entry/info-screen.js';
 import { mountDropdowns } from '../shared/dropdown.js';
 import { mountPublicNavigation, syncPublicNavigation } from '../shared/public-navigation.js';
 import { openReferences } from '../shared/reference-dialog.js';
+import { mountReadingControls } from '../shared/reading-pages.js';
+mountReadingControls();
 mountDropdowns();
 mountPublicNavigation();
 document
-  .querySelector('.header-actions [data-action="open-references"]')
+  .querySelector('[data-site-resources]')
   ?.addEventListener('click', () => openReferences(document.getElementById('site-menu-toggle')));
 const params = new URLSearchParams(window.location.search);
 const requested = params.get('view');
@@ -60,8 +62,6 @@ if (view === 'play') {
   const { mountWorkspace } = await import('../features/workspace/controller.js');
   mountWorkspace(app, params, { scenario: view === 'scenario' });
 } else {
-  const references = document.querySelector('[data-action="open-references"]');
-  if (references) references.hidden = true;
   if (view === 'guide') {
     const { mountCourseGuide } = await import('../features/entry/guide-screen.js');
     mountCourseGuide(app);

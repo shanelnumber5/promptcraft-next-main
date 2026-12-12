@@ -36,6 +36,10 @@ module.exports = async ({
       if (scenes[index].answer) {
         await choose('[data-action=reveal-question]');
         await choose('input[value="' + scenes[index].answer + '"]');
+        await choose('[data-action=hear-maya]');
+        assert.equal(await evaluate('document.querySelector("#speaker-label").textContent'), 'Maya');
+        await choose('[data-action=hear-pixel]');
+        assert.equal(await evaluate('document.querySelector("#speaker-label").textContent'), 'Professor Pixel');
       }
       if (index < scenes.length - 1) await choose('[data-action=next]');
     }

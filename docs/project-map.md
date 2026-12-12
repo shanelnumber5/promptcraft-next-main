@@ -32,6 +32,8 @@ For extension recipes and state ownership, see [Expanding PromptCraft](expanding
 
 Keep existing storage keys, saved fields and the scenario1 request envelope. `panels.js` still validates old saved panel names and supports the shared next-action helper. Starter text in `content.js` is still used to recognize and safely clean repeated legacy starter exchanges. The fallback Babbage prompt supports states without workspace metadata. These are active compatibility dependencies.
 
+`src/app/scenario-record.js` resolves the complete atomic Scenario snapshot and its original-format compatibility copy. `scenario-storage.js` owns the commit and legacy-pair recovery checks. Keep all Scenario readers on this resolver; reading the opening key directly can select a stale compatibility generation after an interrupted save. Recovery reads never rewrite stored records. The portable version-1 project format is unchanged. Older application builds do not understand the new commit marker, so reopening a recovered project in an older build is not a supported recovery method.
+
 The stylesheet layers still include shared rules accumulated across development. Only rules proven to require removed screen containers were pruned. `guided-design.css` retains shared document, loading and conversation rules despite its historical filename. Do not remove a mixed stylesheet based on its name.
 
 ## Verification

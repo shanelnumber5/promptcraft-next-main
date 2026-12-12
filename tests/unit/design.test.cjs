@@ -88,7 +88,7 @@ const assert = require('node:assert/strict');
     },
     { teacher: currentTeacher },
   );
-  assert.ok(currentGuide.includes('<h4>Week 8: Independent-Samples t-Test Report</h4>'));
+  assert.ok(currentGuide.includes('<h3>Week 8: Independent-Samples t-Test Report</h3>'));
   for (const [designStep, origin] of [[0,'concern'],[1,'exchange'],[1,'notes'],[2,'route'],[2,'reason']]) {
     const adviceState = {...initialState(scenario),phase:'design',designStep,designPanel:'advice',designReturnPanel:origin};
     adviceState.design.concern='Keep my concern';
@@ -179,7 +179,7 @@ const assert = require('node:assert/strict');
   assert.ok(guide.includes('Sam serves drinks'));
   assert.ok(guide.includes('href="#design-sources"'));
   assert.ok(guide.includes('Carless, D., &amp; Boud, D. (2018)'));
-  assert.ok(guide.includes('fictional illustration'));
+  assert.ok(guide.includes('fictional lemonade stand example'));
   assert.ok(guide.includes('not proof of faster service'));
   assert.ok(
     createGuide({ revision: 'Draft', reason: '' }, { approved: false }).includes(

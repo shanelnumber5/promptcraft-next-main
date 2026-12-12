@@ -7,6 +7,7 @@ import { renderAssignmentDirections } from '../../shared/directions.js';
 import { teacherSetup } from '../setup/content.js';
 import { escapeHTML as e } from '../../shared/html.js';
 import { scenarioGuideSections } from '../opening/guide-content.js';
+import { discussionOpening } from '../opening/content.js';
 import { designRoute } from '../workspace/routes.js';
 import { designEvidence, renderDesignRationale } from '../../shared/design-evidence.js';
 
@@ -14,6 +15,20 @@ const embeddedFonts = guideFontStyles(embeddedGuideFontData);
 // Kept async for callers; the standalone theme is now available before any fetch.
 export function prepareGuideFonts() {
   return Promise.resolve();
+}
+
+function renderGuideSection(section) {
+  const heading =
+    section.body.match(/<h2\b[^>]*>[\s\S]*?<\/h2>/)?.[0] || `<h2>${e(section.title)}</h2>`;
+  const lead =
+    section.body.match(
+      /<section\b[^>]*>\s*<h2\b[^>]*>[\s\S]*?<\/h2>\s*(<p\b[^>]*>[\s\S]*?<\/p>)/,
+    )?.[1] || '';
+  const body = section.body
+    .replace(heading, '')
+    .replace(lead || /$^/, '')
+    .replace(/<(\/?)h[4-6]\b/g, '<$1h3');
+  return `<section class="guide-section" id="${e(section.id)}"><header class="guide-section-intro${lead ? ' has-lead' : ''}">${heading}${lead}</header><div class="guide-section-content">${body}</div></section>`;
 }
 
 export function renderConversationNotes(notes) {
@@ -41,7 +56,7 @@ function alignmentGuidance(teacher) {
   };
   const guide = labels[teacher?.alignmentGuide];
   if (!guide) return null;
-  return `<section><h2>Optional assignment guidance</h2><p><strong>Selected guide:</strong> ${e(guide)}</p>${teacher.alignmentReference?.trim() ? `<h3>Reference supplied by the instructor</h3><p>${e(teacher.alignmentReference)}</p>` : '<p>No standard, outcome, or rubric item was supplied.</p>'}<p>This guide was used as an optional design reference, not as verification of official alignment or compliance.</p></section>`;
+  return `<section><h2>Optional assignment guidance</h2><p><strong>Selected guide:</strong> ${e(guide)}</p>${teacher.alignmentReference?.trim() ? `<h3>Reference supplied by the instructor</h3><p>${e(teacher.alignmentReference)}</p>` : '<p>No standard, outcome, or rubric item was supplied.</p>'}<p>Check the activity against the official requirements before using it. This guide was used as an optional design reference, not as verification of official alignment or compliance.</p></section>`;
 }
 
 // Preview, download and the library must describe the same saved experience.
@@ -94,6 +109,9 @@ export function createGuide(
   const chosenTitle = workspace
     ? assignmentTitle || 'Activity directions'
     : 'Your revised discussion board';
+  const coverTitle =
+    assignmentTitle ||
+    (isScenario ? discussionOpening.title : workspace ? 'Your activity' : 'Discussion guide');
   const sections = isScenario ? [...(scenarioSections || scenarioGuideSections())] : [];
   const scenarioOrder = sections.map((section) => section.id);
   const alignmentSection = teacher && alignmentGuidance(teacher);
@@ -110,20 +128,20 @@ export function createGuide(
         ? 'Your assignment · design in progress'
         : 'Discussion-board component · design in progress',
       body: workspace
-        ? '<section class="assignment"><div class="assignment-banner"><h2>Your assignment design is still in progress</h2></div><div class="assignment-content"><p>Use Build to write directions, or collaborate with Babbage and choose a suggestion to edit. Return to Review &amp; Course Guide to explain and approve your design before downloading.</p></div></section>'
-        : '<section class="assignment"><div class="assignment-banner"><h2>Your discussion-board component is still in progress</h2></div><div class="assignment-content"><p>Return to Design one focused discussion-board activity. Write a bounded forum exchange that supports the larger assignment, or generate a suggestion to adapt. This component is not an all-in-one replacement. Review and approve your directions before downloading the guide.</p></div></section>',
+        ? '<section class="assignment"><div class="assignment-banner"><h2>Activity directions are still in progress</h2></div><div class="assignment-content"><p>Open Build to write your directions or ask Babbage for a draft. Then open Review to check the activity before downloading your guide.</p></div></section>'
+        : '<section class="assignment"><div class="assignment-banner"><h2>Your discussion-board component is still in progress</h2></div><div class="assignment-content"><p>Open Build and draft a discussion that supports the larger assignment. In Review, check that students know what to do and how to use a classmate’s reply.</p></div></section>',
     });
   if (design.revision.trim() || design.reason.trim())
     sections.push({
       id: 'your-assignment',
       title: chosenTitle,
-      body: `<section class="assignment"><div class="assignment-banner"><h2>${e(chosenTitle)}</h2><span class="guide-status">${approved ? 'Approved version' : 'Draft'}</span></div><div class="assignment-content">${teacher?.learningGoal ? `<p><strong>Learning goal:</strong> ${e(teacher.learningGoal)}</p>` : ''}${design.revision.trim() ? `${workspace ? '' : '<h3 id="revised-directions">Discussion-board directions</h3>'}<div class="assignment-directions"${workspace ? ' id="revised-directions"' : ''}>${renderAssignmentDirections(design.revision, { approved })}</div>` : ''}${!workspace && design.instructorPlan?.trim() ? `<aside class="rationale"><h3>Instructor interaction</h3><p>${e(design.instructorPlan)}</p></aside>` : ''}${design.reason.trim() && !workspace ? `<aside class="rationale"><h3 id="change-reason">Why I made this change</h3><div class="design-rationale">${renderDesignRationale(design.reason, { showSources: false, paragraphBreaks: true })}</div></aside>` : ''}</div></section>`,
+      body: `<section class="assignment"><div class="assignment-banner"><h2>${e(chosenTitle)}</h2><span class="guide-status">${approved ? 'Approved version' : 'Draft'}</span></div><div class="assignment-content">${teacher?.learningGoal ? `<p><strong>Learning goal:</strong> ${e(teacher.learningGoal)}</p>` : ''}${design.revision.trim() ? `${workspace ? '' : '<h3 id="revised-directions">Discussion-board directions</h3>'}<div class="assignment-directions"${workspace ? ' id="revised-directions"' : ''}>${renderAssignmentDirections(design.revision, { approved })}</div>` : ''}${workspace?.instructorPlan?.trim() ? `<aside class="rationale"><h3>Instructor interaction</h3><p>${e(workspace.instructorPlan)}</p></aside>` : ''}${!workspace && design.instructorPlan?.trim() ? `<aside class="rationale"><h3>Instructor interaction</h3><p>${e(design.instructorPlan)}</p></aside>` : ''}${design.reason.trim() && !workspace ? `<aside class="rationale"><h3 id="change-reason">Why I made this change</h3><div class="design-rationale">${renderDesignRationale(design.reason, { showSources: false, paragraphBreaks: true })}</div></aside>` : ''}</div></section>`,
     });
   sections.push({
     id: 'design-sources',
     title: workspace ? 'Design references' : 'Sources',
     body:
-      `<section class="guide-sources"><h2>${workspace ? 'Design references' : 'Sources'}</h2><p>${workspace ? 'References supporting the teaching and design choices.' : 'References behind the teaching moves. The lemonade example is a fictional illustration.'}</p><ul>` +
+      `<section class="guide-sources"><h2>${workspace ? 'Design references' : 'Sources'}</h2><p>${workspace ? 'Read the sources behind the design prompts.' : 'These sources inform the teaching moves in the fictional lemonade stand example.'}</p><ul>` +
       designEvidence
         .map(
           (source) =>
@@ -138,7 +156,7 @@ export function createGuide(
               source.id === 'alignment'
                 ? 'The learning-goal check and rubric ask whether the activity and assessment give students practice with the intended learning.'
                 : source.id === 'discussion'
-                  ? 'The design prompts ask instructors to give sharing and peer responses a specific purpose, such as examining evidence or comparing decisions. This study informs the discussion-design approach; it does not validate this particular assignment.'
+                  ? 'The design prompts ask instructors to give sharing and peer responses a specific purpose, such as examining evidence or comparing decisions. Use it to decide what you want students to do with a classmate’s reply. This study informs the discussion-design approach; it does not validate this particular assignment.'
                   : 'The feedback prompts invite students to judge a peer contribution and explain a revision or a reasoned decision to keep their work. This connects feedback with an action students take.',
             ) +
             '</p></li>',
@@ -159,11 +177,11 @@ export function createGuide(
       body:
         '<section><h2>Assessment rubric</h2>' +
         (rubric.basis !== design.revision
-          ? '<p>Assignment changed after rubric creation. Review this rubric before use.</p>'
+          ? '<p>The activity directions changed after this rubric was drafted. Check that the criteria and points still fit the activity.</p>'
           : '') +
         '<p class="rubric-download"><a download="assignment-rubric-canvas.csv" href="data:text/csv;charset=utf-8,' +
         encodeURIComponent(rubricCSV(rubric)) +
-        '">Download rubric (.csv)</a></p><p>Import this CSV into Canvas Rubrics, then attach the imported rubric to your assignment. Review the criteria and points before using it with students.</p>' +
+        '">Download rubric for Canvas import (.csv)</a></p><p>In Canvas, import the CSV under Rubrics and attach it to your assignment. Check the criteria and points before publishing.</p>' +
         renderRubricTable(rubric) +
         '</section>',
     });
@@ -178,21 +196,23 @@ export function createGuide(
     'using-guide',
   ];
   sections.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-  const contentsLabels = {
-    'lemonade-example': 'Lemonade example',
-    'scenario-guidance': 'Teaching moves',
-    'your-assignment': 'Your activity',
-    'assignment-rubric': 'Rubric',
-    'design-sources': 'References',
-    'using-guide': 'Using your guide',
-  };
   const contents = sections
     .map(
       (section) =>
         '<li><a href="#' +
         section.id +
         '">' +
-        e(contentsLabels[section.id] || section.title) +
+        e(
+          {
+            'lemonade-example': 'The example',
+            'scenario-guidance': 'Teaching moves',
+            'your-assignment': 'Your activity',
+            'assignment-rubric': 'Rubric',
+            'assignment-guidance': 'Guidance',
+            'design-sources': 'Sources',
+            'using-guide': 'Using this guide',
+          }[section.id] || section.title,
+        ) +
         '</a></li>',
     )
     .join('');
@@ -201,13 +221,7 @@ export function createGuide(
 <style>${embeddedFonts}${guideStyles}</style></head>
 
 
-<body data-app-view="guide-export"${workspace ? ' class="workspace-guide"' : ''}><main><header><div class="guide-brand">${logo ? `<img src="${e(logo)}" alt="PromptCraft Babbage emblem">` : ''}<div><div class="wordmark">Prompt<span>Craft</span></div><small>The Prompt Lab · Great Falls College MSU</small></div></div><div class="guide-heading"><p class="guide-label">Course Guide</p><h1>${e(assignmentTitle || workspace?.selectedDirection?.title || teacher?.subject || 'Your activity')}</h1><p>${approved ? 'Your approved version' : 'Draft preview · Not yet approved'}</p><p>${isScenario ? 'Your scenario example, teaching guidance, activity directions, and assessment rubric.' : 'Your activity directions and assessment rubric.'}</p></div></header><nav class="toc" aria-labelledby="contents-title"><h2 id="contents-title">In this guide</h2><ul>${contents}</ul></nav>${sections
-    .map((section) => {
-      const heading =
-        section.body.match(/<h2\b[^>]*>[\s\S]*?<\/h2>/)?.[0] || `<h2>${e(section.title)}</h2>`;
-      return `<div class="guide-section" id="${section.id}"><section class="guide-section-grid"><header>${heading}</header><div class="guide-section-body">${section.body.replace(heading, '')}</div></section></div>`;
-    })
-    .join('')}</main></body></html>`;
+<body data-app-view="guide-export"${workspace ? ' class="workspace-guide"' : ''}><main><header><div class="guide-brand">${logo ? `<img src="${e(logo)}" alt="PromptCraft Babbage emblem">` : ''}<div><div class="wordmark">Prompt<span>Craft</span></div><small>The Prompt Lab · Great Falls College MSU</small></div></div><div class="guide-heading"><p class="guide-label">Course Guide</p><h1>${e(coverTitle)}</h1><span class="guide-status">${approved ? 'Your approved version' : 'Draft preview · Not yet approved'}</span><p>${isScenario ? 'Revisit the lemonade stand example and see how you applied it to your activity.' : 'Use this copy to review your activity directions or prepare them for your course.'}</p></div></header>${`<nav class="toc" aria-labelledby="contents-title"><h2 id="contents-title">In this guide</h2><ol>${contents}</ol></nav>`}${sections.map(renderGuideSection).join('')}</main></body></html>`;
 }
 
 export function downloadGuide(design, options) {

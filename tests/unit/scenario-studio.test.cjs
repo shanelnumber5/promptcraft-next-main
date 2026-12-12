@@ -111,7 +111,17 @@ const assert = require('node:assert/strict');
   const backup = parseProjectFile(createProjectFile(state));
   assert.equal(backup.experience, 'scenario');
   assert.equal(backup.workspace.instructorPlan, state.workspace.instructorPlan);
-  for (const page of ['start', 'subject', 'ai-use', 'intentions', 'presence', 'draft']) {
+  for (const page of [
+    'start',
+    'subject',
+    'learning',
+    'ai-use',
+    'requirements',
+    'sharing',
+    'intentions',
+    'presence',
+    'draft',
+  ]) {
     const html = renderWorkspace(
       { ...state, designPanel: 'revision' },
       { pending: false, configured: true },
@@ -146,7 +156,7 @@ const assert = require('node:assert/strict');
     'Adapt the teaching moves',
     'Sam serves drinks',
     'not proof of faster service',
-    'Maya’s experience after',
+    'Maya after',
     state.design.revision,
   ])
     assert(guide.includes(text));
@@ -219,7 +229,7 @@ const assert = require('node:assert/strict');
   };
   assert(!saveScenarioStudio(state, fail) && state.saveNotice.includes('backup'));
   console.log(
-    'PASS: shared scenario studio, legacy migration, separate saves, history/approval restoration, six Build pages, guide actions, backup identity, completion, corruption and reset isolation. Offline only.',
+    'PASS: shared scenario studio, legacy migration, separate saves, history/approval restoration, nine Build pages, guide actions, backup identity, completion, corruption and reset isolation. Offline only.',
   );
 })().catch((e) => {
   console.error(e);

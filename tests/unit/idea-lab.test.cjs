@@ -6,6 +6,8 @@ const assert = require('node:assert/strict');
   const { discussionOpening } = await import('../../src/features/opening/content.js');
   const records = new Map();
   const storage = { getItem: key => records.get(key) || null, setItem: (key, value) => records.set(key, value), removeItem: key => records.delete(key) };
+  const { renderIdeaDetail: renderFollowupDetail } = await import('../../src/features/idea-lab/screen.js');
+  const { escapeHTML: escapeFollowup } = await import('../../src/shared/html.js');
   assert.equal(ideas.length, 12);
   assert.equal(new Set(ideas.map(idea => idea.id)).size, 12);
   for (const idea of ideas) {
@@ -13,7 +15,8 @@ const assert = require('node:assert/strict');
     assert(idea.tags.includes('Discussion'), `${idea.id} is identified as a forum discussion`);
     assert.match(idea.actions[0], /^Post\b/);
     assert.match(idea.actions[1], /^Reply\b/);
-    assert.match(idea.actions[2], /^Follow up\b/);
+    assert.equal(idea.actions.length, 3);
+    assert(renderFollowupDetail(idea.id).includes('<h3>Revisit your response</h3><p>' + escapeFollowup(idea.actions[2]) + '</p>'), 'Every starter retains its complete final response under the explicit follow-up heading');
   }
   assert(filterIdeas('variations that do not exist').length === 0);
   assert(filterIdeas('', 'Responsible AI').length === 2);
@@ -80,7 +83,7 @@ const assert = require('node:assert/strict');
   state.workspace.sourceKind = 'existing';
   assert(!createGuide(state.design, { teacher: state.teacher, workspace: state.workspace }).includes('Your original assignment'));
   const pendingGuide = createGuide({ ...state.design, revision: '', reason: '' }, { teacher: state.teacher, workspace: state.workspace, approved: false });
-  assert(pendingGuide.includes('Use Build'));
+  assert(pendingGuide.includes('Open Build'));
   assert(!pendingGuide.includes('Return to Design one focused discussion-board activity'));
   const home = renderHome('workspace');
   assert(home.includes('Continue your saved work'));
@@ -90,12 +93,12 @@ const assert = require('node:assert/strict');
   assert(home.includes('class="home-board menu-board home-studio"'));
   assert(!home.includes('Private work · Progress saves in this browser'));
   const gallery = renderGallery();
-  assert(gallery.includes('Find a spark.'));
+  assert(gallery.includes('Browse discussion starters by the skill you want students to practice.'));
   assert(gallery.includes('class="lab-filters"'));
-  assert(gallery.includes('Illustrative, AI-assisted starters'));
+  assert(gallery.includes('These AI-assisted examples are starting points.'));
 
-  assert(renderIdeaDetail('failure-file').includes('The learning experience'));
-  assert(renderIdeaDetail('shift-change', true).includes('Your starting material and draft stay intact'));
+  assert(renderIdeaDetail('failure-file').includes('What students do'));
+  assert(renderIdeaDetail('shift-change', true).includes('You keep your original material and draft'));
   const luminance=hex=>{
     const rgb=hex.match(/[a-f\d]{2}/gi).map(value=>parseInt(value,16)/255).map(value=>value<=0.04045?value/12.92:((value+0.055)/1.055)**2.4);
     return rgb[0]*0.2126+rgb[1]*0.7152+rgb[2]*0.0722;
@@ -145,20 +148,24 @@ const assert = require('node:assert/strict');
   assert(renderWorkspace(state, { configured: true }).includes('Creative Workspace'));
   const empty = freshWorkspace();
   const invitation = renderWorkspace(empty, { configured: true });
-  assert(invitation.includes('What could your activity become?'));
-  assert(invitation.includes('Bring an activity or a rough idea'));
+  assert(invitation.includes('Start with an activity or idea'));
+  assert(invitation.includes('Bring your current directions or describe an idea'));
   assert(invitation.indexOf('>Explore</button>') < invitation.indexOf('>Build</button>'));
   empty.designPanel = 'revision';
   const build = renderWorkspace(empty, { configured: true }, '', 'start', 'work', 'rationale', {screen:'sections'});
-  for (const section of ['start', 'subject', 'ai-use', 'intentions', 'presence', 'draft'])
+  for (const section of ['start', 'subject', 'learning', 'ai-use', 'requirements', 'sharing', 'intentions', 'presence', 'draft'])
     assert(build.includes('data-design-page="' + section + '"'), 'Every combined Build section is directly reachable');
   // Combining screens must retain all persisted form fields and editable IDs.
   const subjectPage = renderWorkspace(empty, { configured: true }, '', 'subject');
-  for (const field of ['subject', 'learningGoal', 'learnerLevel', 'student-needs'])
+  for (const field of ['subject', 'learnerLevel'])
     assert(subjectPage.includes(field), 'Combined course context retains ' + field);
   const requirementsPage = renderWorkspace(empty, { configured: true }, '', 'ai-use');
-  for (const field of ['aiUse', 'mustStay', 'aiUseDetails'])
+  for (const field of ['aiUse', 'aiUseDetails'])
     assert(requirementsPage.includes(field), 'Combined activity decisions retain ' + field);
+  for (const [page, ids] of [['learning', ['learningGoal', 'student-needs']], ['requirements', ['mustStay']]]) {
+    const html = renderWorkspace(empty, { configured: true }, '', page);
+    for (const id of ids) assert(html.includes(id), page + ' retains ' + id);
+  }
   const presencePage = renderWorkspace(empty, { configured: true }, '', 'presence');
   for (const field of ['instructor-plan', 'open-questions'])
     assert(presencePage.includes(field), 'Combined interaction page retains ' + field);

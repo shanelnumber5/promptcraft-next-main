@@ -1,0 +1,23 @@
+const assert = require('node:assert/strict');
+(async () => {
+  const { mountReadingControls, readingPages } = await import('../../src/shared/reading-pages.js');
+  const handlers = {};
+  mountReadingControls({ addEventListener: (type, handler) => handlers[type] = handler });
+  const pages = Array.from({ length: 3 }, (_, i) => ({ hidden: i !== 0, focus() { this.focused = true; } }));
+  const count = {}, previous = {}, next = {};
+  const reader = { querySelectorAll: () => pages, querySelector: selector => selector.includes('count') ? count : selector.includes('-1') ? previous : next };
+  const move = amount => handlers.click({ target: { closest: selector => selector === '[data-reading-move]' ? { dataset: { readingMove: amount }, closest: () => reader } : null } });
+  move(1); assert.deepEqual(pages.map(p => p.hidden), [true, false, true]); assert(pages[1].focused); assert.equal(count.textContent, '2 of 3');
+  move(1); assert(next.disabled); move(1); assert.equal(count.textContent, '3 of 3'); move(-1); move(-1); assert(previous.disabled);
+  const panels = ['current', 'babbage'].map(localPanel => ({ dataset: { localPanel } }));
+  const group = { dataset: {}, querySelectorAll: selector => selector.includes('button') ? tabs : panels };
+  const tabs = ['current', 'babbage'].map(localTab => ({ dataset: { localTab }, attributes: {}, setAttribute(k,v) { this.attributes[k] = v; }, closest: () => group, parentElement: { querySelectorAll: () => tabs }, focus() { this.focused = true; }, click() { handlers.click({ target: { closest: selector => selector === '[data-local-tab]' ? this : null } }); } }));
+  tabs[1].click(); assert.equal(group.dataset.selected, 'babbage'); assert(panels[0].hidden); assert.equal(tabs[1].attributes['aria-selected'], 'true'); assert.equal(tabs[0].tabIndex, -1);
+  let prevented = 0;
+  const key = (tab, value) => handlers.keydown({ target: { closest: () => tab }, key: value, preventDefault: () => prevented++ });
+  key(tabs[1], 'ArrowRight'); assert.equal(group.dataset.selected, 'current'); assert(tabs[0].focused);
+  key(tabs[0], 'End'); assert.equal(group.dataset.selected, 'babbage'); key(tabs[1], 'Home'); assert.equal(group.dataset.selected, 'current'); key(tabs[0], 'ArrowLeft'); assert.equal(group.dataset.selected, 'babbage'); assert.equal(prevented, 4);
+  const text = ('Fictional evidence and reasoning. '.repeat(100));
+  for (const limit of [240, 300, 850]) assert.equal(readingPages(text, limit).join(' ').replace(/\s+/g, ' ').trim(), text.trim());
+  console.log('PASS: local reading boundaries, focus, text preservation, tab selection, roving tabindex and keyboard navigation. Mock DOM only.');
+})().catch(error => { console.error(error); process.exitCode = 1; });

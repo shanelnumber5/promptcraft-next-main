@@ -139,6 +139,10 @@ module.exports = async ({
               `document.querySelector('input[value="${scenes[index].answer}"]').click()`,
             );
             assert(await evaluate('!!document.querySelector(".feedback.has-feedback")'));
+            await evaluate('document.querySelector("[data-action=hear-maya]").click()');
+            assert.equal(await evaluate('document.querySelector("#speaker-label").textContent'), 'Maya');
+            await evaluate('document.querySelector("[data-action=hear-pixel]").click()');
+            assert.equal(await evaluate('document.querySelector("#speaker-label").textContent'), 'Professor Pixel');
           }
           assert.deepEqual(
             JSON.parse(await evaluate(saves)),

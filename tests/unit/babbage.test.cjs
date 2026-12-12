@@ -127,7 +127,7 @@ const assert = require('node:assert/strict');
   assert.equal(attributes.has('aria-valuenow'), false);
   assert.match(note.textContent, /Response received/);
   updateLoadingStage(root, 'complete');
-  assert.equal(attributes.has('aria-valuenow'), false);
+  assert.equal(attributes.get('aria-valuenow'), '100');
   assert.equal(note.textContent, 'Ready');
   const state = initialState(scenario);
   state.teacher.directions = 'Choose a recommendation; keep the rubric.';

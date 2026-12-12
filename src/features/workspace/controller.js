@@ -26,14 +26,15 @@ import {
   workspacePanelIds,
   aiUseOptions,
 } from './config.js';
-import { workspaceViews } from './views.js';
+import { workspaceViews, buildPages } from './views.js';
 import { downloadProjectFile, parseProjectFile, MAX_PROJECT_BYTES } from './project-file.js';
 import { combineDirections } from './creative.js';
 import { exploreWorkspace } from './exploration-controller.js';
 import { renderClosing } from '../design/closing.js';
 import { createNarrator } from '../../shared/narration.js';
 import { updateNarrationControls, mountHeaderNarration } from '../../shared/narration-controls.js';
-import { isTestLessonKeyword, fillTestLesson } from '../../shared/test-lesson.js';
+import { fillTestLesson } from '../../shared/test-lesson.js';
+import { developmentSamplesEnabled, developmentSampleNames } from './development-samples.js';
 import { renderWorkspace } from './screen.js';
 import { freshWorkspace } from './storage.js';
 import { findIdea } from '../idea-lab/ideas.js';
@@ -68,6 +69,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
   }
   let state = restored.state,
     readError = restored.error;
+  let recoveryAvailable = restored.recoveryAvailable === true;
   let designPage = restored.designPage || (state.design.revision.trim() ? 'draft' : 'start'),
     partnerPage = 'work',
     reviewPage =
@@ -88,7 +90,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
   ];
   let closingStage = scenario ? 'board' : 'dialogue';
   let closingPage = 0;
-  if (['start', 'draft'].includes(params.get('build'))) {
+  if (buildPages.some(([id]) => id === params.get('build'))) {
     state.designPanel = 'revision';
     designPage = params.get('build');
     showingWrapUp = false;
@@ -97,7 +99,14 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
   let reworkForReview = false;
   let draftDestination = 'review';
   let ui = workspaceViews();
-  const ai = { pending: false, configured: null, suggestion: null, error: '', context: '' };
+  const ai = {
+    pending: false,
+    configured: null,
+    suggestion: null,
+    error: '',
+    context: '',
+    developmentSamples: developmentSamplesEnabled(params, window.location.hostname),
+  };
   if (params.get('mockBabbage') === '1') state.babbage.mode = 'dev';
   const idea = scenario ? null : findIdea(params.get('adapt'));
   if (idea && !readError) {
@@ -131,6 +140,8 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
     },
   });
   const render = ({ focus = false } = {}) => {
+    const samplePicker = app.querySelector('[data-development-sample]');
+    const restoreSampleFocus = samplePicker && samplePicker === document.activeElement;
     app.innerHTML =
       showingWrapUp && ui.screen === 'work'
         ? renderClosing(state, closingStage, closingPage)
@@ -141,7 +152,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
             designPage,
             partnerPage,
             reviewPage,
-            ui,
+            { ...ui, recoveryAvailable },
           );
     mountHeaderNarration(app);
     fitWorkspace(app);
@@ -163,6 +174,8 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       state.babbage.mode === 'dev',
     );
     if (focus) document.getElementById('setup-title')?.focus({ preventScroll: true });
+    if (restoreSampleFocus)
+      app.querySelector('[data-development-sample]')?.focus({ preventScroll: true });
   };
   function focusTask() {
     const target =
@@ -332,6 +345,56 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
   }
   // Form edits keep saved context, AI suggestions, and approval in sync.
   let fillingSample = false;
+  function loadDevelopmentSample() {
+    const sample = app.querySelector('[data-development-sample]')?.value;
+    if (
+      readError ||
+      fillingSample ||
+      !ai.developmentSamples ||
+      !developmentSampleNames.includes(sample)
+    )
+      return;
+    if (
+      !window.confirm(
+        'Load this development sample? It replaces the current activity and conversation. Download your project first to keep a copy.',
+      )
+    )
+      return;
+    fillingSample = true;
+    try {
+      ai.requestController?.abort();
+      reviews.cancel();
+      rubrics.cancel();
+      clearTimeout(rubricTimer);
+      const previousPanel = state.designPanel;
+      fillTestLesson(state, sample);
+      state.designPanel = previousPanel;
+      reworkForReview = false;
+      state.creative.review = emptyReview();
+      Object.assign(ai, {
+        configured: null,
+        pending: false,
+        suggestion: null,
+        error: '',
+        context: '',
+      });
+      partnerPage = 'work';
+      reviewPage = 'rationale';
+      saveSafely();
+      render({ focus: true });
+      app.querySelector('[data-development-sample]')?.focus({ preventScroll: true });
+      if (sample === 'joke')
+        showBabbageCameo(
+          state,
+          app,
+          'The printer applied for management. It already knows how to keep everyone in a jam.',
+          { preview: true },
+        );
+      if (state.babbage.mode !== 'dev') controller.refreshBabbageConnection();
+    } finally {
+      fillingSample = false;
+    }
+  }
   function input(control) {
     // Replacing a focused form can synchronously dispatch its pending change.
     // Ignore that event, including any later event from the removed field.
@@ -382,45 +445,6 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
           });
       }
       saveSafely();
-      return;
-    }
-    if (control.closest('[data-setup-form]') && isTestLessonKeyword(control)) {
-      fillingSample = true;
-      try {
-        const fieldName = control.name;
-        ai.requestController?.abort();
-        reviews.cancel();
-        const previousPanel = state.designPanel;
-        const previewJoke = control.value.trim().toLowerCase() === 'joke';
-        fillTestLesson(state, control.value);
-        state.designPanel = previousPanel;
-        reworkForReview = false;
-        state.creative.review = emptyReview();
-        Object.assign(ai, {
-          configured: null,
-          pending: false,
-          suggestion: null,
-          error: '',
-          context: '',
-        });
-        partnerPage = 'work';
-        reviewPage = 'rationale';
-        saveSafely();
-        render({ focus: true });
-        const replacement = app.querySelector(`[data-setup-form] [name="${fieldName}"]`);
-        replacement?.focus({ preventScroll: true });
-        if (previewJoke) {
-          showBabbageCameo(
-            state,
-            app,
-            'The printer applied for management. It already knows how to keep everyone in a jam.',
-            { preview: true },
-          );
-        }
-        controller.refreshBabbageConnection();
-      } finally {
-        fillingSample = false;
-      }
       return;
     }
     if (control.matches('[data-rubric-preference]')) {
@@ -829,6 +853,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
     showingWrapUp = false;
     ui = workspaceViews();
     state = freshWorkspace();
+    recoveryAvailable = false;
     designPage = 'start';
     partnerPage = 'work';
     reviewPage = 'rationale';
@@ -876,6 +901,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
     clearTimeout(rubricTimer);
     state = imported;
     readError = '';
+    recoveryAvailable = false;
     showingWrapUp = false;
     designPage = state.design.revision.trim() ? 'draft' : 'start';
     partnerPage = 'work';
@@ -1040,12 +1066,15 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
     }
     const page = event.target.closest('[data-design-page]');
     if (page) {
+      event.preventDefault?.();
       ui = workspaceViews();
       state.designPanel = 'revision';
       designPage = page.dataset.designPage;
       saveSafely();
       render();
-      document.getElementById('design-page-title')?.focus({ preventScroll: true });
+      document
+        .getElementById(page.dataset.focusField || 'design-page-title')
+        ?.focus({ preventScroll: true });
       return;
     }
     const tab = event.target.closest('[data-workspace-panel]');
@@ -1077,6 +1106,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       return;
     }
     let action = event.target.closest('[data-action]')?.dataset.action;
+    if (action === 'load-development-sample') return loadDevelopmentSample();
     if (action === 'view-rubric') {
       ui.rubricPart = 'preview';
       void rubrics.ensure(!state.creative.rubric.confirmed);
@@ -1095,13 +1125,13 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       return;
     }
 
-    if (action === 'save-project-file' && !readError) {
+    if (action === 'save-project-file' && (!readError || recoveryAvailable)) {
       downloadProjectFile(state);
       app.querySelector('.design-notice').textContent =
         'Project download started. Keep the JSON file to reopen this work later.';
       return;
     }
-    if (action === 'open-project-file' && !readError) {
+    if (action === 'open-project-file') {
       app.querySelector('[data-project-file-input]')?.click();
       return;
     }
