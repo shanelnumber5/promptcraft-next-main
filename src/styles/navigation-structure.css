@@ -8,15 +8,12 @@ body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs {
   align-items: center;
   justify-content: flex-start;
   gap: clamp(24px, 4vw, 64px);
-  padding: 0 var(--editorial-gutter);
   background: #fff;
 }
 body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs button,
 body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs button[aria-selected='true'] {
   flex: none;
   width: auto;
-  min-height: 56px;
-  padding: 12px 0;
   color: #1e2d59;
   background: transparent;
 }
@@ -29,7 +26,6 @@ body[data-app-view='workspace'] #app #workspace-panel .workspace-section-sidebar
 body[data-app-view='workspace'] #app #workspace-panel .workspace-section-sidebar button {
   align-items: baseline;
   gap: 12px;
-  min-height: 44px;
   line-height: 1.4;
 }
 body[data-app-view='workspace']

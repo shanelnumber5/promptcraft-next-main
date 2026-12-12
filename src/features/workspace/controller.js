@@ -1,4 +1,3 @@
-import { aiUseOptions, mountWorkspacePopup } from './popups.js';
 import { emptyRubric, downloadRubric, rubricForState } from './rubric.js';
 import { createRubricController } from './rubric-controller.js';
 import { requestConversationRevision } from './conversation-revision.js';
@@ -25,6 +24,7 @@ import {
   MAX_SAVED_ALTERNATIVES,
   workspacePlanningFields,
   workspacePanelIds,
+  aiUseOptions,
 } from './config.js';
 import { workspaceViews } from './views.js';
 import { downloadProjectFile, parseProjectFile, MAX_PROJECT_BYTES } from './project-file.js';
@@ -149,11 +149,6 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       updateNarrationControls(app, narrator.status());
       narrator.read(closingNarration());
     } else narrator.dispose();
-    if (ui.popup && !ai.pending)
-      mountWorkspacePopup(app, state, ui, () => {
-        ui.popup = '';
-        render();
-      });
     if (state.designPanel !== 'reason') showBabbageCameo(state, app);
     syncWaiting(
       {
@@ -492,13 +487,6 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
             ? previousAI.slice(oldChoice.length).trim()
             : previousAI;
         if (detail) state.teacher.aiUse = control.value + '\n' + detail;
-        if (ui.popup === 'ai-use') {
-          ui.popup = '';
-          queueMicrotask(() => {
-            render();
-            app.querySelector('[data-action="open-ai-use-popup"]')?.focus();
-          });
-        }
         const details = app.querySelector('#aiUseDetails');
         if (details) details.value = state.teacher.aiUse;
       }
@@ -1089,33 +1077,6 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       return;
     }
     let action = event.target.closest('[data-action]')?.dataset.action;
-    if (action === 'open-ai-use-popup' || action === 'open-rubric-popup') {
-      if (action === 'open-rubric-popup') {
-        showRubricAutomatically(true);
-        return;
-      }
-      ui = workspaceViews();
-      state.designPanel = 'revision';
-      designPage = 'ai-use';
-      render();
-      focusTask();
-      return;
-    }
-    if (action === 'include-rubric' || action === 'skip-rubric') {
-      const resume = ui.resumeAction;
-      state.creative.rubric.requested = action === 'include-rubric';
-      ui.popup = '';
-      saveSafely();
-      if (resume === 'enter-review') enterReview();
-      else if (resume) await startCompilation(resume);
-      else render();
-      return;
-    }
-    if (action === 'edit-rubric') {
-      ui.rubricPart = 'edit';
-      render();
-      return;
-    }
     if (action === 'view-rubric') {
       ui.rubricPart = 'preview';
       void rubrics.ensure(!state.creative.rubric.confirmed);
@@ -1124,11 +1085,6 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
     }
     if (action === 'rubric-edit-criteria') {
       ui.rubricPart = 'criteria';
-      render();
-      return;
-    }
-    if (action === 'close-workspace-popup') {
-      ui.popup = '';
       render();
       return;
     }

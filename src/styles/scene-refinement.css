@@ -41,7 +41,6 @@ body[data-app-view='workspace']
   .workspace-page:has(.workspace-welcome-board)
   .design-page-heading
   h2 {
-  max-width: 22ch;
   margin: 0 auto !important;
   text-wrap: balance;
 }
@@ -110,7 +109,6 @@ body[data-app-view] dialog > footer {
 }
 @media (max-width: 650px) {
   body[data-app-view] #app .focused-scene .smartboard .service-flow {
-    grid-template-columns: 1fr;
     gap: 20px;
   }
   body[data-app-view] #app .focused-scene .smartboard .service-flow li {
@@ -121,9 +119,6 @@ body[data-app-view] dialog > footer {
   body[data-app-view] #app .focused-scene.focus--question .smartboard .choices .choice {
     font-size: 18px;
     padding: 16px 12px !important;
-  }
-  body[data-app-view] #app .focused-scene .scene-actions {
-    padding: 16px 20px !important;
   }
   body[data-app-view] dialog > :is(header, footer) {
     padding: 16px 20px;
@@ -192,7 +187,6 @@ body[data-app-view] #app .focused-scene > .classroom {
   width: 100%;
   box-sizing: border-box;
   container-type: normal !important;
-  padding: 20px 32px !important;
   overflow: auto !important;
   background:
     linear-gradient(#14264bc9, #14264be0),
@@ -262,7 +256,6 @@ body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.85fr);
   align-items: center;
-  gap: 32px;
   margin: 0 auto;
 }
 body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel .cast {
@@ -292,12 +285,10 @@ body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel > .speech
   grid-column: 1;
   grid-row: 1;
   align-self: center !important;
-  padding: 24px !important;
   background: #15254cc9 !important;
 }
 body[data-app-view] #app .focused-scene .speech-bubble p {
   font-size: clamp(20px, 2vw, 30px) !important;
-  max-width: 42ch;
 }
 /* Every board uses the same width, type scale and translucent classroom panel. */
 body[data-app-view] #app .focused-scene .smartboard-stage {
@@ -340,7 +331,6 @@ body[data-app-view] #app .focused-scene .smartboard-cast .character img {
   transform: translateX(-50%) !important;
   width: 100%;
   height: 100%;
-  object-fit: contain;
 }
 body[data-app-view] #app .focused-scene .smartboard {
   display: block !important;
@@ -361,11 +351,9 @@ body[data-app-view] #app .focused-scene .smartboard .board-screen {
   min-height: 0 !important;
   max-height: none !important;
   overflow: visible !important;
-  padding: 24px 28px !important;
   box-sizing: border-box;
   border: 1px solid #ffffff30 !important;
   border-top: 3px solid #f2c14e !important;
-  background: #172b50db !important;
   color: white !important;
   border-radius: 0;
 }
@@ -402,7 +390,6 @@ body[data-app-view] #app .focused-scene .smartboard .board-quote {
 }
 body[data-app-view] #app .focused-scene .smartboard--reading .board-screen {
   text-align: center;
-  padding: 36px !important;
 }
 body[data-app-view] #app .focused-scene .smartboard--reading .board-heading h2 {
   text-align: center !important;
@@ -446,21 +433,6 @@ body[data-app-view] #app .focused-scene .smartboard .board-note {
   padding-top: 12px;
   border-top: 1px solid #ffffff40;
 }
-body[data-app-view] #app .focused-scene .reference-comparison {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid #ffffff40;
-}
-body[data-app-view] #app .focused-scene .reference-comparison p {
-  margin: 8px 0;
-  font-size: 18px;
-}
-body[data-app-view] #app .focused-scene .reference-comparison-controls {
-  margin: 0;
-}
-body[data-app-view] #app .focused-scene .reference-comparison-controls button {
-  color: white !important;
-}
 /* Selection and outcome are distinct, with a written result as well as color. */
 body[data-app-view] #app .focused-scene .choices {
   margin: 0;
@@ -488,12 +460,9 @@ body[data-app-view] #app .focused-scene .smartboard .choices .choice {
   min-height: 0;
   color: white !important;
   border: 1px solid #ffffff40 !important;
-  background: #ffffff08 !important;
-  font-size: 18px;
   line-height: 1.45;
 }
 body[data-app-view] #app .focused-scene .smartboard .choices .choice.is-selected {
-  background: #ffffff18 !important;
   box-shadow: inset 4px 0 #f2c14e !important;
 }
 body[data-app-view] #app .focused-scene .choice input {
@@ -501,7 +470,6 @@ body[data-app-view] #app .focused-scene .choice input {
   width: 22px;
   height: 22px;
   margin: 1px 0 0;
-  accent-color: #f2c14e;
 }
 body[data-app-view] #app .focused-scene .choice:focus-within {
   outline: 2px solid #f2c14e !important;
@@ -521,31 +489,12 @@ body[data-app-view] #app .focused-scene .smartboard .choices .feedback.has-feedb
 body[data-app-view] #app .focused-scene .feedback :is(p, strong) {
   color: white !important;
 }
-body[data-app-view] #app .focused-scene .smartboard .choices .feedback .answer-result {
-  grid-column: 1/-1;
-  display: flex;
-  gap: 16px;
-  align-items: baseline;
-  margin: 0;
-  padding: 10px 14px;
-  background: #2a653e !important;
-  border-left: 4px solid #a7efb8 !important;
-  font-size: 18px;
-}
-body[data-app-view] #app .focused-scene .smartboard .choices .feedback .answer-result--reconsider {
-  background: #62491b !important;
-  border-left-color: #f2c14e !important;
-}
 body[data-app-view] #app .focused-scene .feedback-turn {
   padding: 0 !important;
 }
 body[data-app-view] #app .focused-scene .feedback-turn p {
-  font-size: 18px;
   line-height: 1.45;
   margin: 4px 0 0;
-}
-body[data-app-view] #app .focused-scene .feedback-turn strong {
-  color: #f2c14e !important;
 }
 body[data-app-view] #app .focused-scene .narration-controls {
   display: flex;
@@ -554,7 +503,6 @@ body[data-app-view] #app .focused-scene .narration-controls {
   gap: 8px 16px;
 }
 body[data-app-view] #app .focused-scene .narration-controls button {
-  min-height: 36px;
   padding: 6px 10px;
   border: 1px solid #ffffff60 !important;
   color: white !important;
@@ -670,10 +618,6 @@ body[data-app-view='workspace'] #app #workspace-panel .workspace-section-sidebar
   body[data-app-view] #app .focused-scene {
     grid-template-rows: 64px minmax(0, 1fr) var(--task-footer-height);
   }
-  body[data-app-view] #app .focused-scene > .story-toolbar {
-    height: 64px;
-    padding: 8px 16px;
-  }
   body[data-app-view] #app .focused-scene .story-identity strong {
     font-size: 18px;
   }
@@ -682,10 +626,8 @@ body[data-app-view='workspace'] #app #workspace-panel .workspace-section-sidebar
   }
   body[data-app-view] #app .focused-scene .scene-actions {
     grid-template-columns: 90px minmax(0, 1fr) 110px;
-    gap: 8px;
   }
   body[data-app-view] #app .focused-scene .scene-actions .nav-button {
-    width: 100%;
     font-size: 18px !important;
   }
   body[data-app-view] #app .focused-scene > .dialogue {
@@ -693,7 +635,6 @@ body[data-app-view='workspace'] #app #workspace-panel .workspace-section-sidebar
   }
   body[data-app-view] #app .focused-scene .scene-actions .navigation-hint {
     display: block !important;
-    font-size: 18px;
   }
   body[data-app-view] #app .focused-scene .navigation-guidance {
     display: none;
@@ -716,9 +657,6 @@ body[data-app-view='workspace'] #app #workspace-panel .workspace-section-sidebar
   }
   body[data-app-view] #app .focused-scene .smartboard .choices .feedback.has-feedback {
     grid-template-columns: 1fr;
-  }
-  body[data-app-view] #app .focused-scene .smartboard .choices .feedback .answer-result {
-    display: block;
   }
 }
 /* A single board window replaces differently sized floating panels and miniature cast. */

@@ -246,7 +246,6 @@
 :root:root body[data-app-view] .ai-waiting-dialog .babbage-loading {
   display: grid !important;
   grid-template-columns: minmax(180px, 30%) minmax(0, 1fr);
-  gap: 48px;
   padding: 0 !important;
   background: transparent !important;
   border: 0;

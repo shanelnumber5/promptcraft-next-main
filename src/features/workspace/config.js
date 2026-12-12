@@ -6,6 +6,19 @@ export const workspaceStages = [
 ];
 export const workspacePanelIds = workspaceStages.map(([id]) => id);
 
+export const aiUseOptions = [
+  ['No student AI use', 'No AI: students complete the activity themselves'],
+  [
+    'Brainstorming or feedback only; students write their own work.',
+    'Ideas or feedback: students write their own work',
+  ],
+  [
+    'AI drafting allowed; students verify claims and revise the output.',
+    'Drafting allowed: students check and revise AI output',
+  ],
+  ['Not sure yet', 'Not sure yet: help me decide appropriate limits'],
+];
+
 export const MAX_WORKSPACE_TEXT = 6000;
 export const MAX_SAVED_ALTERNATIVES = 30;
 

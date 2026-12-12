@@ -160,7 +160,6 @@ body:has(.experience) #app {
   padding-top: 10px;
 }
 .scene-actions {
-  gap: 12px;
   flex-wrap: nowrap;
 }
 .navigation-hint {

@@ -47,7 +47,6 @@ body:has(dialog[open]) {
 }
 @media (max-width: 700px) {
   body[data-app-view] .reference-header h2 {
-    font-size: 22px;
     min-width: 0;
   }
 }
@@ -352,41 +351,6 @@ body[data-app-view] .reference-note {
   }
   body[data-app-view] .reference-note {
     padding: 10px 16px;
-    font-size: 18px;
-  }
-}
-body[data-app-view='play'] .design-shell--review .review-tabs.reference-tabs {
-  padding: 12px 18px;
-  gap: 8px;
-  margin: 0;
-  background: var(--navy);
-}
-body[data-app-view='play'] .design-shell--review .review-tabs.reference-tabs button {
-  color: #fff;
-  border: 0;
-  border-radius: var(--button-radius);
-  padding: 10px 14px;
-  flex: 0 1 auto;
-  font-weight: 400;
-}
-body[data-app-view='play']
-  .design-shell--review
-  .review-tabs.reference-tabs
-  button[aria-pressed='true'] {
-  background: var(--gold);
-  color: var(--pc-on-accent);
-}
-body[data-app-view='play'] .design-shell--review .review-reference-content .reference-topics {
-  overflow: auto;
-}
-@media (max-width: 700px) {
-  body[data-app-view='play'] .design-shell--review .review-tabs.reference-tabs {
-    padding: 10px;
-    gap: 4px;
-  }
-  body[data-app-view='play'] .design-shell--review .review-tabs.reference-tabs button {
-    flex: 1;
-    padding: 8px 6px;
     font-size: 18px;
   }
 }

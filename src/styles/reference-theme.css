@@ -66,8 +66,6 @@ body[data-app-view]:not([data-app-view='']) > header.app-header {
   padding: 20px var(--editorial-gutter);
   min-height: 76px;
   box-shadow: none;
-  gap: 24px;
-  align-items: center;
 }
 body[data-app-view] .app-header .brand {
   color: var(--reference-navy) !important;
@@ -99,14 +97,6 @@ body[data-app-view='home'] .app-footer {
 }
 body[data-app-view] .app-footer a {
   color: inherit !important;
-}
-body[data-app-view] .campus-signature {
-  background: transparent !important;
-  padding: 0 !important;
-  max-width: 280px;
-}
-body[data-app-view] .app-header .campus-signature {
-  display: none !important;
 }
 /* The home page offers four destinations once, with a single resume/start action. */
 body[data-app-view='home'] #app .reference-home {
@@ -155,9 +145,6 @@ body[data-app-view='home'] #app .reference-home a.primary {
   width: auto;
   border-radius: 0;
 }
-body[data-app-view='home'] #app .home-board.reference-placeholder {
-  display: none;
-}
 body[data-app-view='home'] #app .reference-home .home-board.home-studio {
   padding: 0 var(--editorial-gutter) !important;
   display: grid !important;
@@ -178,8 +165,6 @@ body[data-app-view='home'] #app .reference-path {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: baseline;
-  gap: 24px;
-  padding: 28px 0;
   border: 0;
   border-bottom: 1px solid var(--reference-rule);
   background: transparent !important;
@@ -354,10 +339,8 @@ body[data-app-view='workspace']
   color: var(--reference-ink) !important;
   border: 0 !important;
   border-bottom: 1px solid var(--reference-navy) !important;
-  border-radius: 0 !important;
   box-shadow: none !important;
   font: 400 18px/1.55 var(--reference-body);
-  padding: 12px 4px;
 }
 body[data-app-view='workspace'] #app #workspace-panel :is(label, legend) {
   font-family: var(--reference-body);
@@ -387,7 +370,6 @@ body[data-app-view='workspace']
 }
 body[data-app-view='workspace'] #app #workspace-panel .workspace-check-item {
   border-bottom: 1px solid var(--reference-rule) !important;
-  padding: 20px 0;
 }
 
 body[data-app-view='workspace'] #app #workspace-panel .workspace-ai-disclosure {
@@ -443,11 +425,7 @@ body[data-app-view] .info-shell .info-sidebar button {
 }
 body[data-app-view='lab'] #app .lab-card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  padding: 28px 0;
-  border: 0 !important;
   border-bottom: 1px solid var(--reference-rule) !important;
-  gap: 24px;
 }
 body[data-app-view='lab'] #app .lab-card > div {
   display: grid;
@@ -456,11 +434,9 @@ body[data-app-view='lab'] #app .lab-card > div {
 }
 body[data-app-view='lab'] #app .lab-card h2 {
   grid-row: span 2;
-  margin: 0;
   font-size: clamp(25px, 2.7vw, 38px) !important;
 }
 body[data-app-view='lab'] #app .lab-card p {
-  margin: 0;
   font-size: 18px;
 }
 body[data-app-view='lab'] #app .lab-card .lab-button {
@@ -494,7 +470,6 @@ body[data-app-view] #app .focused-scene .speech-bubble h2 {
 }
 body[data-app-view] #app .focused-scene .speech-bubble p {
   font: 400 clamp(21px, 2.2vw, 32px) / 1.5 var(--reference-body) !important;
-  max-width: 37ch;
 }
 body[data-app-view] #app .focused-scene:has(.dialogue) .classroom:after {
   content: '';
@@ -527,31 +502,6 @@ body[data-app-view] #app .focused-scene .scene-actions button.primary {
   text-decoration-color: #f2c14e;
   text-decoration-thickness: 3px;
   font-size: 20px;
-}
-.reference-comparison {
-  border-top: 1px solid var(--reference-rule);
-  padding-top: 16px;
-  margin-top: 20px;
-}
-.reference-comparison-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  margin-bottom: 16px;
-}
-.reference-comparison-controls button {
-  background: transparent !important;
-  color: var(--reference-navy) !important;
-  border: 0 !important;
-  border-bottom: 3px solid transparent !important;
-  padding: 10px 0;
-}
-.reference-comparison-controls button[aria-pressed='true'] {
-  border-bottom-color: var(--reference-gold) !important;
-  font-weight: 700;
-}
-.reference-comparison [hidden] {
-  display: none !important;
 }
 @media (max-width: 900px) {
   body[data-app-view='home'] #app .reference-home-heading {

@@ -1,6 +1,6 @@
 import { renderStudioPage } from './page-frame.js';
 import { assignmentName } from './rubric.js';
-import { aiUseOptions } from './popups.js';
+import { aiUseOptions } from './config.js';
 import { isUncertainAnswer } from '../design/input-quality.js';
 import { findIdea } from '../idea-lab/ideas.js';
 import { teacherSetup } from '../setup/content.js';
