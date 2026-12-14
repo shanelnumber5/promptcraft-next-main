@@ -1,4 +1,32 @@
 /* Final review refinements: one answer rule, one aligned menu, and compact boards. */
+/* Question content names the task; the board title remains its accessible label. */
+:root:root body[data-app-view] #app .focused-scene.focus--question .board-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0 !important;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:root:root
+  body[data-app-view]
+  #app
+  .focused-scene.focus--question
+  .scene-actions
+  .nav-button--next:disabled {
+  background: #d9dce3 !important;
+  color: #3d4454 !important;
+  -webkit-text-fill-color: #3d4454 !important;
+  opacity: 1;
+}
+@media (max-width: 700px) {
+  :root:root body[data-app-view] #app .focused-scene.focus--question .smartboard-stage {
+    padding: 12px !important;
+  }
+  :root:root body[data-app-view] #app .focused-scene.focus--question .smartboard .board-screen {
+    padding: 16px !important;
+  }
+}
 .audio-label-short {
   display: none;
 }
@@ -272,12 +300,6 @@
   order: 3;
   margin-left: 20px !important;
 }
-:root:root
-  body[data-app-view]
-  > .app-header:has([data-header-story-audio]:not([hidden]))
-  .public-navigation {
-  gap: 16px;
-}
 :root:root body[data-app-view] #app .focused-scene {
   grid-template-rows: minmax(0, 1fr) auto !important;
 }
@@ -296,24 +318,42 @@ body.site-menu-open {
   overflow: hidden !important;
 }
 :root:root body[data-app-view] #site-menu-panel:not([hidden]) {
-  display: flex !important;
-  flex-direction: column;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  overflow-x: hidden;
+  overflow-y: auto;
   width: min(600px, calc(100% - 32px));
   max-width: calc(100% - 32px);
-  gap: 0;
-  padding: 32px 40px !important;
+  gap: 24px 32px;
+  padding: 24px 32px !important;
   background: #1e2d59 !important;
   color: white !important;
   border: 0 !important;
   border-top: 4px solid #d98f06 !important;
   border-radius: 0;
 }
+:root:root body[data-app-view] #site-menu-panel:has(> .site-menu-work[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(360px, calc(100% - 32px));
+}
+:root:root body[data-app-view] #site-menu-panel .site-menu-work {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 24px;
+}
+body[data-menu-context='help'] #site-menu-panel .site-menu-information > strong {
+  display: none;
+}
 :root:root body[data-app-view] #site-menu-panel .site-menu-group {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  flex: none;
+  min-width: 0;
+  align-items: stretch;
   width: 100%;
-  gap: 0;
+  gap: 4px;
   padding: 0;
   margin: 0;
   border: 0;
@@ -322,30 +362,26 @@ body.site-menu-open {
   display: none !important;
 }
 :root:root body[data-app-view] #site-menu-panel .site-menu-group :is(a, button) {
-  width: auto;
+  width: 100%;
   min-height: 44px;
-  padding: 8px 0 !important;
+  padding: 8px 4px !important;
   margin: 0;
   border: 0 !important;
   border-radius: 0;
   background: transparent !important;
   color: white !important;
   -webkit-text-fill-color: white !important;
-  font: 400 20px/1.5 var(--reference-body);
+  font: 400 18px/1.5 var(--reference-body);
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 :root:root body[data-app-view] #site-menu-panel .site-menu-group strong {
-  margin: 0;
-  padding: 0;
+  margin: 0 0 8px;
+  padding: 0 4px;
   font-size: 18px;
-}
-:root:root body[data-app-view] #site-menu-panel .site-menu-information {
-  order: -1;
-  margin-bottom: 24px;
-}
-:root:root body[data-app-view] #site-menu-panel .site-menu-information a {
-  font-size: 30px !important;
-  line-height: 1.4;
-  padding-block: 10px !important;
+  color: white !important;
+  -webkit-text-fill-color: white !important;
 }
 :root:root body[data-app-view] #site-menu-panel .site-menu-group [data-action='restart-module'],
 :root:root body[data-app-view] #site-menu-panel .site-menu-group [data-action='reset-workspace'] {
@@ -355,13 +391,6 @@ body.site-menu-open {
 }
 :root:root body[data-app-view] #site-menu-panel .site-menu-group::before {
   content: none;
-}
-:root:root body[data-app-view] #site-menu-panel .site-menu-activity {
-  margin-top: 16px;
-  padding-top: 16px;
-}
-:root:root body[data-app-view] #site-menu-panel .site-menu-journeys {
-  margin-bottom: 16px;
 }
 :root:root body[data-app-view] #site-menu-panel :is(a, button):is([aria-current], :focus-visible) {
   outline: none !important;
@@ -472,12 +501,6 @@ body.site-menu-open {
   text-underline-offset: 7px;
 }
 @media (max-width: 700px) {
-  :root:root body[data-app-view] #site-menu-panel .site-menu-journeys a {
-    font-size: 24px;
-  }
-  :root:root body[data-app-view] #site-menu-panel .site-menu-group :is(a, button) {
-    font-size: 18px;
-  }
   :root:root body[data-app-view] #app .focused-scene .smartboard .service-flow {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -585,18 +608,11 @@ body.site-menu-open {
   margin: 0;
   padding: 4px 0;
 }
-:root:root body[data-app-view] #app #workspace-panel .workspace-section-mobile {
-  background: #f6f1e7 !important;
-  padding: 12px var(--editorial-gutter) !important;
-  min-height: 0 !important;
-  height: auto !important;
-  margin: 0 !important;
-  gap: 12px;
-}
+
 :root:root body[data-app-view] #app #workspace-panel .workspace-section-frame--sidebar {
   padding: 0 !important;
   gap: 0 !important;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
 }
 :root:root body[data-app-view] #app #workspace-panel .workspace-course-long textarea {
   min-height: 104px !important;
@@ -727,52 +743,6 @@ body.site-menu-open {
   box-shadow: 0 0 0 7px #1e2d59 !important;
 }
 
-@media (max-width: 1100px) {
-  :root:root body[data-app-view] > .app-header {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center;
-    gap: 8px 16px !important;
-    padding: 12px 20px !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-  }
-  :root:root body[data-app-view] > .app-header .brand {
-    margin: 0;
-    flex: none;
-  }
-  :root:root body[data-app-view] > .app-header .brand strong {
-    font-size: 22px !important;
-  }
-  :root:root body[data-app-view] > .app-header .header-actions {
-    margin-left: auto !important;
-  }
-  :root:root body[data-app-view] > .app-header .public-navigation {
-    display: none !important;
-  }
-  :root:root body[data-app-view] > .app-header .public-page-chooser {
-    display: block !important;
-    flex: 1 0 100%;
-    order: 4;
-    margin: 0;
-  }
-  :root:root body[data-app-view] > .app-header #public-page {
-    display: block;
-    width: 100%;
-    min-height: 40px;
-    margin: 0;
-    padding: 6px 12px;
-    background: #1e2d59;
-    color: #fff;
-    border: 1px solid #aeb6c4;
-  }
-  :root:root body[data-app-view] #site-menu-panel:not([hidden]) {
-    width: min(600px, 100%);
-    max-width: 100%;
-    padding: 24px !important;
-  }
-}
 @media (max-width: 700px) {
   .audio-label-wide {
     display: none;
@@ -839,9 +809,6 @@ body.site-menu-open {
   :root:root body[data-app-view] #app #workspace-panel .workspace-page > .design-page-heading h2 {
     font-size: 32px !important;
     line-height: 1.2;
-  }
-  :root:root body[data-app-view] #site-menu-panel .site-menu-information a {
-    font-size: 26px !important;
   }
 }
 /* Let illustrations and their captions contribute to the information page height. */

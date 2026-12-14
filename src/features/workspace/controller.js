@@ -1,11 +1,11 @@
-import { emptyRubric, downloadRubric, rubricForState } from './rubric.js';
+import { rubricForState, rubricRatingPoints } from './rubric-model.js';
+import { downloadRubric } from './rubric-export.js';
+import { editRubric } from './rubric-edit.js';
+import { editWorkspaceField } from './editing.js';
+import { createConversationRevisionController } from './conversation-controller.js';
+import { createWorkspaceRequestLifecycle } from './request-lifecycle.js';
 import { createRubricController } from './rubric-controller.js';
-import { requestConversationRevision } from './conversation-revision.js';
-import {
-  saveFeedbackAnswer,
-  savedFeedbackNotes,
-  emptyFeedbackConversation,
-} from '../design/feedback-conversation.js';
+import { saveFeedbackAnswer, emptyFeedbackConversation } from '../design/feedback-conversation.js';
 import { createAiWaiting } from '../design/ai-waiting.js';
 import { designRoute } from './routes.js';
 import { currentFeedbackQuestions, clarificationNotes } from './feedback-questions.js';
@@ -19,13 +19,7 @@ import { observeViewportLayout } from '../../shared/viewport-layout.js';
 import { invalidateWorkspaceApproval } from './approval.js';
 import { reviewFingerprint, reviewEligible, emptyReview, shouldOpenMaya } from './review-ai.js';
 import { createWorkspaceReviewController } from './review-controller.js';
-import {
-  MAX_WORKSPACE_TEXT,
-  MAX_SAVED_ALTERNATIVES,
-  workspacePlanningFields,
-  workspacePanelIds,
-  aiUseOptions,
-} from './config.js';
+import { MAX_WORKSPACE_TEXT, MAX_SAVED_ALTERNATIVES, workspacePanelIds } from './config.js';
 import { workspaceViews } from './views.js';
 import { downloadProjectFile, parseProjectFile, MAX_PROJECT_BYTES } from './project-file.js';
 import { combineDirections } from './creative.js';
@@ -39,18 +33,13 @@ import { freshWorkspace } from './storage.js';
 import { findIdea } from '../idea-lab/ideas.js';
 import { createDesignController } from '../design/controller.js';
 import { conversationDefaults, assignmentContext } from '../design/babbage-client.js';
-import {
-  finalCheckDefaults,
-  finalCheckContext,
-  finalCheckReady,
-  syncDraftAssignment,
-} from '../design/content.js';
+import { finalCheckDefaults, finalCheckContext, finalCheckReady } from '../design/content.js';
 import { serializeDirectionsEditor } from '../../shared/directions-editor.js';
 import { bindDirectionsEditorControls } from '../../shared/directions-editor-controls.js';
 import { showBabbageCameo } from '../../shared/babbage-cameo.js';
 import { openMayaDialog } from '../design/maya-dialog.js';
 import { openGuidePreview } from '../design/guide-preview.js';
-import { downloadGuide, guideOptions, prepareGuideFonts } from '../design/guide.js';
+import { downloadGuide, guideOptions } from '../design/guide.js';
 import { confirmRestart } from '../../shared/restart-dialog.js';
 import { openReferences } from '../../shared/reference-dialog.js';
 
@@ -122,9 +111,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
   };
   const syncWaiting = createAiWaiting({
     onCancel() {
-      ai.requestController?.abort();
-      reviews.cancel();
-      ai.pending = false;
+      requests.cancel();
       ai.error = '';
       render();
       document.getElementById('setup-title')?.focus({ preventScroll: true });
@@ -336,60 +323,50 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
     // Replacing a focused form can synchronously dispatch its pending change.
     // Ignore that event, including any later event from the removed field.
     if (readError || fillingSample || control.isConnected === false) return;
-    if (control.dataset?.rubricCriterion !== undefined) {
-      state.creative.rubric ||= emptyRubric();
-      const names = state.creative.rubric.criteria.split('\n');
-      names[Number(control.dataset.rubricCriterion)] = control.value.slice(0, 200);
-      state.creative.rubric.criteria = names.join('\n');
-      state.creative.rubric.confirmed = false;
-      saveSafely();
-      return;
-    }
-    if (control.dataset?.rubricParam) {
-      state.creative.rubric ||= emptyRubric();
-      const key = control.dataset.rubricParam;
-      if (['title', 'submission', 'total', 'criteria'].includes(key)) {
-        state.creative.rubric[key] = control.value.slice(0, 2000);
-        state.creative.rubric.confirmed = false;
+    if (
+      control.dataset?.rubricCriterion !== undefined ||
+      control.dataset?.rubricParam ||
+      control.dataset?.rubricRow !== undefined
+    ) {
+      const edit =
+        control.dataset.rubricCriterion !== undefined
+          ? {
+              kind: 'criterion',
+              index: Number(control.dataset.rubricCriterion),
+              value: control.value,
+            }
+          : control.dataset.rubricParam
+            ? { kind: 'parameter', field: control.dataset.rubricParam, value: control.value }
+            : {
+                kind: 'row',
+                index: Number(control.dataset.rubricRow),
+                field: control.dataset.rubricField,
+                rating: Number(control.dataset.rubricRating),
+                value:
+                  control.dataset.rubricField === 'points' ? control.valueAsNumber : control.value,
+              };
+      if (editRubric(state, edit)) {
+        if (edit.kind === 'row' && edit.field === 'points') {
+          const row = state.creative.rubric.rows[edit.index];
+          app
+            .querySelectorAll('.rubric-criterion-ratings .rubric-rating > span')
+            .forEach((label, index) => {
+              label.textContent =
+                label.textContent.split(' · ')[0] +
+                ' · ' +
+                rubricRatingPoints(row.points, index) +
+                ' points';
+            });
+        }
         saveSafely();
       }
-      return;
-    }
-    if (control.dataset?.rubricRow) {
-      const row = state.creative.rubric?.rows[Number(control.dataset.rubricRow)];
-      if (!row) return;
-      const field = control.dataset.rubricField;
-      if (field === 'ratings')
-        row.ratings[Number(control.dataset.rubricRating)] = control.value.slice(0, 2000);
-      else if (['name', 'description'].includes(field)) row[field] = control.value.slice(0, 2000);
-      else if (
-        field === 'points' &&
-        Number.isInteger(control.valueAsNumber) &&
-        control.valueAsNumber > 0
-      ) {
-        row.points = Math.min(10000, control.valueAsNumber);
-        state.creative.rubric.total = String(
-          state.creative.rubric.rows.reduce((sum, item) => sum + item.points, 0),
-        );
-        app
-          .querySelectorAll('.rubric-criterion-ratings .rubric-rating > span')
-          .forEach((label, index) => {
-            label.textContent =
-              label.textContent.split(' · ')[0] +
-              ' · ' +
-              (index === 0 ? row.points : index === 1 ? row.points / 2 : 0) +
-              ' points';
-          });
-      }
-      saveSafely();
       return;
     }
     if (control.closest('[data-setup-form]') && isTestLessonKeyword(control)) {
       fillingSample = true;
       try {
         const fieldName = control.name;
-        ai.requestController?.abort();
-        reviews.cancel();
+        requests.cancel();
         const previousPanel = state.designPanel;
         const previewJoke = control.value.trim().toLowerCase() === 'joke';
         fillTestLesson(state, control.value);
@@ -455,52 +432,31 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
     }
     if (control.dataset?.clarificationAnswer || control.dataset?.clarificationChoice)
       return controller.updateClarificationAnswer(control);
-    const previousContext = assignmentContext(state);
-    let movedDraft = false;
-    if (control.dataset?.workspaceMeta) {
-      state.workspace[control.dataset.workspaceMeta] = control.value.slice(0, MAX_WORKSPACE_TEXT);
-      if (control.dataset.workspaceMeta === 'assignmentTitle')
-        state.creative.rubric.title = rubricForState(state).title;
-      if (workspacePlanningFields.includes(control.dataset.workspaceMeta)) {
-        state.babbage.context = assignmentContext(state);
-        ai.suggestion = null;
-      }
-    } else if (control.closest('[data-assignment-editor]'))
-      state.design.revision = serializeDirectionsEditor(
-        control.closest('[data-assignment-editor]'),
-      );
-    else if (control.closest('[data-design-form]') && Object.hasOwn(state.design, control.name))
-      state.design[control.name] = control.value;
-    else if (control.closest('[data-setup-form]') && Object.hasOwn(state.teacher, control.name)) {
-      const previousAI = state.teacher.aiUse;
-      state.teacher[control.name] = control.type === 'checkbox' ? control.checked : control.value;
-      if (control.name === 'aiUse') {
-        const oldChoice =
-          state.workspace.aiUseChoice ||
-          aiUseOptions.find(
-            ([value]) => previousAI === value || previousAI.startsWith(value + '\n'),
-          )?.[0] ||
-          '';
-        state.workspace.aiUseChoice = control.value;
-        const detail =
-          oldChoice && previousAI.startsWith(oldChoice)
-            ? previousAI.slice(oldChoice.length).trim()
-            : previousAI;
-        if (detail) state.teacher.aiUse = control.value + '\n' + detail;
-        const details = app.querySelector('#aiUseDetails');
-        if (details) details.value = state.teacher.aiUse;
-      }
-      if (control.value.trim() && Object.hasOwn(state.teacher, control.name + 'Unsure'))
-        state.teacher[control.name + 'Unsure'] = false;
-      movedDraft =
-        state.design.revision.trim() && state.design.sourceDirections !== state.teacher.directions;
-      syncDraftAssignment(state.teacher, state.design);
-    } else return;
-    invalidateWorkspaceApproval(state, previousContext);
+    const editor = control.closest('[data-assignment-editor]');
+    const edit = control.dataset?.workspaceMeta
+      ? { scope: 'workspace', field: control.dataset.workspaceMeta, value: control.value }
+      : editor
+        ? { scope: 'design', field: 'revision', value: serializeDirectionsEditor(editor) }
+        : control.closest('[data-design-form]')
+          ? { scope: 'design', field: control.name, value: control.value }
+          : control.closest('[data-setup-form]')
+            ? {
+                scope: 'teacher',
+                field: control.name,
+                value: control.type === 'checkbox' ? control.checked : control.value,
+              }
+            : null;
+    const result = edit && editWorkspaceField(state, edit);
+    if (!result) return;
+    if (result.preserveAnswers) ai.suggestion = null;
+    if (edit.scope === 'teacher' && edit.field === 'aiUse') {
+      const details = app.querySelector('#aiUseDetails');
+      if (details) details.value = state.teacher.aiUse;
+    }
     syncFinalCheck();
     controller.syncBabbage();
     saveSafely();
-    if (control.dataset?.workspaceMeta === 'sourceKind' || movedDraft) {
+    if (result.rerender) {
       const id = control.id,
         start = control.selectionStart,
         end = control.selectionEnd;
@@ -563,7 +519,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
           autoStart: true,
           onReturn: returnFromMaya,
           onSave: saveSafely,
-          onRevise: reviseFromConversation,
+          onRevise: revisions.revise,
         });
       };
       const cameo = document.querySelector('.babbage-cameo-dialog[open]');
@@ -578,11 +534,31 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       if (state.designPanel === 'reason' && reviewPage === 'rubric') render();
     },
   });
-  let rubricTimer;
-  function scheduleRubric() {
-    clearTimeout(rubricTimer);
-    rubricTimer = setTimeout(() => void rubrics.ensure(), 700);
-  }
+  const revisions = createConversationRevisionController({
+    getState: () => state,
+    ai,
+    save: saveSafely,
+    syncFinalCheck,
+    render,
+    onApplied() {
+      designPage = 'draft';
+      state.designPanel = 'revision';
+      ui = workspaceViews();
+      if (state.creative.rubric.requested || state.creative.rubric.rows.length) scheduleRubric();
+    },
+    onNotice(message) {
+      const notice = app.querySelector('.design-notice');
+      if (notice) notice.textContent = message;
+    },
+  });
+  const requests = createWorkspaceRequestLifecycle({
+    getState: () => state,
+    ai,
+    reviews,
+    rubrics,
+    revisions,
+  });
+  const scheduleRubric = requests.scheduleRubric;
   async function createRubric(action = 'generate-rubric') {
     if (action === 'draft-rubric-criteria') state.creative.rubric.criteria = '';
     ui.rubricPart = 'rubric';
@@ -632,78 +608,6 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       state.babbage.ready = true;
     await controller.askBabbage(state.babbage.ready ? 'revise' : 'clarify');
   }
-  async function reviseFromConversation() {
-    const notes = savedFeedbackNotes(state);
-    if (!notes) return;
-    const previous = assignmentContext(state);
-    const existing = state.workspace.openQuestions || '';
-    const marker = 'Educator conversation with Maya and Pixel:\n';
-    const applied = state.creative.conversation.appliedNotes;
-    const preserved = applied ? existing.replace(applied, '').trim() : existing;
-    const combined = [preserved, marker + notes].filter(Boolean).join('\n\n');
-    if (combined.length > MAX_WORKSPACE_TEXT) {
-      render();
-      app.querySelector('.design-notice').textContent =
-        'Your answers are saved. Shorten the project notes in Build before using them for a revision.';
-      return;
-    }
-    state.workspace.openQuestions = combined;
-    state.creative.conversation.appliedNotes = marker + notes;
-    invalidateWorkspaceApproval(state, previous);
-    syncFinalCheck();
-    saveSafely();
-    const source = state,
-      request = new AbortController();
-    const basis = assignmentContext(state);
-    const snapshot = structuredClone(state);
-    Object.assign(ai, {
-      pending: true,
-      requestController: request,
-      stage: 'working',
-      intent: 'revise',
-      error: '',
-    });
-    render();
-    try {
-      const suggestion = await requestConversationRevision(snapshot, notes, {
-        signal: AbortSignal.any([request.signal, AbortSignal.timeout(180000)]),
-        onProgress: (stage) => {
-          if (source === state && !request.signal.aborted && ai.requestController === request) {
-            ai.stage = stage;
-            render();
-          }
-        },
-      });
-      if (request.signal.aborted || source !== state || ai.requestController !== request) return;
-      if (basis !== assignmentContext(state))
-        throw Error(
-          'Your draft changed while the edit was prepared. Your answers are saved; review your current activity.',
-        );
-      applySuggestedDraft(state, suggestion);
-      state.creative.review.manualOnly = true;
-      state.creative.review.status = state.creative.review.feedback ? 'complete' : 'idle';
-      syncFinalCheck();
-      designPage = 'draft';
-      state.designPanel = 'revision';
-      ui = workspaceViews();
-      saveSafely();
-      if (state.creative.rubric.requested || state.creative.rubric.rows.length) scheduleRubric();
-    } catch (error) {
-      if (!request.signal.aborted && source === state) ai.error = error.message;
-    } finally {
-      if (ai.requestController === request) {
-        ai.pending = false;
-        ai.requestController = null;
-        if (source === state) {
-          render();
-          app.querySelector('.design-notice').textContent = request.signal.aborted
-            ? 'Revision cancelled. Your draft and answers are saved.'
-            : ai.error ||
-              'Your requested edit is ready in Build. Review it, then open Review for the guide. Another AI reading is optional.';
-        }
-      }
-    }
-  }
   function returnFromMaya({ completed = false } = {}) {
     if (state.designPanel !== 'reason' || showingWrapUp) return;
     if (completed) {
@@ -731,7 +635,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
     openMayaDialog(state, app.querySelector('#setup-title'), {
       autoStart: true,
       onSave: saveSafely,
-      onRevise: reviseFromConversation,
+      onRevise: revisions.revise,
       onReturn: ({ completed = false } = {}) => {
         if (completed) {
           state.creative.review.perspectivesComplete = true;
@@ -761,7 +665,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
         autoStart: true,
         onReturn: returnFromMaya,
         onSave: saveSafely,
-        onRevise: reviseFromConversation,
+        onRevise: revisions.revise,
       });
     } else void reviews.runAutomatic();
     return true;
@@ -810,13 +714,11 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
   });
   async function reset() {
     if (!(await confirmRestart(route.resetDialog))) return;
-    ai.requestController?.abort();
-    reviews.cancel();
-    rubrics.cancel();
-    clearTimeout(rubricTimer);
+    requests.cancel();
     const mode = state.babbage.mode;
     if (!resetWorkspace()) {
       state.saveNotice = 'This browser could not reset the workspace.';
+      render();
       updateApproval();
       return;
     }
@@ -871,9 +773,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       if (notice) notice.textContent = imported.saveNotice;
       return;
     }
-    reviews.cancel();
-    rubrics.cancel();
-    clearTimeout(rubricTimer);
+    requests.cancel();
     state = imported;
     readError = '';
     showingWrapUp = false;
@@ -1213,14 +1113,18 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       action === 'add-rubric-criterion' ||
       event.target.closest('[data-remove-rubric-criterion]')
     ) {
-      const names = state.creative.rubric.criteria.split('\n');
       const remove = event.target.closest('[data-remove-rubric-criterion]');
-      if (remove) names.splice(Number(remove.dataset.removeRubricCriterion), 1);
-      else if (names.length < 8) names.push('');
-      state.creative.rubric.criteria = names.join('\n');
-      state.creative.rubric.confirmed = false;
-      saveSafely();
-      render();
+      if (
+        editRubric(
+          state,
+          remove
+            ? { kind: 'remove', index: Number(remove.dataset.removeRubricCriterion) }
+            : { kind: 'add' },
+        )
+      ) {
+        saveSafely();
+        render();
+      }
       return;
     }
     if (action === 'generate-rubric' || action === 'draft-rubric-criteria') {
@@ -1253,7 +1157,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
         autoStart: true,
         onReturn: returnFromMaya,
         onSave: saveSafely,
-        onRevise: reviseFromConversation,
+        onRevise: revisions.revise,
       });
       return;
     }
@@ -1377,7 +1281,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
         autoStart: true,
         onReturn: returnFromMaya,
         onSave: saveSafely,
-        onRevise: reviseFromConversation,
+        onRevise: revisions.revise,
       });
     else if (action === 'restore-earlier') {
       ui = workspaceViews();
@@ -1403,7 +1307,6 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       document.getElementById('review-title')?.focus({ preventScroll: true });
     } else if (action === 'download-guide' && state.design.revision.trim()) {
       try {
-        await prepareGuideFonts();
         downloadGuide(state.design, {
           ...guideOptions(state),
           approved: state.finalCheck.approved && finalCheckReady(state),
@@ -1426,7 +1329,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
     projectTools.hidden = false;
     projectTools.dataset.workspaceView = 'options';
     projectTools.id = 'workspace-project-tools';
-    projectTools.textContent = 'Activity options';
+    projectTools.textContent = route.options;
     projectTools.setAttribute('aria-label', route.options);
     projectTools.addEventListener('click', () => {
       if (readError) return;
@@ -1437,23 +1340,34 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
   }
   const restart = document.querySelector('[data-action="restart-module"]');
   if (restart) {
-    restart.hidden = false;
-    restart.textContent = 'Start over';
-    restart.addEventListener('click', reset);
+    restart.hidden = true;
   }
   document.addEventListener('click', (event) => {
-    if (event.target.closest('a[href^="?"]') && !readError && !saveSafely()) {
+    const link = event.target.closest('a[href]');
+    const destination = link && new URL(link.href, window.location.href);
+    if (
+      destination?.origin === window.location.origin &&
+      destination.pathname === window.location.pathname &&
+      destination.searchParams.has('view') &&
+      !readError &&
+      !saveSafely()
+    ) {
       event.preventDefault();
       updateApproval();
     }
   });
   observeViewportLayout(app, fitWorkspace);
+  let repaintOnRestore = false;
   window.addEventListener('pagehide', () => {
+    repaintOnRestore = ai.pending || reviews.pending || rubrics.pending;
     narrator.dispose();
-    ai.requestController?.abort();
-    reviews.cancel();
-    rubrics.cancel();
-    clearTimeout(rubricTimer);
+    requests.cancel();
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted && repaintOnRestore) {
+      repaintOnRestore = false;
+      render({ focus: true });
+    }
   });
   render();
   if (state.designPanel === 'reason' && !requirePerspectives()) void reviews.runAutomatic();

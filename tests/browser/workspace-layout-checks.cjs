@@ -97,12 +97,12 @@ module.exports = async ({
     );
     await keyboardReach('.site-menu > [data-dropdown-toggle]');
     await key('Enter', 'Enter', 13);
-    await keyboardReach('.header-actions a[href="?view=home"]');
+    await keyboardReach('#site-menu-panel [data-action="open-references"]');
     assert(
       await evaluate(
-        `getComputedStyle(document.activeElement).outlineColor==='rgb(30, 45, 89)' && parseFloat(getComputedStyle(document.activeElement).outlineWidth)>=3`,
+        `getComputedStyle(document.activeElement).outlineColor==='rgb(246, 241, 231)' && parseFloat(getComputedStyle(document.activeElement).outlineWidth)>=3`,
       ),
-      'Quiet header controls retain visible keyboard focus',
+      'Help controls have a paper-colored focus ring on their navy background',
     );
     await key('Escape', 'Escape', 27);
     await keyboardReach('[data-workspace-panel=revision]');
@@ -187,6 +187,55 @@ module.exports = async ({
         `${device}/${page}: footer at panel bottom ${JSON.stringify({ footer: layout.footer, panel: layout.panel })}`,
       );
       await sameFooter(`${device}/build/${page}`);
+      if (page === 'draft' && width <= 700)
+        assert(
+          await evaluate(`(() => {
+        const editor = document.getElementById('revision').getBoundingClientRect();
+        const footer = document.querySelector('.workspace-action-bar').getBoundingClientRect();
+        return editor.top < footer.top - 44;
+      })()`),
+          'The draft starts visibly above the phone footer without scrolling past help text',
+        );
+      assert(
+        await evaluate(
+          `document.querySelector('.design-page-heading').contains(document.getElementById('workspace-section-picker'))`,
+        ),
+        'Section choice shares the Build heading',
+      );
+      if (width >= 1100) {
+        assert(
+          await evaluate(`(() => {
+          const heading = document.querySelector('.workspace-build-page > .design-page-heading').getBoundingClientRect();
+          const picker = document.getElementById('workspace-section-picker').getBoundingClientRect();
+          const fields = document.querySelector('.build-page-fields').getBoundingClientRect();
+          const footer = document.querySelector('.workspace-action-bar').getBoundingClientRect();
+          return heading.height <= 100 && picker.top >= heading.top && picker.bottom <= heading.bottom
+            && fields.height >= 0.6 * (footer.bottom - heading.top);
+        })()`),
+          `${device}/${page}: compact heading reserves most of the task for fields`,
+        );
+        if (page === 'subject')
+          assert(
+            await evaluate(`(() => {
+          const fields = document.querySelector('.build-page-fields');
+          const boxes = ['subject', 'learnerLevel', 'workTime', 'daysAvailable'].map(id => document.getElementById(id).getBoundingClientRect());
+          return boxes[1].left >= boxes[0].right && boxes[2].top > boxes[0].bottom
+            && fields.scrollHeight <= fields.clientHeight + 1;
+        })()`),
+            'All course fields fit without scrolling at a normal desktop size',
+          );
+        if (page === 'draft')
+          assert(
+            await evaluate(`(() => {
+          const fields = document.querySelector('.build-page-fields');
+          const style = getComputedStyle(fields);
+          const editor = document.getElementById('revision').getBoundingClientRect();
+          const availableWidth = fields.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+          return editor.width >= availableWidth - 1 && fields.scrollHeight <= fields.clientHeight + 1;
+        })()`),
+            'The draft uses the available width and height without a second scrollbar',
+          );
+      }
       if (page === 'ai-use')
         assert(
           await evaluate(
@@ -208,9 +257,9 @@ module.exports = async ({
             : ['instructor-plan', 'open-questions'];
         assert(
           await evaluate(
-            `(()=>{const first=document.getElementById(${JSON.stringify(ids[0])}).getBoundingClientRect();const second=document.getElementById(${JSON.stringify(ids[1])}).getBoundingClientRect();return second.top>first.bottom&&Math.abs(first.width-second.width)<2;})()`,
+            `(()=>{const first=document.getElementById(${JSON.stringify(ids[0])}).getBoundingClientRect();const second=document.getElementById(${JSON.stringify(ids[1])}).getBoundingClientRect();return (innerWidth>700 ? second.left>=first.right+16 : second.top>first.bottom) && Math.abs(first.width-second.width)<2;})()`,
           ),
-          `${device}/${page}: full-width answers are stacked in order`,
+          `${device}/${page}: related answers use columns when space permits and stack on phones`,
         );
       }
       assert(
@@ -275,7 +324,7 @@ module.exports = async ({
     const focus = await evaluate(
       '(()=>{const style=getComputedStyle(document.activeElement);return {color:style.outlineColor,width:parseFloat(style.outlineWidth)};})()',
     );
-    assert.equal(focus.color, 'rgb(180, 109, 0)');
+    assert.equal(focus.color, 'rgb(30, 45, 89)');
     assert(focus.width >= 3);
     {
       await key('Home', 'Home', 36);
@@ -288,9 +337,7 @@ module.exports = async ({
     await choose('[data-workspace-panel="reason"]');
     for (const page of ['rationale', 'reasoning', 'rubric', 'checks']) {
       await choose(`[data-review-page="${page}"]`);
-      await evaluate(
-        `document.querySelector('[data-guide-close]')?.click();`,
-      );
+      await evaluate(`document.querySelector('[data-guide-close]')?.click();`);
       assert(
         await evaluate('document.documentElement.scrollWidth<=innerWidth'),
         `${device}/${page}: no document overflow`,

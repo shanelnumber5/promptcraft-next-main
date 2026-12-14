@@ -1,7 +1,226 @@
-/* Shared layout ownership: studio actions and guide preview.
+/* Shared layout ownership: studio actions, guide library and preview.
    Keep these components here instead of adding overrides to feature files. */
 body[data-app-view] {
   --layout-gap: clamp(12px, 2vw, 24px);
+}
+
+/* Keep each saved design and its actions together as the page grows. */
+body[data-app-view='guide'] #app .course-guide-shell .info-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  height: auto;
+  margin: 0;
+  padding: clamp(24px, 3vw, 48px) var(--editorial-gutter);
+}
+body[data-app-view='guide'] #app .guide-library-intro {
+  padding: 0;
+  margin: 0;
+  max-width: 58ch;
+}
+body[data-app-view='guide'] #app .guide-library-intro h2 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+body[data-app-view='guide'] #app .guide-library-intro p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--reference-muted);
+}
+body[data-app-view='guide'] #app .guide-library {
+  display: block;
+  height: auto;
+  min-height: 0;
+  padding: 0 var(--editorial-gutter) 32px;
+}
+body[data-app-view='guide'] #app .guide-list,
+body[data-app-view='lab'] #app .lab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 36px clamp(32px, 5vw, 80px);
+}
+body[data-app-view='guide'] #app .guide-list {
+  padding: 16px 0 32px;
+}
+body[data-app-view='guide'] #app .guide-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+body[data-app-view='guide'] #app .guide-entry-copy {
+  min-width: 0;
+}
+body[data-app-view='guide'] #app .guide-entry h3 {
+  margin: 0 0 12px;
+  font-size: clamp(28px, 2.5vw, 40px);
+}
+body[data-app-view='guide'] #app .guide-entry-copy p {
+  max-width: 65ch;
+  margin: 0;
+  color: var(--reference-muted);
+  font-size: 18px;
+  line-height: 1.5;
+}
+body[data-app-view='guide'] #app .guide-entry-copy .guide-entry-status {
+  padding: 0;
+  margin-bottom: 8px;
+}
+body[data-app-view='guide'] #app .guide-entry-actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  min-width: 0;
+}
+body[data-app-view='guide'] #app .guide-entry-actions :is(a, button) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 12px;
+  margin: 0;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  color: var(--reference-navy) !important;
+  -webkit-text-fill-color: var(--reference-navy) !important;
+  white-space: normal;
+  text-align: center;
+  font: 700 18px/1.5 var(--reference-body);
+}
+body[data-app-view='guide'] #app .guide-entry-actions .primary {
+  min-width: min(100%, 220px);
+  background: var(--reference-navy) !important;
+  color: white !important;
+  -webkit-text-fill-color: white !important;
+}
+body[data-app-view='guide'] #app .guide-library-note {
+  padding: 16px 0 0;
+  margin: 0;
+}
+body[data-app-view='guide'] #app .guide-library-note p {
+  margin: 0;
+  max-width: 90ch;
+  color: var(--reference-muted);
+  font-size: 18px;
+  line-height: 1.5;
+}
+body[data-app-view='guide'] #app .guide-empty {
+  max-width: 52ch;
+  padding: 16px 0;
+}
+body[data-app-view='guide'] #app .guide-empty h3 {
+  margin: 0 0 12px;
+  font-size: 28px;
+}
+body[data-app-view='guide'] #app .guide-empty p {
+  margin: 0;
+}
+body[data-app-view='guide'] #app [data-guide-notice]:empty {
+  display: none;
+}
+body[data-app-view='guide'] #app [data-guide-notice]:not(:empty) {
+  padding: 12px;
+  font-size: 18px;
+  color: #674412;
+  background: #fff8e8;
+}
+
+/* Idea starters use the same responsive index, with a local Explore action. */
+body[data-app-view='lab'] #app .lab-grid {
+  margin-top: 24px;
+  padding: 0;
+}
+body[data-app-view='lab'] #app .lab-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+  border: 0 !important;
+  background: transparent !important;
+}
+body[data-app-view='lab'] #app .lab-card > div {
+  display: block;
+  min-width: 0;
+}
+body[data-app-view='lab'] #app .lab-card h2 {
+  margin: 0 0 16px;
+  font-size: clamp(28px, 2.5vw, 40px) !important;
+}
+body[data-app-view='lab'] #app .lab-card p {
+  max-width: 65ch;
+  margin: 12px 0 0;
+  font-size: 18px;
+}
+body[data-app-view='lab'] #app .lab-card .lab-button {
+  justify-self: start;
+  align-self: start;
+  min-height: 44px;
+  padding: 8px 0;
+  margin: 0;
+  font-size: 18px;
+}
+body[data-app-view='lab'] #app .lab-card .lab-button:is(:hover, :focus-visible) {
+  background: var(--pc-brand-gold) !important;
+}
+@media (min-width: 1000px) {
+  body[data-app-view='guide'] #app .course-guide-shell .info-heading,
+  body[data-app-view='guide'] #app .guide-list:has(.guide-entry + .guide-entry),
+  body[data-app-view='lab'] #app .lab-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(32px, 5vw, 80px);
+  }
+  body[data-app-view='guide'] #app .course-guide-shell .info-heading {
+    align-items: center;
+  }
+  body[data-app-view='lab'] #app .lab-heading {
+    padding-block: clamp(24px, 3vw, 48px) !important;
+  }
+  body[data-app-view='lab'] #app .lab-heading > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 32px;
+    width: 100%;
+  }
+  body[data-app-view='lab'] #app .lab-heading h1 {
+    margin: 0;
+    font-size: clamp(48px, 5vw, 88px) !important;
+  }
+  body[data-app-view='lab'] #app .lab-listing {
+    display: grid !important;
+    grid-template-columns: minmax(300px, 0.7fr) minmax(0, 1.3fr);
+    align-items: start;
+    gap: 24px clamp(32px, 5vw, 80px);
+    padding-block: 32px 48px;
+  }
+  body[data-app-view='lab'] #app .lab-filters {
+    gap: 12px;
+  }
+  body[data-app-view='lab'] #app .lab-category-filters {
+    margin: 0;
+    gap: 4px 24px;
+  }
+  body[data-app-view='lab'] #app :is(.lab-results, .lab-grid) {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}
+@media (max-width: 600px) {
+  body[data-app-view='guide'] #app .guide-entry-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
 body[data-app-view] #app :is(p, dd, li, h1, h2, h3, h4),
@@ -93,6 +312,7 @@ body[data-app-view='workspace'] #app #workspace-panel .studio-navigation button 
 }
 body[data-app-view='workspace'] #app #workspace-panel .studio-back button {
   padding-inline: 0;
+  min-width: 44px;
 }
 body[data-app-view='workspace'] #app #workspace-panel .studio-navigation button.primary {
   background: var(--reference-navy);
@@ -132,6 +352,13 @@ body[data-app-view] .guide-preview-actions {
   padding: 12px 20px;
   min-width: 0;
   border: 0;
+}
+body[data-app-view] .guide-preview-actions [data-guide-next] {
+  padding: 8px 12px;
+  background: var(--reference-navy);
+  color: white;
+  -webkit-text-fill-color: white;
+  font-weight: 700;
 }
 body[data-app-view] .guide-preview-toolbar {
   grid-row: 1;
@@ -223,7 +450,8 @@ body[data-app-view] .guide-preview iframe {
 
 @media (max-width: 700px) {
   body[data-app-view='workspace'] #app #workspace-panel .studio-navigation {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Short Back labels stay compact; longer ones wrap before crowding the next action. */
+    grid-template-columns: minmax(44px, min-content) minmax(0, 1fr);
   }
   .studio-next {
     grid-column: 2;
@@ -236,7 +464,11 @@ body[data-app-view] .guide-preview iframe {
     grid-template-rows: auto auto minmax(0, 1fr) auto;
   }
   body[data-app-view] .guide-preview-toolbar strong {
-    flex-basis: 100%;
+    display: none;
+  }
+  body[data-app-view] .guide-preview-toolbar {
+    justify-content: space-between;
+    flex-wrap: nowrap;
   }
   body[data-app-view] .guide-preview-index {
     display: none;
@@ -274,12 +506,22 @@ body[data-app-view] .guide-preview iframe {
   }
 
   body[data-app-view='workspace'] #app #workspace-panel .workspace-section-mobile {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
   body[data-app-view='workspace'] #app #workspace-panel .workspace-section-mobile select {
-    flex: 1 1 180px;
+    flex: 1 1 0;
+    min-width: 0;
     max-width: 100%;
   }
+}
+
+:root:root body[data-app-view] #app #workspace-panel .workspace-section-mobile {
+  background: #f6f1e7 !important;
+  padding: 12px var(--editorial-gutter) !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  gap: 12px;
 }
 
 @media (max-height: 500px) {
@@ -311,17 +553,41 @@ body[data-app-view] .guide-preview iframe {
   body[data-app-view] .guide-preview-actions {
     padding-block: 4px;
   }
-  body[data-app-view='workspace'] #app #workspace-panel .workspace-page > .design-page-heading {
+  :root:root
+    body[data-app-view='workspace']
+    #app
+    #workspace-panel
+    .workspace-page
+    > .design-page-heading {
     padding-block: 8px !important;
   }
   body[data-app-view='workspace'] #app #workspace-panel .workspace-page > .design-page-heading h2 {
     font-size: 28px !important;
   }
-  body[data-app-view='workspace'] #app #workspace-panel .workspace-section-mobile {
-    padding-block: 4px;
+  :root:root body[data-app-view='workspace'] #app #workspace-panel .workspace-section-mobile {
+    flex-wrap: nowrap;
+    padding-block: 4px !important;
+    gap: 8px;
+  }
+  :root:root
+    body[data-app-view='workspace']
+    #app
+    #workspace-panel
+    .workspace-section-mobile
+    select {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  :root:root
+    body[data-app-view='workspace']
+    #app
+    #workspace-panel
+    .workspace-page
+    > .design-page-fields {
+    padding-block: 8px !important;
   }
 }
-@media (min-width: 701px) and (max-height: 500px) {
+@media (min-width: 600px) and (max-height: 500px) {
   body[data-app-view='workspace'] #app #workspace-panel .studio-navigation {
     grid-template-columns: auto minmax(0, 1fr) auto minmax(120px, auto);
     min-height: 44px;

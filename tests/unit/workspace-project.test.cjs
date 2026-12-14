@@ -160,7 +160,7 @@ const assert = require('node:assert/strict');
   const unsaved = renderWorkspace(state, { pending: false, configured: true }, '', 'draft');
   assert(unsaved.includes('Not saved in this browser.</span>'));
   assert(!unsaved.includes('>Saved in this browser.</span>'));
-  assert(state.saveNotice.includes('download your project from Options'));
+  assert(state.saveNotice.includes('download your project from Project tools'));
   assert.equal(
     parseProjectFile(createProjectFile(state)).design.revision,
     state.design.revision,

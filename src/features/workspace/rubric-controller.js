@@ -1,12 +1,17 @@
-import { generateRubric, rubricForState } from './rubric.js';
+import { generateRubric } from './rubric-service.js';
+import { rubricForState } from './rubric-model.js';
 
 const fingerprint = (state) =>
   JSON.stringify([
     state.design.revision,
     state.teacher.learningGoal,
+    state.teacher.mustStay,
     state.workspace.studentContribution,
+    state.creative.rubric.title,
+    state.creative.rubric.submission,
     state.creative.rubric.criteria,
     state.creative.rubric.total,
+    state.creative.rubric.rows,
   ]);
 
 // Rubrics update independently of the editor and never install a stale response.
@@ -20,6 +25,7 @@ export function createRubricController({ getState, save, render, generate = gene
     request?.abort();
     request = null;
     status = '';
+    error = '';
   };
   async function ensure(force = false) {
     const source = getState(),
@@ -63,13 +69,18 @@ export function createRubricController({ getState, save, render, generate = gene
       rubric.title = rubricForState(source).title;
       save();
     } catch (failure) {
-      if (!abort.signal.aborted && version === sequence)
+      if (
+        !abort.signal.aborted &&
+        version === sequence &&
+        source === getState() &&
+        context === fingerprint(source)
+      )
         error = failure.message || 'Rubric unavailable. Your activity is saved.';
     } finally {
       if (version === sequence) {
         request = null;
         status = '';
-        render();
+        if (source === getState()) render();
       }
     }
   }

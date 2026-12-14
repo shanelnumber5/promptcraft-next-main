@@ -143,10 +143,6 @@ body[data-app-view='workspace'] > header.app-header {
   padding: 12px 32px !important;
   box-sizing: border-box;
 }
-body[data-app-view]:has(.focused-scene) .public-navigation,
-body[data-app-view='workspace'] .public-navigation {
-  margin-top: 0 !important;
-}
 body[data-app-view]:has(.focused-scene) > .app-footer,
 body[data-app-view='workspace'] > .app-footer {
   display: none !important;
@@ -595,10 +591,6 @@ body[data-app-view='workspace'] #app #workspace-panel .workspace-section-sidebar
   transform-origin: 0 0;
 }
 @media (max-width: 1000px) {
-  body[data-app-view]:has(.focused-scene) > header.app-header .public-navigation,
-  body[data-app-view='workspace'] > header.app-header .public-navigation {
-    display: none !important;
-  }
   body[data-app-view] #app .focused-scene .smartboard-stage {
     display: block !important;
     width: min(100%, 1100px);

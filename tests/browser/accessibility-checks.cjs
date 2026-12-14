@@ -47,10 +47,10 @@ module.exports = async ({ send, evaluate, waitFor, accessibleScreen, shot, key }
     await shot(`accessibility-${width}-references`);
     await evaluate('document.querySelector("[data-reference-tab=samples]")?.click()');
     await key('Escape', 'Escape', 27);
-    await waitFor('!document.querySelector("dialog[open]")');
+    await waitFor('!document.querySelector(".reference-dialog")');
     assert(
-      await evaluate('document.activeElement.matches("[data-action=open-references]")'),
-      'References restore focus',
+      await evaluate('document.activeElement.matches("#site-menu-toggle")'),
+      'References return focus to Help after its menu closes',
     );
     await evaluate(`(() => {
       const toggle = document.getElementById('site-menu-toggle');
@@ -63,16 +63,16 @@ module.exports = async ({ send, evaluate, waitFor, accessibleScreen, shot, key }
     await accessibleScreen(`${width}/restart`);
     await shot(`accessibility-${width}-restart`);
     await key('Escape', 'Escape', 27);
-    await waitFor('!document.querySelector("dialog[open]")');
+    await waitFor('!document.querySelector(".restart-dialog")');
     assert(
-      await evaluate('document.activeElement.matches("[data-action=restart-module]")'),
-      'Restart restores focus',
+      await evaluate('document.activeElement.matches("#site-menu-toggle")'),
+      'Restart returns focus to Help after its menu closes',
     );
     await send('Page.navigate', { url: 'http://127.0.0.1:8783/?view=home' });
     await waitFor(
       'document.readyState === "complete" && !!document.querySelector(".reference-home-heading")',
     );
-    await evaluate(`document.querySelector('.public-navigation a[href="?view=about"]').click()`);
+    await evaluate(`document.querySelector('#site-menu-panel a[href="?view=about"]').click()`);
     assert(
       await evaluate(
         'document.activeElement.id === "entry-title" && document.title.includes("About PromptCraft")',

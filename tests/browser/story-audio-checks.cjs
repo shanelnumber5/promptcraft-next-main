@@ -73,7 +73,7 @@ module.exports = async ({
       await key('Enter', 'Enter', 13);
       await waitFor('!!document.querySelector(".speech-bubble")');
       const geometry = await evaluate(`(()=>{
-        const toolbar=document.querySelector('.story-toolbar'),nav=document.querySelector('.scene-actions'),scene=document.querySelector('.focused-scene');
+        const toolbar=document.querySelector('[data-header-story-audio]:not([hidden])') || document.querySelector('.story-toolbar'),nav=document.querySelector('.scene-actions'),scene=document.querySelector('.focused-scene');
         return {toolbar:toolbar.getBoundingClientRect().toJSON(),nav:nav.getBoundingClientRect().toJSON(),scene:scene.getBoundingClientRect().toJSON(),children:[...scene.children].map(el=>({class:el.className,rect:el.getBoundingClientRect().toJSON(),display:getComputedStyle(el).display,position:getComputedStyle(el).position})),display:getComputedStyle(scene).display};
       })()`);
       assert(
@@ -139,6 +139,18 @@ module.exports = async ({
               `document.querySelector('input[value="${scenes[index].answer}"]').click()`,
             );
             assert(await evaluate('!!document.querySelector(".feedback.has-feedback")'));
+            await keyboardReach('[data-action=read-choice-feedback]');
+            await key('Enter', 'Enter', 13);
+            assert(
+              await evaluate(`(() => {
+              const feedback = document.getElementById('choice-feedback');
+              const room = document.querySelector('.classroom').getBoundingClientRect();
+              const bounds = feedback.getBoundingClientRect();
+              return document.activeElement === feedback && bounds.top >= room.top - 1 && bounds.top < room.bottom;
+            })()`),
+              'Read feedback focuses and reveals the explanation without changing the answer',
+            );
+            await shot(device + '-feedback-' + index);
           }
           assert.deepEqual(
             JSON.parse(await evaluate(saves)),

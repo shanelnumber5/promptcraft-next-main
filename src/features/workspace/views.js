@@ -4,7 +4,6 @@ export { buildPages } from './build-view.js';
 import { escapeHTML as e } from '../../shared/html.js';
 import { renderAssignmentDirections } from '../../shared/directions.js';
 import { renderStudioPage } from './page-frame.js';
-import { designRoute } from './routes.js';
 
 export const workspaceViews = () => ({ screen: 'work', index: 0, saved: false, part: 'overview' });
 export function renderReading(text, renderer = renderAssignmentDirections) {
@@ -28,18 +27,16 @@ export function renderUtility(state, ai, ui) {
           <div class="workspace-welcome-actions">
             <button type="button" data-action="save-project-file">Download project</button>
             <button type="button" data-action="open-project-file"${ai.pending ? ' disabled' : ''}>Open project</button>
+            <button type="button" data-action="reset-workspace">${state.experience === 'scenario' ? 'Restart scenario' : 'Reset workspace'}</button>
           </div>
         </section>
-        <section class="workspace-welcome-intro" aria-labelledby="workspace-tools-title">
-          <h3 id="workspace-tools-title">Additional tools</h3>
+          <section class="workspace-welcome-intro" aria-labelledby="workspace-tools-title">
+            <h3 id="workspace-tools-title">Conversation &amp; connection</h3>
           <p>${connectionDescription}</p>
-          <nav class="workspace-project-actions" aria-label="Additional tools">
+            <nav class="workspace-project-actions" aria-label="Conversation and connection">
             ${state.experience === 'scenario' ? '<a class="action-link" href="?view=play&amp;story=1">Revisit Pixel &amp; Maya’s story</a>' : ''}
             <button type="button" data-partner-page="history">Earlier conversation</button>
-            ${state.creative.alternatives.length ? '<button type="button" data-workspace-view="saved">Saved ideas</button>' : ''}
             <button type="button" data-partner-page="options">AI connection</button>
-            <button type="button" data-action="open-references">Sources &amp; samples</button>
-            <button type="button" data-action="reset-workspace">${e(designRoute(state.experience).restartLabel)}</button>
           </nav>
         </section>
       </div>

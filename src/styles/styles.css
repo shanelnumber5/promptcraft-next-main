@@ -40,8 +40,13 @@
 @import url('./experience-polish.css');
 @import url('./editorial-fixes.css?v=20261123-editorial-fixes-1');
 /* Shared responsive components own their layout here, after feature styling. */
-@import url('./responsive-layout.css');
 @import url('./story-layout.css');
 @import url('./studio-pages.css?v=20261202-keyword-1');
 
 @import url('./review-refinements.css?v=20261201-visual-2');
+
+@import url('./header-layout.css');
+@import url('./build-layout.css');
+
+/* Shared viewport constraints follow all feature presentation. */
+@import url('./responsive-layout.css');

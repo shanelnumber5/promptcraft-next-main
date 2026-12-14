@@ -10,12 +10,12 @@
   <body>
     <a class="skip-link" href="#scene-title">Skip to the activity</a>
     <header class="app-header">
-      <div class="brand">
+      <a class="brand" href="?view=home" aria-label="PromptCraft Home">
         <img src="assets/brand/babbage-mark-small.svg" alt="" /><span
           ><strong>Prompt<span>Craft</span></strong
           ><small>The Prompt Lab · Great Falls College MSU</small></span
         >
-      </div>
+      </a>
       <div class="header-actions">
         <div class="dropdown site-menu" data-dropdown>
           <button
@@ -36,73 +36,48 @@
             aria-label="PromptCraft menu"
             hidden
           >
-            <div
-              class="site-menu-group site-menu-journeys"
-              role="group"
-              aria-label="PromptCraft pages"
-            >
-              <a href="?view=home">Home</a>
-              <a href="?view=play&amp;story=1">Guided Scenario</a>
-              <a href="?view=workspace">Creative Workspace</a>
-              <a href="?view=lab">Babbage’s Idea Lab</a>
-              <a href="?view=guide">Course Guide</a>
-              <a href="?view=about">About</a>
-            </div>
-            <div
-              class="site-menu-group site-menu-project"
-              role="group"
-              aria-label="Your work and tools"
-            >
-              <a href="?view=scenario" class="site-return-activity" hidden
-                >Return to saved activity</a
+            <div class="site-menu-work">
+              <div
+                class="site-menu-group site-menu-project"
+                role="group"
+                aria-label="Your work and tools"
               >
-              <button
-                type="button"
-                class="restart-module"
-                data-action="open-references"
-                aria-label="Sources and samples"
-              >
-                <span class="reference-label-wide">Sources &amp; samples</span
-                ><span class="reference-label-small">Resources</span>
-              </button>
-              <button type="button" data-site-project-tools hidden>Activity options</button>
-              <button type="button" class="restart-module" data-action="restart-module">
-                Start over
-              </button>
+                <strong>Your project</strong>
+                <a href="?view=scenario" class="site-return-activity" hidden
+                  >Return to saved activity</a
+                >
+                <button type="button" data-site-project-tools hidden>Project tools</button>
+                <button type="button" class="restart-module" data-action="restart-module">
+                  Start over
+                </button>
+              </div>
             </div>
             <div
               class="site-menu-group site-menu-information"
               role="group"
               aria-label="Help and information"
             >
+              <strong>Help &amp; resources</strong>
               <a href="?view=how-to-play">How to Play</a>
-              <a href="?view=babbage">Meet the Characters</a>
-              <a href="?view=privacy">Privacy &amp; Progress</a>
+              <a href="?view=about" data-help-secondary>About PromptCraft</a>
+              <a href="?view=babbage" data-help-secondary>Meet the Characters</a>
+              <a href="?view=privacy" data-help-secondary>Privacy &amp; Progress</a>
+              <button type="button" data-action="open-references" aria-label="Sources and samples">
+                Sources &amp; samples
+              </button>
             </div>
           </nav>
         </div>
       </div>
       <div data-header-story-audio hidden></div>
-      <nav class="public-navigation" aria-label="PromptCraft pages">
-        <a class="public-nav-button" href="?view=home">Home</a>
-        <a class="public-nav-button" href="?view=play&amp;story=1">Guided Scenario</a>
-        <a class="public-nav-button" href="?view=workspace">Creative Workspace</a>
-        <a class="public-nav-button" href="?view=lab">Babbage’s Idea Lab</a>
-        <a class="public-nav-button" href="?view=guide">Course Guide</a>
-        <a class="public-nav-button" href="?view=about">About</a>
-      </nav>
       <div class="public-page-chooser">
         <label class="sr-only" for="public-page">PromptCraft page</label>
         <select id="public-page">
-          <option value="home">Home</option>
+          <option value="" disabled>Go to…</option>
           <option value="play&amp;story=1">Guided Scenario</option>
           <option value="workspace">Creative Workspace</option>
           <option value="lab">Babbage’s Idea Lab</option>
           <option value="guide">Course Guide</option>
-          <option value="about">About</option>
-          <option value="how-to-play">How to Play</option>
-          <option value="babbage">Meet the Characters</option>
-          <option value="privacy">Privacy &amp; Progress</option>
         </select>
       </div>
     </header>

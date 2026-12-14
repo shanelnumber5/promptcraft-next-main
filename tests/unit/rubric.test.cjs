@@ -28,6 +28,12 @@ const assert = require('node:assert/strict');
     criteria: 'Use of evidence\nReasoning\nResponse to feedback',
   });
   let sent;
+  await assert.rejects(
+    generateRubric(state, {
+      fetchImpl: async () => new Response('Upstream unavailable', { status: 503 }),
+    }),
+    (error) => error.status === 503 && error.message === 'Request failed (HTTP 503).',
+  );
   const rows = await generateRubric(state, {
     fetchImpl: async (_, options) => {
       sent = JSON.parse(options.body);
@@ -150,9 +156,9 @@ const assert = require('node:assert/strict');
   );
   rows[0].ratings[0] = '<script>bad</script>\nUse two details, explain relevance.';
   assert(!rubricDocument(state.creative.rubric).includes('<script>'));
-  assert(
-    renderRubricTable(state.creative.rubric, { editable: true }).includes('data-rubric-row="0"'),
-  );
+  assert(renderRubricEditor(state.creative.rubric).includes('data-rubric-row="0"'));
+  assert(!renderRubricEditor(state.creative.rubric).includes('<script>'));
+  assert(!renderRubricTable(state.creative.rubric).includes('<textarea'));
   assert.deepEqual(
     parseProjectFile(createProjectFile(state)).creative.rubric,
     state.creative.rubric,

@@ -19,11 +19,7 @@
 }
 :root:root
   body[data-app-view]
-  :is(
-    .public-nav-button[aria-current],
-    .info-sidebar button[aria-current],
-    .lab-category-filters button[aria-pressed='true']
-  ) {
+  :is(.info-sidebar button[aria-current], .lab-category-filters button[aria-pressed='true']) {
   text-decoration-thickness: 4px !important;
 }
 

@@ -114,8 +114,10 @@ export function renderChoices(choice, answer) {
   const outcome = option
     ? `<p class="answer-result${option.correct ? ' answer-result--correct' : ' answer-result--reconsider'}"><span aria-hidden="true">${option.correct ? '✓' : '↻'}</span> <strong>${option.correct ? 'Strong choice' : 'Try again, see the feedback below'}</strong></p>`
     : '';
-  const response = feedback.replace(/(<div[^>]+>)/, '$1' + outcome);
-  return `<fieldset class="choices${option ? ' choices--answered' : ''}"><legend>${e(choice.question)}</legend><p class="answer-rule">Choose a response, read the feedback, then continue. You can change your answer.</p><div class="choice-list">${choices}</div>${option?.correct ? response.replace('has-feedback', 'has-feedback feedback--correct') : response}</fieldset>`;
+  const response = feedback
+    .replace('class="feedback', 'id="choice-feedback" tabindex="-1" class="feedback')
+    .replace(/(<div[^>]+>)/, '$1' + outcome);
+  return `<fieldset class="choices${option ? ' choices--answered' : ''}"><legend>${e(choice.question)}</legend><p class="answer-rule">You can change your answer.${option ? ' <a href="#choice-feedback" data-action="read-choice-feedback">Read feedback</a>' : ''}</p><div class="choice-list">${choices}</div>${option?.correct ? response.replace('has-feedback', 'has-feedback feedback--correct') : response}</fieldset>`;
 }
 
 export function renderScene(scenario, scene, state, index, options = {}) {
@@ -141,7 +143,9 @@ export function renderScene(scenario, scene, state, index, options = {}) {
         ? options.replay
           ? 'Return to my activity'
           : 'Design my activity'
-        : 'Continue';
+        : !ready
+          ? 'Choose a response'
+          : 'Continue';
   const cast = Object.values(scenario.characters).map((c) => ({
     ...c,
     src: scene.portraits?.[c.id] || c.src,

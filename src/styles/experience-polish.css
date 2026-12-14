@@ -6,24 +6,14 @@ body[data-app-view]:not([data-app-view='']) > header.app-header {
 }
 body[data-app-view]:not([data-app-view='']) > header.app-header .brand :is(strong, strong span),
 body[data-app-view]:not([data-app-view='']) > header.app-header #site-menu-toggle,
-body[data-app-view]:not([data-app-view='']):has(.focused-scene) #site-menu-toggle,
-body[data-app-view][data-info-reader] > header.app-header .public-navigation a.public-nav-button,
-body[data-app-view] > header.app-header .public-navigation a.public-nav-button {
+body[data-app-view]:not([data-app-view='']):has(.focused-scene) #site-menu-toggle {
   color: white !important;
   -webkit-text-fill-color: white !important;
   background: transparent !important;
 }
-body[data-app-view] > header.app-header .public-navigation {
-  margin-top: 0;
-}
-body[data-app-view] > header.app-header .public-navigation a.public-nav-button {
-  font-size: 18px;
-  min-height: 44px;
-}
 body[data-app-view] > header.app-header .header-actions {
   margin-left: auto;
 }
-body[data-app-view] > header.app-header .public-navigation a.public-nav-button:focus-visible,
 body[data-app-view] > header.app-header #site-menu-toggle:focus-visible,
 body[data-app-view] > header.app-header #public-page:focus-visible {
   outline: 3px solid var(--reference-gold) !important;
@@ -409,14 +399,6 @@ body[data-app-view='workspace'] #app #workspace-panel textarea {
 }
 /**** Course Guide preview mirrors the About page's left index and quiet reading pane. ****/
 
-body[data-app-view] .guide-entry-actions {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-}
-body[data-app-view='guide'] #app :is(.guide-library-intro, .guide-entry, .guide-library-note) p {
-  color: var(--reference-muted);
-}
 @media (max-width: 1100px) {
   body[data-app-view] #app .focused-scene .smartboard-stage,
   body[data-app-view] #app .focused-scene .smartboard-stage:has(.choices, .smartboard--reading) {
@@ -478,10 +460,6 @@ body[data-app-view]:not([data-app-view='']) > header.app-header {
 body[data-app-view] > header.app-header .brand {
   flex: 0 0 auto;
 }
-body[data-app-view] > header.app-header .public-navigation {
-  margin-left: auto;
-  order: 1;
-}
 body[data-app-view] > header.app-header .header-actions {
   order: 2;
   margin-left: 12px;
@@ -514,14 +492,6 @@ body[data-app-view]
   body[data-app-view][data-info-reader] > header.app-header {
     flex-wrap: wrap;
     gap: 16px;
-  }
-  body[data-app-view][data-info-reader] > header.app-header .public-navigation {
-    display: none;
-  }
-  body[data-app-view][data-info-reader] > header.app-header .public-page-chooser {
-    display: block;
-    flex: 1 0 100%;
-    min-width: 0;
   }
   body[data-app-view][data-info-reader] > header.app-header #public-page {
     font: 400 18px/1.5 var(--reference-body);
@@ -625,13 +595,6 @@ body[data-app-view][data-info-reader] > header.app-header .header-actions {
 body[data-app-view] > header.app-header .header-actions {
   margin-left: auto;
 }
-body[data-app-view] > header.app-header .public-navigation {
-  gap: 20px;
-  flex-wrap: nowrap;
-}
-body[data-app-view] > header.app-header .public-page-chooser {
-  order: 3;
-}
 body[data-app-view]
   #app
   :is(.info-copy, .workspace-page, .lab-browser)
@@ -665,9 +628,6 @@ body[data-app-view] #app .info-art {
   color: var(--reference-navy) !important;
   padding: 0 !important;
   border: 0;
-}
-body[data-app-view] #site-menu-panel .site-menu-journeys a {
-  font: 600 18px/1.5 var(--reference-body);
 }
 body[data-app-view] #site-menu-panel .site-menu-group :is(a, button) {
   background: transparent !important;
@@ -772,7 +732,6 @@ body[data-app-view='lab'] #app {
 body[data-app-view='lab'] #app .lab-browser,
 body[data-app-view='lab'] #app .lab-menu-layout,
 body[data-app-view='lab'] #app .lab-listing,
-body[data-app-view='lab'] #app .lab-grid,
 body[data-app-view='lab'] #app .lab-detail {
   display: block !important;
   height: auto !important;
@@ -842,38 +801,6 @@ body[data-app-view='lab'] #app .lab-category-filters button[aria-pressed='true']
   text-decoration-color: var(--reference-gold) !important;
   text-decoration-thickness: 3px !important;
   text-underline-offset: 7px;
-}
-body[data-app-view='lab'] #app .lab-grid {
-  margin-top: 32px;
-  padding: 0 !important;
-}
-body[data-app-view='lab'] #app .lab-card {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 24px 48px;
-  padding: 36px 20px;
-  margin: 0 -20px 48px;
-  border: 0 !important;
-  background: transparent !important;
-}
-body[data-app-view='lab'] #app .lab-card > div {
-  display: block !important;
-}
-body[data-app-view='lab'] #app .lab-card h2 {
-  font-size: clamp(32px, 3.6vw, 52px) !important;
-  margin: 0 0 24px;
-}
-body[data-app-view='lab'] #app .lab-card p {
-  margin: 12px 0 0;
-  max-width: 65ch;
-}
-body[data-app-view='lab'] #app .lab-card .lab-button {
-  align-self: center;
-  min-height: 44px;
-  font-size: 18px;
-}
-body[data-app-view='lab'] #app .lab-card:is(:hover, :focus-within) {
-  background: #f3bf4b !important;
 }
 body[data-app-view='lab'] #app .lab-detail {
   padding: 48px var(--editorial-gutter);
@@ -1012,13 +939,6 @@ body[data-app-view] #app .focused-scene .scene-actions .nav-button:disabled {
   body[data-app-view][data-info-reader] > header.app-header {
     flex-wrap: wrap;
   }
-  body[data-app-view] > header.app-header .public-navigation {
-    display: none !important;
-  }
-  body[data-app-view][data-info-reader] > header.app-header .public-page-chooser {
-    display: block;
-    flex: 1 0 100%;
-  }
 }
 @media (max-width: 700px) {
   body[data-app-view] {
@@ -1062,12 +982,6 @@ body[data-app-view] #app .focused-scene .scene-actions .nav-button:disabled {
   }
   body[data-app-view='lab'] #app .lab-heading {
     padding-block: 40px !important;
-  }
-  body[data-app-view='lab'] #app .lab-card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  body[data-app-view='lab'] #app .lab-card .lab-button {
-    justify-self: start;
   }
   body[data-app-view='workspace'] #app #workspace-panel .workspace-section-mobile {
     gap: 12px;

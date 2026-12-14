@@ -26,7 +26,7 @@ export function renderWorkspace(
   if (ui.screen === 'preview')
     body = renderStudioPage({
       title: workspacePreview(state, designPage).label,
-      content: renderWorkspacePreview(state, designPage, ui),
+      content: renderWorkspacePreview(state, designPage),
       back: '<button type="button" data-workspace-view="work">Back</button>',
       actionClass: 'workspace-view-back',
     });
@@ -52,7 +52,7 @@ export function workspacePreview(state, designPage) {
       }
     : { text: state.design.revision, label: 'Working draft' };
 }
-export function renderWorkspacePreview(state, designPage, ui = {}) {
+export function renderWorkspacePreview(state, designPage) {
   const model = workspacePreview(state, designPage);
   const context = [
     [

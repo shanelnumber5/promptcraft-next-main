@@ -1,4 +1,5 @@
 import { createWorkspaceRecord, readWorkspace, WORKSPACE_KEY } from './storage.js';
+import { downloadFile } from '../../shared/download.js';
 
 export const PROJECT_FILE_FORMAT = 'promptcraft-workspace-project';
 export const MAX_PROJECT_BYTES = 2 * 1024 * 1024;
@@ -38,16 +39,5 @@ export function parseProjectFile(text) {
 }
 
 export function downloadProjectFile(state) {
-  const blob = new Blob([createProjectFile(state)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'promptcraft-project.json';
-  document.body.append(link);
-  try {
-    link.click();
-  } finally {
-    link.remove();
-    URL.revokeObjectURL(url);
-  }
+  downloadFile(createProjectFile(state), 'promptcraft-project.json', 'application/json');
 }

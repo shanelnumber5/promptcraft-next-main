@@ -609,7 +609,7 @@ body[data-app-view] .focused-scene .scene-actions button.primary {
   box-shadow: none;
 }
 
-/* Idea and guide indexes are lists, not a grid of cards. */
+/* Idea indexes keep an unboxed reading surface. */
 body[data-app-view='lab'] #app {
   max-width: none;
   padding: 24px var(--editorial-gutter);
@@ -630,24 +630,6 @@ body[data-app-view='lab'] .lab-browser > .lab-heading {
 }
 body[data-app-view='lab'] :is(.lab-menu-layout, .lab-detail, .lab-footer) {
   padding-inline: var(--editorial-gutter);
-}
-body[data-app-view='lab'] .lab-grid {
-  display: block;
-}
-body[data-app-view='lab'] .lab-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 32px;
-  margin: 0;
-  padding: 32px 0;
-  border: 0;
-  border-radius: 0;
-  background: #fff;
-  box-shadow: none;
-}
-body[data-app-view='lab'] .lab-card h2 {
-  font-size: clamp(28px, 3.5vw, 48px);
 }
 body[data-app-view='lab'] .lab-sidebar {
   background: transparent;
@@ -685,30 +667,6 @@ body[data-app-view='lab'] .lab-context {
   border: 0;
   border-radius: 0;
 }
-body[data-app-view='guide'] :is(.guide-library, .guide-entry, .guide-library-intro) {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-body[data-app-view='guide'] .guide-entry {
-  padding: 32px 0;
-}
-body[data-app-view='guide'] .guide-entry h3 {
-  font-size: clamp(28px, 3.5vw, 48px);
-}
-body[data-app-view='guide'] .guide-entry-status {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-  color: #1e2d59;
-}
-body[data-app-view='guide']
-  :is(.guide-library-intro, .guide-list, .guide-empty, .guide-library-note) {
-  padding-inline: var(--editorial-gutter);
-}
-
 body[data-app-view] dialog {
   border: 0;
   border-radius: 0;
@@ -1128,7 +1086,7 @@ body[data-app-view] #app > :is(.entry-shell, .lab-browser, .workspace-shell) {
 }
 body[data-app-view] #app :is(h1, h2, h3, h4),
 body[data-app-view]
-  :is(.public-navigation, #site-menu-panel, .workspace-tabs, .workspace-section-sidebar)
+  :is(#site-menu-panel, .workspace-tabs, .workspace-section-sidebar)
   :is(a, button) {
   overflow-wrap: normal;
   word-break: normal;
@@ -1166,18 +1124,6 @@ body[data-app-view][data-info-reader] #entry-title:focus:not(:focus-visible) {
 body[data-app-view][data-info-reader] #entry-title {
   outline: none;
 }
-body[data-app-view='guide'] #app :is(.guide-library-intro, .guide-empty, .guide-library-note) {
-  padding-inline: var(--editorial-gutter);
-  margin-inline: 0;
-  width: 100%;
-  max-width: none;
-  box-sizing: border-box;
-}
-body[data-app-view='guide'] #app .guide-entry {
-  background: transparent !important;
-  margin-inline: 0;
-  padding-inline: 0;
-}
 body[data-app-view='lab'] #app .lab-browser {
   height: auto;
   min-height: 0;
@@ -1199,16 +1145,6 @@ body[data-app-view]:has(.focused-scene) {
 }
 body[data-app-view]:has(.focused-scene) #app {
   background: #1e2d59;
-}
-body[data-app-view='guide'] #app .guide-library {
-  display: block;
-  height: auto;
-  min-height: 0;
-  padding: 0;
-}
-body[data-app-view='guide'] #app :is(.guide-library-intro, .guide-empty, .guide-library-note) {
-  padding-block: 24px;
-  border: 0;
 }
 body[data-app-view]:has(.focused-scene) #app > .focused-scene {
   min-height: calc(100svh - 64px);

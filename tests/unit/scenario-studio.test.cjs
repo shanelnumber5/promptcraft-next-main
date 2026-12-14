@@ -141,6 +141,15 @@ const assert = require('node:assert/strict');
   assert(checks.includes('Hear Pixel'));
   const beforeGuide = JSON.stringify(state);
   const guide = createGuide(state.design, guideOptions(state));
+  assert(
+    guide.indexOf('id="lemonade-example"') < guide.indexOf('id="lemonade-revision"') &&
+      guide.indexOf('id="lemonade-revision"') < guide.indexOf('id="scenario-guidance"'),
+    'Guide separates the initial plan, question/revision, and teaching moves in reading order',
+  );
+  assert(
+    guide.includes('class="guide-section-navigation"') && guide.includes('href="#contents-title"'),
+    'Downloaded guide sections have a way forward and back to contents',
+  );
   for (const text of [
     'The lemonade example',
     'Adapt the teaching moves',

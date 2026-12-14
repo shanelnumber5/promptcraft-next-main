@@ -2,17 +2,13 @@ import { renderStudioPage } from './page-frame.js';
 import { renderRubric, renderAssessmentSetup } from './rubric.js';
 import { renderLoading } from '../design/loading.js';
 import { renderFeedbackClarifications } from './feedback-questions.js';
-import {
-  renderBabbagePresence,
-  renderBabbageMessage,
-  parseBabbageFeedback,
-} from '../../shared/babbage-feedback.js';
+import { renderBabbageMessage, parseBabbageFeedback } from '../../shared/babbage-feedback.js';
 import { renderReadingSections } from '../../shared/reading-sections.js';
 import { renderAssignmentDirections } from '../../shared/directions.js';
 import { renderWorkspaceDisclosure } from './disclosure.js';
 import { renderBabbageCameo } from '../../shared/babbage-cameo.js';
 import { reviewFingerprint, reviewEligible } from './review-ai.js';
-import { renderSectionFrame } from './section-frame.js';
+import { renderSectionFrame, renderSectionNext } from './section-frame.js';
 import { separateRationaleReferences } from '../../shared/design-evidence.js';
 import { renderGuideHelp } from '../../shared/guide-help.js';
 import { finalCheckItems, finalCheckReady } from '../design/content.js';
@@ -90,15 +86,20 @@ export function renderReview(state, ai, page, preview, ui = {}) {
     back = '<button type="button" data-design-page="draft">Back</button>';
     next = !hasDraft
       ? '<button type="button" class="primary" data-design-page="draft">Open Build</button>'
-      : `<button type="button" class="primary" data-review-page="reasoning"${pending ? ' disabled' : ''}>Continue</button>`;
+      : renderSectionNext(sections, 'reasoning', 'data-review-page', { disabled: pending });
     actions = '';
   } else if (page === 'reasoning') {
     back = '<button type="button" data-review-page="rationale">Back</button>';
-    next = `<button type="button" class="primary" data-review-page="${state.creative.rubric.requested || state.creative.rubric.rows.length ? 'rubric' : 'checks'}"${pending ? ' disabled' : ''}>Continue</button>`;
+    next = renderSectionNext(
+      sections,
+      state.creative.rubric.requested || state.creative.rubric.rows.length ? 'rubric' : 'checks',
+      'data-review-page',
+      { disabled: pending },
+    );
     actions = '';
   } else if (page === 'rubric') {
     back = '<button type="button" data-review-page="reasoning">Back</button>';
-    next = '<button type="button" class="primary" data-review-page="checks">Continue</button>';
+    next = renderSectionNext(sections, 'checks', 'data-review-page');
     actions = '';
   } else if (page === 'checks') {
     back = `<button type="button" data-review-page="${state.creative.rubric.requested || state.creative.rubric.rows.length ? 'rubric' : 'reasoning'}">Back</button>`;

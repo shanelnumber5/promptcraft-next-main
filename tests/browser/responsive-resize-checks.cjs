@@ -7,6 +7,8 @@ module.exports = async ({ send, evaluate, waitFor, shot }) => {
     const {freshWorkspace, saveWorkspace} = await import('/src/features/workspace/storage.js');
     const state = freshWorkspace();
     state.designPanel = 'revision';
+    state.teacher.directions = 'Use the supplied evidence to compare two options.';
+    state.design.sourceDirections = state.teacher.directions;
     state.design.revision = '### A long activity\n\n' + 'Compare the evidence and explain your decision. '.repeat(50) + '\n\nhttps://example.com/' + 'evidence'.repeat(60);
     saveWorkspace(state);
   })()`);
@@ -53,6 +55,41 @@ module.exports = async ({ send, evaluate, waitFor, shot }) => {
     );
     await shot('resize-' + name);
   }
+  // Restore a cached page while a consultation is waiting. Use labeled simulation
+  // so the pending request is deterministic and does not depend on a provider.
+  await send('Page.navigate', {
+    url: 'http://127.0.0.1:8783/?view=workspace&build=draft&mockBabbage=1',
+  });
+  await waitFor('!!document.querySelector("[data-assignment-editor]")');
+  const draftBeforeRestore = await evaluate(
+    'document.querySelector("[data-assignment-editor]").textContent',
+  );
+  assert(
+    await evaluate(`(() => {
+    const editor = document.querySelector('[data-assignment-editor]');
+    editor.focus();
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    return document.querySelector('[data-assignment-editor]') === editor && document.activeElement === editor;
+  })()`),
+    'An idle cached editor retains its DOM and focus',
+  );
+  await evaluate(`(() => {
+    document.getElementById('site-menu-toggle').click();
+    document.querySelector('#site-menu-panel [data-action="compile-activity"]').click();
+    if (!document.querySelector('.ai-waiting-dialog[open]')) throw Error('Consultation must start before the cache-restoration check');
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+  })()`);
+  await waitFor('!document.querySelector(".ai-waiting-dialog[open]")');
+  await evaluate('document.querySelector("[data-workspace-panel=revision]").click()');
+  await waitFor('!!document.querySelector("[data-assignment-editor]")');
+  assert.equal(
+    await evaluate('document.querySelector("[data-assignment-editor]").textContent'),
+    draftBeforeRestore,
+    'Page-cache restoration cancels pending work and preserves the draft',
+  );
+  await shot('restored-after-page-cache');
   await evaluate(`(async () => {
     const {readWorkspace} = await import('/src/features/workspace/storage.js');
     const {openGuidePreview} = await import('/src/features/design/guide-preview.js');
@@ -83,6 +120,6 @@ module.exports = async ({ send, evaluate, waitFor, shot }) => {
     );
   }
   console.log(
-    'PASS: live resizing, rotation, 200% equivalent viewport, long content, saved-work preservation, and guide controls.',
+    'PASS: live resizing, rotation, 200% equivalent viewport, long content, saved-work preservation, page-cache lifecycle and guide controls.',
   );
 };

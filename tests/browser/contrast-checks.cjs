@@ -36,7 +36,7 @@ module.exports = async function auditContrast(evaluate) {
           s.visibility === 'visible' &&
           s.display !== 'none' &&
           Number(s.opacity) > 0 &&
-          !element.closest('[hidden],.sr-only') &&
+          !element.closest('[hidden],.sr-only,[aria-hidden="true"]') &&
           (!modal || modal.contains(element))
         );
       };

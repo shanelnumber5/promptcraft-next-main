@@ -174,7 +174,7 @@ export function renderPartner(state, ai, page, preview, ui = {}) {
   actions = actions.replace(primary, '').replace(previous, '');
   const next =
     primary ||
-    '<button type="button" class="primary" data-workspace-panel="revision">Continue</button>';
+    '<button type="button" class="primary" data-workspace-panel="revision">Next: Build your activity</button>';
   return `<div class="workspace-design workspace-design--focused partner-layout partner-layout--focused${utilityPage ? ' partner-layout--utility' : ''}">${renderStudioPage(
     {
       title: welcome

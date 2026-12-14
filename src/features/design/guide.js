@@ -1,4 +1,4 @@
-import { savedFeedbackNotes } from './feedback-conversation.js';
+import { downloadFile } from '../../shared/download.js';
 import { renderRubricTable, rubricCSV, rubricForState } from '../workspace/rubric.js';
 import { renderGuideHelp } from '../../shared/guide-help.js';
 import { guideStyles, guideFontStyles } from './guide-styles.js';
@@ -11,28 +11,6 @@ import { designRoute } from '../workspace/routes.js';
 import { designEvidence, renderDesignRationale } from '../../shared/design-evidence.js';
 
 const embeddedFonts = guideFontStyles(embeddedGuideFontData);
-// Kept async for callers; the standalone theme is now available before any fetch.
-export function prepareGuideFonts() {
-  return Promise.resolve();
-}
-
-export function renderConversationNotes(notes) {
-  return (
-    '<div class="guide-conversation-notes">' +
-    notes
-      .trim()
-      .split(/\n\s*\n/)
-      .map((block) => {
-        const match = block.match(/^(Maya|Pixel):\s*([\s\S]*?)\nEducator:\s*([\s\S]*)$/);
-        return match
-          ? `<section class="guide-decision"><p class="guide-question"><strong>${e(match[1])} asked</strong><br>${e(match[2])}</p><p><strong>Your decision</strong><br>${e(match[3])}</p></section>`
-          : `<section class="guide-decision"><p>${e(block)}</p></section>`;
-      })
-      .join('') +
-    '</div>'
-  );
-}
-
 function alignmentGuidance(teacher) {
   const labels = {
     'montana-k12': 'Montana K–12 Content Standards',
@@ -49,7 +27,6 @@ function alignmentGuidance(teacher) {
 export function guideOptions(state) {
   return {
     approved: state.finalCheck.approved,
-    conversationNotes: savedFeedbackNotes(state),
     rubric: structuredClone(rubricForState(state)),
     experience: state.experience || (state.workspace ? 'workspace' : 'scenario'),
     teacher: { ...state.teacher },
@@ -70,7 +47,6 @@ export function createGuide(
     workspace = null,
     experience = workspace ? 'workspace' : 'scenario',
     scenarioSections = null,
-    conversationNotes = '',
     rubric = null,
   } = {},
 ) {
@@ -110,7 +86,7 @@ export function createGuide(
         ? 'Your assignment · design in progress'
         : 'Discussion-board component · design in progress',
       body: workspace
-        ? '<section class="assignment"><div class="assignment-banner"><h2>Your assignment design is still in progress</h2></div><div class="assignment-content"><p>Use Build to write directions, or collaborate with Babbage and choose a suggestion to edit. Return to Review &amp; Course Guide to explain and approve your design before downloading.</p></div></section>'
+        ? '<section class="assignment"><div class="assignment-banner"><h2>Your assignment design is still in progress</h2></div><div class="assignment-content"><p>Use Build to write directions, or collaborate with Babbage and choose a suggestion to edit. Return to Review to explain and approve your design, then download the guide.</p></div></section>'
         : '<section class="assignment"><div class="assignment-banner"><h2>Your discussion-board component is still in progress</h2></div><div class="assignment-content"><p>Return to Design one focused discussion-board activity. Write a bounded forum exchange that supports the larger assignment, or generate a suggestion to adapt. This component is not an all-in-one replacement. Review and approve your directions before downloading the guide.</p></div></section>',
     });
   if (design.revision.trim() || design.reason.trim())
@@ -172,7 +148,6 @@ export function createGuide(
     'your-assignment',
     'assignment-rubric',
     'assignment-pending',
-    'decision-milestone',
     'assignment-guidance',
     'design-sources',
     'using-guide',
@@ -180,8 +155,11 @@ export function createGuide(
   sections.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   const contentsLabels = {
     'lemonade-example': 'Lemonade example',
+    'lemonade-revision': 'Question & revision',
     'scenario-guidance': 'Teaching moves',
     'your-assignment': 'Your activity',
+    'assignment-pending': 'Your activity',
+    'assignment-guidance': 'Guidance',
     'assignment-rubric': 'Rubric',
     'design-sources': 'References',
     'using-guide': 'Using your guide',
@@ -202,10 +180,12 @@ export function createGuide(
 
 
 <body data-app-view="guide-export"${workspace ? ' class="workspace-guide"' : ''}><main><header><div class="guide-brand">${logo ? `<img src="${e(logo)}" alt="PromptCraft Babbage emblem">` : ''}<div><div class="wordmark">Prompt<span>Craft</span></div><small>The Prompt Lab · Great Falls College MSU</small></div></div><div class="guide-heading"><p class="guide-label">Course Guide</p><h1>${e(assignmentTitle || workspace?.selectedDirection?.title || teacher?.subject || 'Your activity')}</h1><p>${approved ? 'Your approved version' : 'Draft preview · Not yet approved'}</p><p>${isScenario ? 'Your scenario example, teaching guidance, activity directions, and assessment rubric.' : 'Your activity directions and assessment rubric.'}</p></div></header><nav class="toc" aria-labelledby="contents-title"><h2 id="contents-title">In this guide</h2><ul>${contents}</ul></nav>${sections
-    .map((section) => {
+    .map((section, index) => {
       const heading =
         section.body.match(/<h2\b[^>]*>[\s\S]*?<\/h2>/)?.[0] || `<h2>${e(section.title)}</h2>`;
-      return `<div class="guide-section" id="${section.id}"><section class="guide-section-grid"><header>${heading}</header><div class="guide-section-body">${section.body.replace(heading, '')}</div></section></div>`;
+      const next = sections[index + 1];
+      const navigation = `<nav class="guide-section-navigation" aria-label="Section navigation"><a href="#contents-title">Contents</a>${next ? `<a href="#${next.id}">Next: ${e(contentsLabels[next.id] || next.title)}</a>` : ''}</nav>`;
+      return `<div class="guide-section" id="${section.id}" data-guide-label="${e(contentsLabels[section.id] || section.title)}"><section class="guide-section-grid"><header>${heading}</header><div class="guide-section-body">${section.body.replace(heading, '')}${navigation}</div></section></div>`;
     })
     .join('')}</main></body></html>`;
 }
@@ -220,12 +200,5 @@ export function downloadGuide(design, options) {
   downloadGuideHTML(createGuide(design, options));
 }
 export function downloadGuideHTML(html) {
-  const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'promptcraft-assignment-guide.html';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadFile(html, 'promptcraft-assignment-guide.html', 'text/html;charset=utf-8');
 }

@@ -4,7 +4,7 @@ A creative instructional-design playground for higher education instructors. Und
 
 ## Start
 
-On Windows, double-click **start-local.cmd** and open **http://127.0.0.1:3080** in Chrome. The launcher uses installed Node or VS Code’s bundled runtime. With Node 22 or newer, `npm start` also works. There is no build step or runtime package dependency.
+On Windows, double-click **start-local.cmd** and open **http://127.0.0.1:3080** in Chrome. The launcher uses installed Node or VS Code’s bundled runtime. With Node 22 or newer, `npm start` also works. The browser app and local server need no build step or runtime packages. The Netlify preview backend uses `@netlify/blobs` for temporary feedback jobs.
 
 ## Design an activity
 
@@ -17,7 +17,7 @@ Both routes use **Explore → Build → Review**. Explore offers three possibili
 
 Review starts the first Babbage check automatically; subsequent checks are educator controlled. Maya and Pixel offer perspectives and questions to clarify. Teaching-note proposals change your saved wording only when you accept them. Complete the final checks to save the approved version, preview or download the guide, and finish with Pixel.
 
-**Help** contains the same ordered page links on every route, **Project** backup/import, resources, reset, and the current task's **Activity tools**; the guide library uses **Guide options**. Explore → Build → Review remains the main task navigation, with quieter section links and predictable Back/Continue controls. Review has four numbered links. Entering Rubric creates it automatically; subsequent direction changes update it in the background without interrupting the editor. Each criterion has its own editing page. Start over is available in Review, the completion screen, and Help, with confirmation. Scenario and Workspace saves are independent. Use project backup to move work between browsers or addresses. Existing saved-project keys and validation remain compatible. Scenario uses `promptcraft_next_opening_v1` plus `promptcraft_scenario_studio_v1`; Workspace uses `promptcraft_assignment_workspace_v1`. Browser addresses have separate local storage.
+The header has one page chooser; the **PromptCraft** logo returns Home. **Help** contains informational pages, including About. Inside the studio, **Tools** shows only current-page actions, Project tools, How to Play, and Sources. Preview/rebuild appear with an existing draft. Reset lives in Project tools alongside backup/import; the story and completion screens retain their own restart controls, with confirmation. Project tools also provides conversation history and connection details. The guide library shows its two actions directly, emphasizing Continue designing for work in progress and Open guide for an approved design. Explore → Build → Review remains the main task navigation; section actions name their next destination. Review has four numbered links. Entering Rubric creates it automatically; subsequent direction changes update it in the background without interrupting the editor. Each criterion has its own editing page. Scenario and Workspace saves are independent. Use project backup to move work between browsers or addresses. Existing saved-project keys and validation remain compatible. Scenario uses `promptcraft_next_opening_v1` plus `promptcraft_scenario_studio_v1`; Workspace uses `promptcraft_assignment_workspace_v1`. Browser addresses have separate local storage.
 
 The [editorial visual system](docs/editorial-design-20261119.md) uses full-bleed color and imagery and plain numbered navigation. The current typography uses locally hosted Fraunces headings and Manrope body text, with Georgia and system sans-serif fallbacks. Text is at least 18px. Cards, outer frames, rounded panels, shadows, eyebrow labels, and decorative menu arrows are removed.
 
@@ -29,10 +29,11 @@ The browser uses the existing backend at `https://promptcraft-discussion.netlify
 
 ## Checks
 
-- `npm run test:unit`: 27 offline suites; unmocked global fetch is blocked.
+- `npm run check:usage`: conservative source audit for unused imports and unreferenced top-level declarations in browser modules, including exports without callers in source, scripts or tests.
+- `npm run test:unit`: 31 offline suites; unmocked global fetch is blocked.
 - `node tests/browser/story-audio.test.cjs`: keyboard story entry, replay preservation, and narration controls; speech output is mocked.
-- `node tests/browser/menu-navigation.test.cjs`: keyboard dropdowns, full-bleed home layout, saved-work entry, and no-scroll checks at six sizes.
-- `npm test`: offline suites plus local static-server checks.
+- `npm run test:menus`: grouped menu spacing, touch targets, keyboard navigation, named next destinations, saved-work preservation, and rendered contrast at six sizes.
+- `npm test`: source-usage audit, offline suites and local static-server checks.
 - `npm run test:browser`: shared Scenario and Workspace browser fixtures.
 - `npm run test:lab`: Idea Lab browser fixtures.
 - `npm run test:accessibility`: public-page layout, contrast, ARIA, skip-link and dialog keyboard checks at four viewport sizes.
@@ -62,7 +63,17 @@ Type `good`, `bad`, `joke`, `test`, or `dev` into the subject or starting-direct
 
 ## Maintenance
 
-Studio footer and guide-preview layout belong in `src/styles/responsive-layout.css`. Their previous rules were removed from the feature stylesheets. Footer rows size to their contents; save status and actions have separate grid positions, and content scrolls above the footer. Viewport listeners share one animation-frame scheduler and account for the visual viewport when the keyboard opens.
+The [December 12 lifecycle follow-up](docs/request-lifecycle-20261212.md) centralizes active-request and delayed-work cancellation, protects manual rubric edits, and checks cached-page restoration.
+
+The [deep refactor and responsive review](docs/deep-refactor-responsive-20261211.md) documents the separated field/rubric/request modules, landscape and narrow-phone fixes, screen evidence and regression coverage. Shared header reflow belongs in `src/styles/header-layout.css`.
+
+Browser downloads share `src/shared/download.js`: project JSON, guide HTML and rubric CSV/HTML use the same temporary-link handling and delayed object-URL cleanup, including failed clicks. Add future exports through `downloadFile(content, filename, type)`. Rubric editing, tables and CSV use `rubricRatingPoints()` for the same full/half/zero scoring rule. Guide fonts are embedded at module load; preview and download require no font-preparation request.
+
+Run `npm run check:usage` when adding or retiring modules. It uses the existing Prettier parser without another dependency. This is a conservative check: fixture strings count as references, and shadowed names can hide unused bindings. The architecture and repository suites separately verify module/stylesheet reachability, references and asset usage. Keep original artwork that has an active optimized counterpart and saved-state compatibility code that still has callers.
+
+The [December 11 cleanup record](docs/repository-cleanup-20261211.md) lists the shared utilities, removed paths, verification results and existing browser-suite limitations.
+
+Studio footer, guide-library/preview, and Idea Lab index layout belong in `src/styles/responsive-layout.css`. Their previous rules were removed from the feature stylesheets. Wide indexes use two columns with actions beside their own content. Footer rows size to their contents; save status and actions have separate grid positions, and content scrolls above the footer. Viewport listeners share one animation-frame scheduler and account for the visual viewport when the keyboard opens.
 
 Story composition belongs in `src/styles/story-layout.css`; comparison pages and rubric editing belong in `src/styles/studio-pages.css`. Long notes and drafts use the shared `reading-sections.js` pager. Rubric requests use an independent cancellable controller that rejects stale responses. Guide preview and download share the single `src/features/design/guide-styles.js` stylesheet, with embedded fonts for offline use and a single-column print layout.
 
@@ -73,5 +84,15 @@ The browser uses optimized WebP artwork and `babbage-mark-small.svg`; original P
 See [the source map](docs/project-map.md), [cleanup record](docs/repository-cleanup-20261030.md), [artwork provenance](docs/asset-provenance.md), and [character guidance](docs/characters/guide.md). This is a complete cleaned repository. Extract it into a fresh folder rather than overlaying it on an older checkout, which would leave retired files behind. No deletion script is required. Historical development notes and retired artwork remain preserved in the original uploaded repository archive.
 
 For new scenes, Build sections, saved fields, ideas, or AI workflows, follow [Expanding PromptCraft](docs/expanding-promptcraft.md). It explains the reusable modules, extension points, save compatibility, and checks to run.
+
+The [December 12 menu review](docs/menu-progression-20261212.md) records menu consolidation, spacing, named next steps, direct guide actions, and responsive verification.
+
+The [Build space review](docs/build-space-20261212.md) covers the combined heading/section chooser, compact course fields, paired planning prompts, and activity editor that uses the available workspace.
+
+The [guide and scenario review](docs/guide-scenario-review-20261213.md) covers focused guide chapters, shared preview/download navigation, compact question layouts, keyboard feedback access, and the full seven-step scenario replay.
+
+The [wide-screen space review](docs/fullscreen-space-20261213.md) covers the Course Guide and Idea Lab indexes, their compact headings, nearby actions, and responsive columns.
+
+The [menu simplification review](docs/menu-simplification-20261213.md) records the single page chooser, contextual Help/Tools, relocated reset, duplicate-action filtering, and navigation save protection.
 
 The [November 18 navigation audit](docs/navigation-audit-20261118.md) records the new-user walkthrough and shared screen structure. The guided scenario's HTML guide includes its worked example, Maya's before/after experience, teaching guidance, activity, references, and any saved assessment rubric. Both routes' browser checks open actual downloaded HTML files offline and verify the embedded Canvas CSV download.

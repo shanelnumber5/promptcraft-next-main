@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node server/index.js",
-    "test": "node tests/run-unit.cjs && node tests/unit/server.test.cjs",
+    "test": "node scripts/check-source-usage.mjs && node tests/run-unit.cjs && node tests/unit/server.test.cjs",
     "test:lab": "node tests/browser/idea-lab.test.cjs",
     "test:design": "node tests/unit/design.test.cjs",
     "test:babbage": "node tests/unit/babbage.test.cjs",
@@ -19,12 +19,14 @@
     "test:browser": "node tests/browser/shared-routes.test.cjs",
     "test:screens": "node tests/browser/screen-review.test.cjs",
     "test:responsive": "node tests/browser/responsive-resize.test.cjs",
+    "test:menus": "node tests/browser/menu-navigation.test.cjs",
     "test:round-two": "node tests/browser/round-two.test.cjs",
     "format": "prettier --write index.html package.json README.md docs src server tests",
     "format:check": "prettier --check index.html package.json README.md docs src server tests",
     "test:scenario-studio": "node tests/browser/scenario-studio.test.cjs",
     "test:workspace-layout": "node tests/browser/workspace-layout.test.cjs",
-    "test:unit": "node tests/run-unit.cjs"
+    "test:unit": "node tests/run-unit.cjs",
+    "check:usage": "node scripts/check-source-usage.mjs"
   },
   "devDependencies": {
     "prettier": "3.6.2"

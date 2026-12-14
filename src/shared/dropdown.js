@@ -1,10 +1,4 @@
-import { escapeHTML as e } from './html.js';
-
-// Disclosure menus use native links/buttons and ordinary Tab order, never accordions.
-export function renderDropdown({ id, label, content, className = '' }) {
-  return `<div class="dropdown ${e(className)}" data-dropdown><button type="button" data-dropdown-toggle aria-expanded="false" aria-controls="${e(id)}">${e(label)}</button><div id="${e(id)}" class="dropdown-panel" popover="manual" hidden>${content}</div></div>`;
-}
-
+// Disclosure menus use native links/buttons and ordinary Tab order.
 export function mountDropdowns(root = document) {
   const suspended = new Map();
   const restorePage = () => {
@@ -29,11 +23,29 @@ export function mountDropdowns(root = document) {
       panel = menu.querySelector('.dropdown-panel');
     if (!panel.hidden) return;
     if (panel.id === 'site-menu-panel') {
-      panel.querySelector('.site-menu-journeys').hidden = true;
       panel.querySelector('[data-current-activity-tools]')?.remove();
+      const command = (element) =>
+        [...element.attributes]
+          .filter(({ name }) => name === 'href' || name.startsWith('data-'))
+          .map(({ name, value }) => name + '=' + value)
+          .sort()
+          .join('|') || element.textContent.trim();
+      const visibleCommands = new Set(
+        [...root.querySelectorAll('#app button, #app a')]
+          .filter(
+            (element) =>
+              element.getClientRects().length && !element.closest('[data-activity-tools]'),
+          )
+          .map(command),
+      );
       const actions = [
         ...root.querySelectorAll('#app [data-activity-tools] button, #app [data-activity-tools] a'),
-      ];
+      ].filter((action) => {
+        const key = command(action);
+        if (action.disabled || visibleCommands.has(key)) return false;
+        visibleCommands.add(key);
+        return true;
+      });
       if (actions.length) {
         const group = panel.ownerDocument.createElement('div');
         group.className = 'site-menu-group site-menu-activity';
@@ -41,7 +53,7 @@ export function mountDropdowns(root = document) {
         group.setAttribute('role', 'group');
         group.setAttribute('aria-label', 'Activity tools');
         const heading = panel.ownerDocument.createElement('strong');
-        heading.textContent = 'Activity tools';
+        heading.textContent = 'On this page';
         group.append(heading);
         for (const action of actions) {
           const proxy = action.cloneNode(true);
@@ -61,8 +73,11 @@ export function mountDropdowns(root = document) {
           });
           group.append(proxy);
         }
-        panel.append(group);
+        panel.querySelector('.site-menu-work').prepend(group);
       }
+      panel.querySelector('.site-menu-work').hidden = ![
+        ...panel.querySelectorAll('.site-menu-work a, .site-menu-work button'),
+      ].some((action) => !action.hidden);
     }
     toggle.setAttribute('aria-expanded', 'true');
     if (toggle.dataset.openLabel) toggle.textContent = toggle.dataset.openLabel;

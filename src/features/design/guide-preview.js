@@ -1,15 +1,14 @@
-import { createGuide, guideOptions, downloadGuideHTML, prepareGuideFonts } from './guide.js';
+import { createGuide, guideOptions, downloadGuideHTML } from './guide.js';
 import { showModal } from '../../shared/modal.js';
 
-export async function openGuidePreview(state, app, { onClose = null } = {}) {
+export function openGuidePreview(state, app, { onClose = null } = {}) {
   const opener = document.activeElement;
   state = structuredClone(state);
-  await prepareGuideFonts();
   const dialog = document.createElement('dialog');
   dialog.className = 'guide-preview';
   dialog.setAttribute('aria-label', 'Course Guide preview');
   dialog.innerHTML =
-    '<header class="guide-preview-toolbar"><strong>Course Guide preview</strong><button type="button" data-guide-download>Download guide</button><button type="button" data-guide-close aria-label="Close assignment guide preview">Close</button></header><nav class="guide-preview-index" aria-label="Guide sections"></nav><div class="guide-preview-section-picker"><label for="guide-section">Guide section</label><select id="guide-section" aria-controls="guide-preview-content"></select></div><iframe id="guide-preview-content" title="Your assignment guide" sandbox="allow-downloads allow-popups allow-popups-to-escape-sandbox"></iframe><footer class="guide-preview-actions"><button type="button" data-guide-back>Previous section</button><span data-guide-page aria-live="polite"></span><button type="button" data-guide-next>Next section</button></footer>';
+    '<header class="guide-preview-toolbar"><strong>Course Guide preview</strong><button type="button" data-guide-download>Download guide</button><button type="button" data-guide-close aria-label="Close assignment guide preview">Close</button></header><nav class="guide-preview-index" aria-label="Guide sections"></nav><div class="guide-preview-section-picker"><label for="guide-section">Section</label><select id="guide-section" aria-controls="guide-preview-content"></select></div><iframe id="guide-preview-content" title="Your assignment guide" sandbox="allow-downloads allow-popups allow-popups-to-escape-sandbox"></iframe><footer class="guide-preview-actions"><button type="button" data-guide-back>Back</button><span data-guide-page aria-live="polite"></span><button type="button" class="primary" data-guide-next>Next section</button></footer>';
   // Use one immutable snapshot for every preview section and the complete download.
   const html = createGuide({ ...state.design }, guideOptions(state));
   dialog
@@ -30,7 +29,7 @@ export async function openGuidePreview(state, app, { onClose = null } = {}) {
     picker.append(option);
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = option.textContent;
+    button.textContent = section.dataset.guideLabel || option.textContent;
     button.dataset.guideSection = String(index);
     button.setAttribute('aria-controls', 'guide-preview-content');
     indexNav.append(button);
@@ -53,7 +52,9 @@ export async function openGuidePreview(state, app, { onClose = null } = {}) {
       '</main></body></html>';
     dialog.querySelector('[data-guide-back]').disabled = page === 0;
     dialog.querySelector('[data-guide-next]').textContent =
-      page === sections.length - 1 ? 'Close' : 'Next section';
+      page === sections.length - 1
+        ? 'Close guide'
+        : 'Next: ' + sections[page + 1].dataset.guideLabel;
     dialog.querySelector('[data-guide-page]').textContent =
       'Section ' + (page + 1) + ' of ' + sections.length;
   }

@@ -1,13 +1,12 @@
 import { renderStudioPage } from './page-frame.js';
-import { assignmentName } from './rubric.js';
+import { assignmentName } from './rubric-model.js';
 import { aiUseOptions } from './config.js';
 import { isUncertainAnswer } from '../design/input-quality.js';
-import { findIdea } from '../idea-lab/ideas.js';
 import { teacherSetup } from '../setup/content.js';
 import { renderDirectionsEditor } from '../../shared/directions-editor.js';
 import { renderField } from '../../shared/form-fields.js';
 import { escapeHTML as e } from '../../shared/html.js';
-import { renderSectionFrame } from './section-frame.js';
+import { renderSectionFrame, renderSectionNext, renderSectionPicker } from './section-frame.js';
 import { renderCreativeCore } from './creative-view.js';
 
 const teacherField = (state, id) => {
@@ -41,7 +40,7 @@ export const buildSections = [
     id: 'start',
     title: 'Starting point',
     render: (state) =>
-      `<div class="setup-field assignment-title-field"><label for="assignment-title">Assignment title</label><input id="assignment-title" data-workspace-meta="assignmentTitle" maxlength="200" value="${e(assignmentName(state) === 'Your activity' ? '' : assignmentName(state))}" placeholder="Name your assignment"></div><fieldset class="source-kind-options"><legend>What are you bringing?</legend><div class="source-kind-options__choices">${[
+      `<div class="workspace-build-grid workspace-start-columns"><div class="workspace-start-context"><div class="setup-field assignment-title-field"><label for="assignment-title">Assignment title</label><input id="assignment-title" data-workspace-meta="assignmentTitle" maxlength="200" value="${e(assignmentName(state) === 'Your activity' ? '' : assignmentName(state))}" placeholder="Name your assignment"></div><fieldset class="source-kind-options"><legend>What are you bringing?</legend><div class="source-kind-options__choices">${[
         ['existing', 'Existing directions'],
         ['idea', 'A rough idea'],
       ]
@@ -51,37 +50,37 @@ export const buildSections = [
         )
         .join(
           '',
-        )}</div></fieldset><div data-setup-form><div class="setup-field"><label for="directions">${state.workspace.sourceKind === 'idea' ? 'Your starting idea' : 'Current directions'}</label><textarea id="directions" name="directions" rows="3">${e(state.teacher.directions)}</textarea></div></div>`,
+        )}</div></fieldset></div><div class="workspace-start-directions" data-setup-form><div class="setup-field"><label for="directions">${state.workspace.sourceKind === 'idea' ? 'Your starting idea' : 'Current directions'}</label><textarea id="directions" name="directions" rows="6">${e(state.teacher.directions)}</textarea></div></div></div>`,
   },
   {
     id: 'subject',
     title: 'Course & learners',
     render: (state) =>
-      `<div class="workspace-combined-fields workspace-course-columns"><div class="workspace-course-short" data-setup-form>${teacherField(state, 'subject')}${teacherField(state, 'learnerLevel')}${teacherField(state, 'workTime')}${teacherField(state, 'daysAvailable')}</div><div class="workspace-course-long"><div data-setup-form>${teacherField(state, 'learningGoal')}</div><div>${metaField('student-needs', 'studentNeeds', 'Learner access needs (optional; no identifying details)', state.workspace.studentNeeds)}</div></div></div>`,
+      `<div class="workspace-build-grid workspace-course-columns"><div class="workspace-course-short" data-setup-form>${teacherField(state, 'subject')}${teacherField(state, 'learnerLevel')}${teacherField(state, 'workTime')}${teacherField(state, 'daysAvailable')}</div><div class="workspace-course-long"><div data-setup-form>${teacherField(state, 'learningGoal')}</div><div>${metaField('student-needs', 'studentNeeds', 'Learner access needs (optional; no identifying details)', state.workspace.studentNeeds)}</div></div></div>`,
   },
   {
     id: 'ai-use',
     title: 'Activity requirements',
     render: (state) =>
-      `<div class="workspace-requirements" data-setup-form><p>Choose what students may use AI for. Add any disclosure, verification, or limits below.</p>${renderField({ id: 'aiUse', type: 'radio', label: 'Student AI use', help: '', options: aiUseOptions }, { aiUse: state.workspace.aiUseChoice || state.teacher.aiUse })}<label class="studio-rubric-choice"><input type="checkbox" data-rubric-preference${state.creative.rubric.requested === true ? ' checked' : ''}> Automatically draft an assessment rubric (optional)</label><div data-setup-form>${renderField({ id: 'aiUseDetails', type: 'textarea', rows: 3, label: 'AI-use instructions and limits (optional)', help: '' }, { aiUseDetails: state.teacher.aiUse })}${teacherField(state, 'mustStay')}</div></div>`,
+      `<div class="workspace-build-grid workspace-requirements" data-setup-form><div class="workspace-requirements-policy"><p>Choose what students may use AI for. Add any disclosure, verification, or limits in the notes.</p>${renderField({ id: 'aiUse', type: 'radio', label: 'Student AI use', help: '', options: aiUseOptions }, { aiUse: state.workspace.aiUseChoice || state.teacher.aiUse })}<label class="studio-rubric-choice"><input type="checkbox" data-rubric-preference${state.creative.rubric.requested === true ? ' checked' : ''}> Automatically draft an assessment rubric (optional)</label></div><div class="workspace-requirements-notes" data-setup-form>${renderField({ id: 'aiUseDetails', type: 'textarea', rows: 3, label: 'AI-use instructions and limits (optional)', help: '' }, { aiUseDetails: state.teacher.aiUse })}${teacherField(state, 'mustStay')}</div></div>`,
   },
   {
     id: 'sharing',
     title: 'Student work & sharing',
     render: (state) =>
-      `<div class="workspace-stacked-fields">${metaField('student-contribution', 'studentContribution', 'What will students share, create, decide, or investigate?', state.workspace.studentContribution, 3)}${metaField('peer-interaction', 'peerInteraction', 'How will students interact with one another’s work?', state.workspace.peerInteraction, 3)}</div>`,
+      `<div class="workspace-build-grid workspace-writing-pair">${metaField('student-contribution', 'studentContribution', 'What will students share, create, decide, or investigate?', state.workspace.studentContribution, 3)}${metaField('peer-interaction', 'peerInteraction', 'How will students interact with one another’s work?', state.workspace.peerInteraction, 3)}</div>`,
   },
   {
     id: 'intentions',
     title: 'Creative direction',
     render: (state) =>
-      `<div class="workspace-stacked-fields">${renderCreativeCore(state)}<div data-design-form>${renderField({ id: 'concern', label: 'What would you like to improve? (optional)', help: '', type: 'textarea', rows: 3 }, state.design)}</div></div>`,
+      `<div class="workspace-build-grid workspace-writing-pair">${renderCreativeCore(state)}<div data-design-form>${renderField({ id: 'concern', label: 'What would you like to improve? (optional)', help: '', type: 'textarea', rows: 3 }, state.design)}</div></div>`,
   },
   {
     id: 'presence',
     title: 'Instructor interaction',
     render: (state) =>
-      `<p class="workspace-field-help">Where could your feedback, questions, or check-ins help students learn? Consider an approach that is realistic for your workload.</p><div class="workspace-stacked-fields"><div>${metaField('instructor-plan', 'instructorPlan', 'How will you interact with students?', state.workspace.instructorPlan)}</div><div>${metaField('open-questions', 'openQuestions', 'Questions to revisit (optional)', state.workspace.openQuestions)}</div></div>`,
+      `<p class="workspace-field-help">Where could your feedback, questions, or check-ins help students learn? Consider an approach that is realistic for your workload.</p><div class="workspace-build-grid workspace-writing-pair"><div>${metaField('instructor-plan', 'instructorPlan', 'How will you interact with students?', state.workspace.instructorPlan)}</div><div>${metaField('open-questions', 'openQuestions', 'Questions to revisit (optional)', state.workspace.openQuestions)}</div></div>`,
   },
   {
     id: 'draft',
@@ -110,21 +109,20 @@ export function renderBuildPage(state, ai, pageId = 'start') {
   const hasDraft = designPage === 'draft' && state.design.revision.trim();
   const sectionIndex = buildPages.findIndex(([id]) => id === designPage);
   const previousPage = buildPages[Math.max(0, sectionIndex - 1)][0];
-  const primaryAction =
-    designPage === 'rubric'
-      ? '<button type="button" class="primary" data-workspace-panel="reason">Review my activity</button>'
-      : hasDraft
-        ? '<button type="button" class="primary" data-workspace-panel="reason">Review my activity</button>'
-        : section.compile
-          ? `<button type="button" class="primary" data-action="compile-activity"${ai.pending ? ' disabled' : ''}>Build my activity</button>`
-          : `<button type="button" class="primary" data-design-page="${nextPage}">Continue</button>`;
+  const primaryAction = hasDraft
+    ? '<button type="button" class="primary" data-workspace-panel="reason">Review my activity</button>'
+    : section.compile
+      ? `<button type="button" class="primary" data-action="compile-activity"${ai.pending ? ' disabled' : ''}>Build my activity</button>`
+      : renderSectionNext(buildPages, nextPage, 'data-design-page');
   const rebuildAction = hasDraft
     ? `<button type="button" data-action="compile-activity"${ai.pending ? ' disabled' : ''}>Rebuild with Babbage</button>`
     : '';
   const body = renderStudioPage({
-    title: designPage === 'rubric' ? assignmentName(state) + ' rubric' : title,
+    title,
     titleId: 'design-page-title',
     titleClass: 'workspace-build-title',
+    className: 'workspace-build-page',
+    headingExtra: renderSectionPicker(buildPages, designPage, 'data-design-page', 'Section'),
     step: `Build · Step ${sectionIndex + 1} of ${buildPages.length}`,
     content: fields,
     bodyClass: 'build-page-fields',
@@ -133,7 +131,9 @@ export function renderBuildPage(state, ai, pageId = 'start') {
       ? `<button type="button" data-design-page="${previousPage}">Back</button>`
       : '<button type="button" data-workspace-panel="babbage">Back</button>',
     next: primaryAction,
-    actions: `<button type="button" id="workspace-show-preview" data-workspace-view="preview">Preview activity</button>${rebuildAction}`,
+    actions: hasDraft
+      ? `<button type="button" id="workspace-show-preview" data-workspace-view="preview">Preview activity</button>${rebuildAction}`
+      : '',
     actionClass: 'workspace-view-actions',
     actionLabel: 'Design actions',
   });

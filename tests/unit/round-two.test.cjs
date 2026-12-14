@@ -56,6 +56,12 @@ const assert = require('node:assert/strict');
   );
   assert(answer.includes(wrong.resultReason) && answer.includes('is-muted'));
   assert(!renderChoices(question, '').includes('choice-result'));
+  assert(!renderChoices(question, '').includes('data-action="read-choice-feedback"'));
+  assert(
+    answer.includes('data-action="read-choice-feedback"') &&
+      answer.includes('id="choice-feedback"'),
+    'Answered questions offer a direct route to their feedback',
+  );
   for (const scene of discussionOpening.scenes.filter((item) => item.choice)) {
     assert(!sceneReady(scene, { answers: {} }), 'Every question requires a response');
     for (const option of scene.choice.options) {

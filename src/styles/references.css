@@ -8,9 +8,6 @@ html:has(dialog[open]),
 body:has(dialog[open]) {
   overflow: hidden;
 }
-.reference-label-small {
-  display: none;
-}
 .reference-dialog {
   width: min(720px, calc(100vw - 32px));
   max-width: calc(100vw - 32px);
@@ -135,12 +132,6 @@ body:has(dialog[open]) {
     padding: 6px 8px;
     min-height: 30px;
     font-size: 18px;
-  }
-  .reference-label-wide {
-    display: none;
-  }
-  .reference-label-small {
-    display: inline;
   }
   .reference-dialog {
     padding: 16px;

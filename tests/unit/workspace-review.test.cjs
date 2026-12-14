@@ -39,15 +39,6 @@ const assert = require('node:assert/strict');
   assert(radioView.includes('Let me clarify'));
   assert(radioView.includes('value="Credit two purposeful replies" checked'));
   assert(radioView.includes('data-clarification-custom="reply" hidden'));
-  const { renderConversationNotes } = await import('../../src/features/design/guide.js');
-  const noteView = renderConversationNotes(
-    'Maya: What if nobody replies?\nEducator: Use the alternative case.\n\nPixel: Who chooses?\nEducator: I do.',
-  );
-  assert.equal((noteView.match(/class="guide-decision"/g) || []).length, 2);
-  assert(noteView.includes('<strong>Your decision</strong>'));
-  assert(
-    !renderConversationNotes('Maya: <script>bad</script>\nEducator: Fine.').includes('<script>'),
-  );
   const { renderLoading } = await import('../../src/features/design/loading.js');
   const waiting = renderLoading({ stage: 'working', intent: 'revise' });
   assert(!waiting.includes('Step 2 of 4'));
@@ -346,7 +337,7 @@ const assert = require('node:assert/strict');
     '',
     'intentions',
   );
-  assert(creative.includes('workspace-stacked-fields'));
+  assert(creative.includes('workspace-writing-pair'));
   assert(
     creative.indexOf('id="creative-core"') < creative.indexOf('id="concern"'),
     'Optional improvement follows creative core',
@@ -357,7 +348,7 @@ const assert = require('node:assert/strict');
     '',
     'presence',
   );
-  assert(presence.includes('workspace-stacked-fields'));
+  assert(presence.includes('workspace-writing-pair'));
   assert(presence.indexOf('id="instructor-plan"') < presence.indexOf('id="open-questions"'));
   const explore = renderPartner(state, { pending: false, configured: true }, 'work');
   assert(
@@ -379,13 +370,18 @@ const assert = require('node:assert/strict');
     'Routine navigation is not duplicated',
   );
   assert(!options.includes('<details'), 'Options has no accordion');
+  assert(
+    !options.includes('data-action="open-references"') &&
+      options.includes('data-action="reset-workspace"'),
+    'Project tools own reset while resources stay in Help',
+  );
   const mainOptions = options
     .split('<section class="workspace-welcome-choices"')[1]
     .split('</section>')[0];
   assert.equal(
     (mainOptions.match(/data-action=/g) || []).length,
-    2,
-    'Only download and open project buttons are prominent',
+    3,
+    'Project maintenance groups download, open and reset',
   );
   assert(!options.includes('Save and leave'), 'Home is the single leave action');
   assert(

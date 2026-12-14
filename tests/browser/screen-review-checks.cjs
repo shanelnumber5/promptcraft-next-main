@@ -21,7 +21,7 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
     if (label.includes('-story-') || label.includes('-closing-')) {
       assert(
         await evaluate(
-          `(()=>{const toolbar=document.querySelector('.story-toolbar');if(!toolbar)return true;const bounds=toolbar.getBoundingClientRect();return [...toolbar.querySelectorAll('button')].every(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>=44&&r.left>=bounds.left&&r.right<=bounds.right+1&&r.top>=bounds.top&&r.bottom<=bounds.bottom+1;});})()`,
+          `(()=>{const toolbar=document.querySelector('[data-header-story-audio]:not([hidden])') || document.querySelector('.story-toolbar');if(!toolbar||!toolbar.getBoundingClientRect().height)return true;const bounds=toolbar.getBoundingClientRect();return [...toolbar.querySelectorAll('button')].filter(el=>el.getClientRects().length).every(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>=44&&r.left>=bounds.left&&r.right<=bounds.right+1&&r.top>=bounds.top&&r.bottom<=bounds.bottom+1;});})()`,
         ),
         label + ': narration controls remain visible inside the toolbar',
       );
@@ -67,7 +67,7 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
     ) {
       assert(
         await evaluate(
-          `(()=>{const nav=document.querySelector('.scene-actions').getBoundingClientRect(),audio=document.querySelector('.story-toolbar').getBoundingClientRect();return audio.height>0 && audio.top>=0 && nav.top>=0 && nav.bottom<=innerHeight+1;})()`,
+          `(()=>{const nav=document.querySelector('.scene-actions').getBoundingClientRect(),audio=(document.querySelector('[data-header-story-audio]:not([hidden])') || document.querySelector('.story-toolbar')).getBoundingClientRect();return audio.height>0 && audio.top>=0 && audio.bottom<=innerHeight+1 && nav.top>=0 && nav.bottom<=innerHeight+1;})()`,
         ),
         'Landscape keeps story audio and Back/Continue in view',
       );
@@ -199,6 +199,15 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
             document.getElementById('app').innerHTML=renderScene(discussionOpening,discussionOpening.scenes[${index}],state,${index},{className:${JSON.stringify('scene-' + scene.id + (answer ? ' answer-selected' : ''))}});
           })()`);
           await capture(`${device}-story-${index}-${stage}${answer ? '-' + answer : ''}`);
+          if (stage === 'question' && !answer && width <= 700)
+            assert(
+              await evaluate(`(() => {
+            const first = document.querySelector('.choice').getBoundingClientRect();
+            const classroom = document.querySelector('.classroom').getBoundingClientRect();
+            return first.top + 44 <= classroom.bottom;
+          })()`),
+              `${device}/${scene.id}: first answer is visible without scrolling past a duplicate title`,
+            );
         }
       }
     }
@@ -301,7 +310,9 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
       for (const page of stage === 'board' ? [0] : [0, 1, 2, 3]) {
         await evaluate(`(async()=>{
           const {renderClosing}=await import('/src/features/design/closing.js');
+          const {mountHeaderNarration}=await import('/src/shared/narration-controls.js');
           document.getElementById('app').innerHTML=renderClosing(window.screenReviewState,${JSON.stringify(stage)},${page});
+          mountHeaderNarration(document.getElementById('app'));
         })()`);
         await capture(`${device}-closing-${stage}-${page}`);
       }

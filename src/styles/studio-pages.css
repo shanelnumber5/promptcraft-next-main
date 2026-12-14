@@ -120,37 +120,6 @@
   max-height: none !important;
   overflow: visible !important;
 }
-:root:root body[data-app-view='workspace'] #app #workspace-panel .workspace-writing {
-  display: block !important;
-  width: 100% !important;
-  max-width: 760px !important;
-  margin-inline: auto !important;
-}
-:root:root
-  body[data-app-view='workspace']
-  #app
-  #workspace-panel
-  .workspace-writing
-  .directions-editor {
-  display: block !important;
-  width: 100% !important;
-  max-width: none !important;
-  min-height: 240px !important;
-  height: clamp(240px, 45dvh, 560px) !important;
-  flex: none !important;
-  overflow-y: auto !important;
-}
-:root:root
-  body[data-app-view='workspace']
-  #app
-  #workspace-panel
-  .workspace-writing
-  .directions-editor
-  > * {
-  width: auto !important;
-  max-width: none !important;
-  grid-column: auto !important;
-}
 :root:root
   body[data-app-view='workspace']
   #app
@@ -291,28 +260,6 @@
 :root:root body[data-app-view='workspace'] #app #workspace-panel .reading-section :is(ol, ul) {
   padding-left: 24px;
   margin: 8px 0;
-}
-.review-start-over {
-  margin: 0;
-  flex: none;
-}
-:root:root body[data-app-view='workspace'] #app #workspace-panel .review-start-over button {
-  position: static !important;
-  inset: auto !important;
-  display: inline-flex !important;
-  width: auto !important;
-  height: auto !important;
-  min-height: 44px;
-  min-width: 0;
-  padding: 8px 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  color: #1e2d59 !important;
-  font-size: 18px !important;
-  text-indent: 0;
-  transform: none;
-  white-space: normal;
 }
 :root:root
   body[data-app-view='workspace']

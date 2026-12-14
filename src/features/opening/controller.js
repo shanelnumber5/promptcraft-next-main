@@ -134,7 +134,12 @@ export function mountOpening(
         input.checked = input.value === choice;
         input.closest('.choice').classList.toggle('is-selected', input.checked);
       }
-      for (const selector of ['.choices > .feedback', '.scene-actions', '.save-notice']) {
+      for (const selector of [
+        '.choices > .feedback',
+        '.choices > .answer-rule',
+        '.scene-actions',
+        '.save-notice',
+      ]) {
         const existing = current.querySelector(selector);
         const replacement = incoming.querySelector(selector);
         if (existing && replacement) existing.replaceWith(replacement);
@@ -186,6 +191,13 @@ export function mountOpening(
     'click',
     (event) => {
       const action = event.target.closest('[data-action]')?.dataset.action;
+      if (action === 'read-choice-feedback') {
+        event.preventDefault();
+        const feedback = app.querySelector('#choice-feedback');
+        feedback?.focus({ preventScroll: true });
+        feedback?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        return;
+      }
       if (action === 'restart-scenario') {
         restart?.click();
         return;

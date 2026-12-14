@@ -144,153 +144,6 @@ body[data-app-view] .creative-sketch {
   border-radius: 10px;
 }
 
-/* Course Guide is a reading list, not a gallery of narrow action cards. */
-body[data-app-view] .guide-library {
-  display: flex;
-  flex-direction: column;
-  padding: 28px 32px;
-  height: auto;
-  min-height: 320px;
-  overflow: visible;
-}
-body[data-app-view] .guide-library-intro {
-  padding-bottom: 18px;
-}
-body[data-app-view] .guide-library-intro h2 {
-  margin: 0 0 6px;
-  font-size: 23px;
-  letter-spacing: -0.5px;
-}
-body[data-app-view] .guide-library-intro p {
-  margin: 0;
-  color: #405674;
-  font-size: 18px;
-}
-body[data-app-view] .guide-list {
-  border-top: 0;
-}
-body[data-app-view] .guide-entry {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 150px;
-  align-items: center;
-  gap: 28px;
-  padding: 20px 0;
-  border-bottom: 0;
-}
-body[data-app-view] .guide-entry-copy {
-  min-width: 0;
-}
-body[data-app-view] .guide-entry-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  color: #405674;
-  font-size: 18px;
-}
-body[data-app-view] .guide-entry-status {
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: #f0f3f7;
-  color: #405674;
-}
-body[data-app-view] .guide-entry-status.is-approved {
-  background: #eaf3ee;
-  color: #24553b;
-}
-body[data-app-view] .guide-entry h3 {
-  margin: 7px 0 5px;
-  font-size: 20px;
-  line-height: 1.3;
-  letter-spacing: -0.3px;
-  color: #001f5b;
-}
-body[data-app-view] .guide-entry-copy > p {
-  margin: 0;
-  color: #405674;
-  font-size: 18px;
-  line-height: 1.5;
-  max-width: 65ch;
-}
-body[data-app-view] .guide-entry-actions {
-  flex-direction: column;
-  align-items: stretch;
-}
-body[data-app-view] .guide-entry-actions button {
-  min-height: 44px;
-  padding: 8px 12px;
-  font-size: 18px;
-}
-body[data-app-view] .guide-entry-actions > a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  color: #405674;
-  font-size: 18px;
-  text-underline-offset: 3px;
-}
-body[data-app-view] .guide-library-note {
-  margin-top: auto;
-  padding-top: 16px;
-}
-body[data-app-view] .guide-library-note p {
-  margin: 0 0 4px;
-  color: #405674;
-  font-size: 18px;
-  line-height: 1.5;
-}
-body[data-app-view] .guide-library [data-guide-notice]:empty {
-  display: none;
-}
-body[data-app-view] .guide-library [data-guide-notice]:not(:empty) {
-  font-size: 18px;
-  color: #674412;
-  background: #fff8e8;
-  padding: 12px;
-  border-radius: 6px;
-}
-body[data-app-view] .guide-empty {
-  margin: auto 0;
-  max-width: 52ch;
-  padding: 24px 0;
-}
-body[data-app-view] .guide-empty h3 {
-  margin: 0 0 8px;
-  font-size: 23px;
-  color: #001f5b;
-}
-body[data-app-view] .guide-empty p {
-  margin: 0;
-  color: #405674;
-  font-size: 18px;
-}
-@media (max-width: 700px) {
-  body[data-app-view] .guide-library {
-    padding: 20px;
-  }
-  body[data-app-view] .guide-library-intro {
-    padding-bottom: 18px;
-  }
-  body[data-app-view] .guide-entry {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    padding: 20px 0;
-  }
-  body[data-app-view] .guide-entry-actions {
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px 16px;
-  }
-  body[data-app-view] .guide-entry h3 {
-    font-size: 19px;
-  }
-  body[data-app-view] .guide-library-note {
-    padding-top: 20px;
-  }
-}
-
 @media (min-width: 1000px) {
   body[data-app-view] .workspace-design--focused {
     grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
@@ -524,26 +377,6 @@ body:is(
 body[data-app-view='guide']:not([data-app-view='play']) {
   background: #faf9f5;
 }
-body[data-app-view] .course-guide-shell .info-heading h1 {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 36px;
-  font-weight: 400;
-  letter-spacing: -1px;
-}
-body[data-app-view] .course-guide-shell .guide-library {
-  padding: 28px 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-body[data-app-view] .course-guide-shell .guide-library-intro h2 {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 28px;
-  font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: -0.5px;
-}
 body[data-app-view] .info-shell .info-heading h1 {
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 36px;
@@ -623,55 +456,6 @@ body[data-app-view] .info-shell .info-art figcaption {
   }
 }
 
-body[data-app-view='guide'] .course-guide-shell {
-  max-width: 1120px;
-}
-body[data-app-view='guide'] .course-guide-shell .info-heading {
-  height: auto;
-  margin-bottom: 20px;
-}
-body[data-app-view='guide'] .course-guide-shell .guide-library {
-  min-height: 430px;
-  padding: 34px 38px;
-  border: 1px solid #b7c9de;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 14px 36px #001f5b14;
-}
-body[data-app-view='guide'] .course-guide-shell .guide-library-intro {
-  padding: 0 0 24px;
-  border-bottom: 1px solid #dce5ef;
-}
-body[data-app-view='guide'] .course-guide-shell .guide-library-intro h2 {
-  font-size: 30px;
-  margin-bottom: 8px;
-}
-body[data-app-view='guide'] .course-guide-shell .guide-list {
-  display: grid;
-  gap: 14px;
-  padding-top: 20px;
-}
-body[data-app-view='guide'] .course-guide-shell .guide-entry {
-  grid-template-columns: minmax(0, 1fr) 170px;
-  gap: 32px;
-  padding: 22px 24px;
-  border: 1px solid #b7c9de;
-
-  border-radius: 10px;
-  background: #f6f9fc;
-}
-body[data-app-view='guide'] .course-guide-shell .guide-entry h3 {
-  font-size: 23px;
-}
-body[data-app-view='guide'] .course-guide-shell .guide-entry-actions {
-  gap: 10px;
-}
-body[data-app-view='guide'] .course-guide-shell .guide-entry-actions button {
-  min-height: 48px;
-}
-body[data-app-view='guide'] .course-guide-shell .guide-library-note {
-  padding-top: 22px;
-}
 @media (min-width: 701px) and (max-width: 1000px) {
   body[data-app-view] .info-shell .info-book {
     grid-template-columns: 160px minmax(0, 1fr);
@@ -682,15 +466,6 @@ body[data-app-view='guide'] .course-guide-shell .guide-library-note {
   }
 }
 @media (max-width: 700px) {
-  body[data-app-view] .course-guide-shell .info-heading h1 {
-    font-size: 30px;
-  }
-  body[data-app-view] .course-guide-shell .guide-library {
-    padding: 22px 0;
-  }
-  body[data-app-view] .course-guide-shell .guide-library-intro h2 {
-    font-size: 26px;
-  }
   body[data-app-view] .info-shell .info-heading h1 {
     font-size: 30px;
   }

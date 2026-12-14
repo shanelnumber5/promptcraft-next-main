@@ -152,9 +152,11 @@ module.exports = async ({ send, evaluate, waitFor, shot, key }) => {
       await shot(label + '-1440');
       assert(
         await evaluate(
-          `(()=>{const board=document.querySelector('.board-screen'),heading=board.querySelector('.board-heading').getBoundingClientRect(),bounds=board.getBoundingClientRect();return !['auto','scroll'].includes(getComputedStyle(board).overflowY) && board.scrollHeight<=board.clientHeight+1 && Math.abs((heading.left+heading.right)-(bounds.left+bounds.right))<2;})()`,
+          `(()=>{const board=document.querySelector('.board-screen'),prompt=board.querySelector('.choices legend'),heading=(prompt||board.querySelector('.board-heading')).getBoundingClientRect(),bounds=board.getBoundingClientRect();return !['auto','scroll'].includes(getComputedStyle(board).overflowY) && board.scrollHeight<=board.clientHeight+1 && (prompt ? heading.left>=bounds.left && heading.right<=bounds.right : Math.abs((heading.left+heading.right)-(bounds.left+bounds.right))<2);})()`,
         ),
-        label + ': centered board without overflow ' + JSON.stringify(boardMetrics),
+        label +
+          ': readable question or centered board without overflow ' +
+          JSON.stringify(boardMetrics),
       );
     }
     if (label === 'wrong-answer')
@@ -173,7 +175,7 @@ module.exports = async ({ send, evaluate, waitFor, shot, key }) => {
   }
   // A standalone guide uses the same clean stylesheet in preview and print.
   await evaluate(
-    `(async()=>{const {readWorkspace}=await import('/src/features/workspace/storage.js');const {createGuide,guideOptions,prepareGuideFonts}=await import('/src/features/design/guide.js');const {scenarioGuideSections}=await import('/src/features/opening/guide-content.js');await prepareGuideFonts();const state=readWorkspace().state;state.experience='scenario';window.roundTwoGuide=createGuide(state.design,{...guideOptions(state),scenarioSections:scenarioGuideSections()});})()`,
+    `(async()=>{const {readWorkspace}=await import('/src/features/workspace/storage.js');const {createGuide,guideOptions}=await import('/src/features/design/guide.js');const {scenarioGuideSections}=await import('/src/features/opening/guide-content.js');const state=readWorkspace().state;state.experience='scenario';window.roundTwoGuide=createGuide(state.design,{...guideOptions(state),scenarioSections:scenarioGuideSections()});})()`,
   );
   const guide = await evaluate('window.roundTwoGuide');
   fs.writeFileSync(path.join(process.env.PC_BROWSER_OUTPUT, 'round-two-course-guide.html'), guide);
@@ -240,12 +242,14 @@ module.exports = async ({ send, evaluate, waitFor, shot, key }) => {
     );
     await shot('guide-rubric-' + width);
   }
-  // Confirm reset is present in Review and the Menu and cancellation preserves data.
+  // Reset belongs to Project tools; cancellation must preserve the current project.
   await size(1440, 900);
   await go('workspace');
   await click('[data-workspace-panel=reason]');
   const before = await evaluate('localStorage.getItem("promptcraft_assignment_workspace_v1")');
-  await click('.review-start-over [data-action=reset-workspace]');
+  await click('#site-menu-toggle');
+  await click('#site-menu-panel [data-site-project-tools]');
+  await click('#workspace-panel [data-action=reset-workspace]');
   await waitFor('!!document.querySelector(".restart-dialog[open]")');
   await key('Escape', 'Escape', 27);
   await waitFor('!document.querySelector(".restart-dialog")');
@@ -253,18 +257,24 @@ module.exports = async ({ send, evaluate, waitFor, shot, key }) => {
     await evaluate('localStorage.getItem("promptcraft_assignment_workspace_v1")'),
     before,
   );
-  assert(await evaluate('!document.querySelector("[data-action=restart-module]").hidden'));
+  assert(await evaluate('document.querySelector("[data-action=restart-module]").hidden'));
   for (const [width, height] of [
     [390, 844],
     [320, 568],
   ]) {
     await size(width, height);
+    await click('.studio-back [data-workspace-view=work]');
     await click('[data-review-page=checks]');
+    await click('#site-menu-toggle');
+    await click('#site-menu-panel [data-site-project-tools]');
+    await evaluate(
+      'document.querySelector("#workspace-panel [data-action=reset-workspace]").scrollIntoView({block:"center"})',
+    );
     assert(
       await evaluate(
-        `(()=>{const r=document.querySelector('.review-start-over button').getBoundingClientRect();return r.width>=70&&r.height>=44&&r.left>=0&&r.right<=innerWidth;})()`,
+        `(()=>{const r=document.querySelector('#workspace-panel [data-action=reset-workspace]').getBoundingClientRect();return r.width>=70&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight;})()`,
       ),
-      'Start over remains a visible text link on phones',
+      'Project tools keep reset reachable on phones',
     );
     await shot('review-checks-' + width);
   }
