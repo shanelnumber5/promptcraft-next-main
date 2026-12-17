@@ -159,7 +159,7 @@ const assert = require('node:assert/strict');
   );
   const guide = createGuide(state.design, guideOptions(state));
   assert(guide.includes('<h1>Staffing Decision</h1>') && guide.includes('<ul>'));
-  assert(guide.includes('data:font/ttf;base64,'), 'Standalone fonts require no network request');
+  assert(guide.includes('data:font/woff2;base64,'), 'Standalone fonts require no network request');
   assert(guide.includes('<span class="guide-status">Draft</span>'));
   assert(
     guide.includes('Decision evidence') && guide.includes('<table'),

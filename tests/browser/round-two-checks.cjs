@@ -180,7 +180,7 @@ module.exports = async ({ send, evaluate, waitFor, shot, key }) => {
   const guide = await evaluate('window.roundTwoGuide');
   fs.writeFileSync(path.join(process.env.PC_BROWSER_OUTPUT, 'round-two-course-guide.html'), guide);
   assert(
-    guide.includes('data:font/ttf;base64,') &&
+    guide.includes('data:font/woff2;base64,') &&
       !guide.includes(':root:root') &&
       (guide.match(/<style>/g) || []).length === 1,
   );

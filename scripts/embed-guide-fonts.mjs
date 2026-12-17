@@ -1,9 +1,9 @@
 import fs from 'node:fs/promises';
 
 const fonts = await Promise.all(
-  ['fraunces.ttf', 'manrope.ttf'].map(async (name) => {
+  ['fraunces.woff2', 'manrope.woff2'].map(async (name) => {
     const bytes = await fs.readFile(new URL('../assets/fonts/' + name, import.meta.url));
-    return 'data:font/ttf;base64,' + bytes.toString('base64');
+    return 'data:font/woff2;base64,' + bytes.toString('base64');
   }),
 );
 await fs.writeFile(

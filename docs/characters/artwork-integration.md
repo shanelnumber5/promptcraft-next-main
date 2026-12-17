@@ -2,22 +2,24 @@
 
 The October 20 guide supersedes earlier artwork descriptions. The supplied realistic portraits were inspected individually before use. The active catalog is `src/shared/character-art.js`; it separates the two identities and keeps the actual supplied filenames.
 
-| Character | Available file | Visually observed use |
-| --- | --- | --- |
-| Maya | `maya_neutral.png` | Calm, attentive listening |
-| Maya | `maya_explaining.png` | Direct explanation, open hand gesture |
-| Maya | `maya_friendly.png` | Open, welcoming stance and subtle smile |
-| Maya | `maya_skeptical.png` | Questioning expression |
-| Pixel | `pixel_neutral.png` | Attentive, composed guide |
-| Pixel | `pixel_explaining.png` | Explaining, open hand gesture |
-| Pixel | `pixel_thoughtful.png` | Reflective, hand at chin |
-| Pixel | `pixel_warm.png` | Warm, composed welcome |
-| Pixel | `pixel_confident.png` | Assured explanation, inviting gesture |
-| Pixel | `pixel_pleasant.png` | Warm smile and open welcome |
-| Pixel | `pixel_skeptical.png` | Questioning an assumption |
-| Pixel | `pixel_frustrated.png` | Concerned expression |
-| Pixel | `pixel_surprised.png` | Curious surprise |
-| Pixel | `pixel_amused.png` | Friendly humor |
+December 17, 2026: the application retains only optimized `.webp` copies of the source filenames below. All twenty alpha channels were verified to match the source PNGs exactly before removing the duplicate working-tree PNGs; originals remain recoverable in Git. Browser checks now decode the active WebP portraits and verify transparent edges, visible pixels and consistent head/foot placement directly.
+
+| Character | Available file         | Visually observed use                   |
+| --------- | ---------------------- | --------------------------------------- |
+| Maya      | `maya_neutral.png`     | Calm, attentive listening               |
+| Maya      | `maya_explaining.png`  | Direct explanation, open hand gesture   |
+| Maya      | `maya_friendly.png`    | Open, welcoming stance and subtle smile |
+| Maya      | `maya_skeptical.png`   | Questioning expression                  |
+| Pixel     | `pixel_neutral.png`    | Attentive, composed guide               |
+| Pixel     | `pixel_explaining.png` | Explaining, open hand gesture           |
+| Pixel     | `pixel_thoughtful.png` | Reflective, hand at chin                |
+| Pixel     | `pixel_warm.png`       | Warm, composed welcome                  |
+| Pixel     | `pixel_confident.png`  | Assured explanation, inviting gesture   |
+| Pixel     | `pixel_pleasant.png`   | Warm smile and open welcome             |
+| Pixel     | `pixel_skeptical.png`  | Questioning an assumption               |
+| Pixel     | `pixel_frustrated.png` | Concerned expression                    |
+| Pixel     | `pixel_surprised.png`  | Curious surprise                        |
+| Pixel     | `pixel_amused.png`     | Friendly humor                          |
 
 These files have the specified 832 × 1177 PNG canvases. The image-format check verifies transparent outer edges and visible character pixels. Maya retains the ponytail, striped turtleneck, tied denim shirt, and beige pants. Pixel retains her layered hair, glasses, gray blazer, blue shirt, and jeans. No images were generated, repainted, renamed, mirrored, or reassigned.
 
@@ -37,11 +39,9 @@ The owner approved waist-up presentation for narrative sections and main menus. 
 
 The QR code now sits beside the introduction, separate from the full-width character area below. The display framing gives each character room for their gesture while preserving the common menu height. Home uses Pixel’s pleasant pose and Maya’s explaining pose. In the scripted scenario Pixel is confident when explaining, skeptical when testing an assumption, thoughtful when considering the peer question, and pleasant at the transfer/closing. Maya uses skepticism for the authored account of a repetitive forum and a friendly pose when describing the useful exchange. These authored choices do not infer emotion from educator answers or live AI text. Unmatched surprised, concerned, or amused poses remain available without being forced into unsuitable dialogue.
 
-
 ## Expanded topic screens
 
 How to Play, About PromptCraft, Meet the Characters, and Privacy & Progress now provide practical explanations in short, separate topics. Desktop artwork has a wider column. The supplied engine, now displayed as `assets/people/babbage-engine-repaired.png`, replaces the earlier photograph; a display frame removes excess canvas margins while preserving the machinery. Menu heights and saved progress remain unchanged.
-
 
 ## Maya and Pixel draft dialogue
 

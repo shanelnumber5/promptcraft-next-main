@@ -61,6 +61,7 @@ module.exports = async ({
     });
     await send('Page.navigate', { url: 'http://127.0.0.1:8783/?view=home' });
     await waitFor('document.readyState==="complete"');
+    if (device === 'desktop') await require('./asset-checks.cjs')(evaluate);
     await evaluate(`(async()=>{
       const {freshWorkspace,saveWorkspace}=await import('/src/features/workspace/storage.js');
       const {reviewFingerprint}=await import('/src/features/workspace/review-ai.js');

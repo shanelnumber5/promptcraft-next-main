@@ -12,7 +12,7 @@ const mime = {
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
-  '.ttf': 'font/ttf',
+  '.woff2': 'font/woff2',
 };
 
 class HttpError extends Error {

@@ -11,13 +11,18 @@ const http = require('node:http');
       '/',
       '/src/app/app.js',
       '/src/styles/base.css',
-      '/assets/backgrounds/classroom.png',
       '/assets/backgrounds/classroom.webp',
       '/assets/brand/babbage-mark-small.svg',
     ]) {
       const response = await fetch(base + file);
       assert.equal(response.status, 200, file);
       assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    }
+    for (const name of ['fraunces', 'manrope']) {
+      const response = await fetch(`${base}/assets/fonts/${name}.woff2`);
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('content-type'), 'font/woff2');
+      assert.equal(Buffer.from(await response.arrayBuffer()).toString('ascii', 0, 4), 'wOF2');
     }
     const head = await fetch(base, { method: 'HEAD' });
     assert.equal(head.status, 200);

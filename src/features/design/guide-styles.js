@@ -1,6 +1,6 @@
 // One stylesheet for exported HTML, preview, and print. Fonts are embedded offline.
 export const guideFontStyles = ([fraunces, manrope]) =>
-  `@font-face{font-family:Fraunces;src:url('${fraunces}') format('truetype');font-weight:100 900;font-display:swap}@font-face{font-family:Manrope;src:url('${manrope}') format('truetype');font-weight:200 800;font-display:swap}`;
+  `@font-face{font-family:Fraunces;src:url('${fraunces}') format('woff2');font-weight:100 900;font-display:swap}@font-face{font-family:Manrope;src:url('${manrope}') format('woff2');font-weight:200 800;font-display:swap}`;
 export const guideStyles = `
 *{box-sizing:border-box}
 html{scroll-behavior:auto}

@@ -161,6 +161,14 @@ module.exports = async ({ send, evaluate, waitFor, shot, key, keyboardReach, sce
   );
   await send('Page.navigate', { url: pathToFileURL(file).href });
   await waitFor('document.readyState==="complete" && !!document.querySelector(".toc")');
+  assert.deepEqual(
+    await evaluate(`Promise.all(['Fraunces', 'Manrope'].map(async family => {
+      const faces = await document.fonts.load('700 24px ' + family);
+      return faces.length > 0 && faces.every(face => face.status === 'loaded');
+    }))`),
+    [true, true],
+    'Both embedded WOFF2 fonts load in the downloaded offline guide',
+  );
   assert(
     await evaluate(
       `[...document.querySelectorAll('.guide-section-navigation a')].every(link => !!document.getElementById(link.hash.slice(1)))`,
