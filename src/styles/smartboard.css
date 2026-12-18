@@ -1,0 +1,165 @@
+/* The board uses the paper texture and display type from the rest of the activity. */
+.guided-classroom {
+  --paper: #fffaf0;
+  --paper-grain: url('../../assets/living-painting/paper-grain.svg');
+  --board-curve: 34px 16px 42px 18px / 22px 36px 24px 40px;
+}
+
+.focused-scene .guided-board:not(.guided-speech),
+.focus--dialogue .guided-backdrop {
+  background: var(--paper-grain), var(--paper);
+  border: 0;
+  border-radius: var(--board-curve);
+  box-shadow:
+    0 12px 30px #0c1f3952,
+    0 4px 0 #dfd1b8;
+  color: var(--guided-ink);
+}
+
+.focused-scene .guided-board:not(.guided-speech) {
+  padding: 0;
+  overflow: hidden;
+}
+
+.focused-scene .guided-board:not(.guided-speech) .guided-board-content {
+  border-radius: inherit;
+  background: transparent;
+}
+
+@media (width < 1000px), (height < 551px) {
+  .focus--dialogue .guided-stage .guided-cast {
+    background: var(--paper-grain), var(--paper);
+    border: 0;
+    border-radius: var(--board-curve);
+  }
+  .focus--dialogue .guided-backdrop {
+    box-shadow: none;
+    background: transparent;
+  }
+}
+
+body[data-app-view]
+  #app
+  .guided-stage
+  :is(.guided-backdrop, .guided-board:not(.guided-speech))
+  .guided-board-heading {
+  border: 0;
+  padding-bottom: 0;
+  margin-bottom: clamp(12px, 2vh, 24px);
+}
+
+body[data-app-view]
+  #app
+  .guided-stage
+  :is(.guided-backdrop, .guided-board:not(.guided-speech))
+  .guided-board-heading::after {
+  content: '';
+  display: block;
+  margin-top: 12px;
+  width: min(42%, 210px);
+  height: 7px;
+  background: #d99123;
+  clip-path: polygon(0 32%, 27% 9%, 73% 0, 100% 32%, 90% 44%, 98% 54%, 42% 74%, 1% 100%);
+}
+
+body[data-app-view] #app .guided-stage :is(.guided-backdrop, .guided-board:not(.guided-speech)) h2,
+body[data-app-view] #app .guided-stage .guided-board .choices legend {
+  font-family: Fraunces, Georgia, serif !important;
+  font-weight: 650;
+  line-height: 1.15;
+  text-wrap: pretty;
+}
+
+body[data-app-view] #app .guided-stage .guided-board .choices legend {
+  font-size: clamp(23px, 2.1vw, 32px) !important;
+}
+
+body[data-app-view] #app .guided-stage .guided-board-material .service-flow li {
+  position: relative;
+  isolation: isolate;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none;
+  --wash: #d2e5ec;
+}
+body[data-app-view] #app .guided-stage .service-flow li:nth-child(2) {
+  --wash: #f5dfae;
+}
+body[data-app-view] #app .guided-stage .service-flow li:nth-child(3) {
+  --wash: #d5e6d7;
+}
+
+.guided-board-material .service-flow li::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    var(--paper-grain), radial-gradient(ellipse at 40% 40%, var(--wash) 35%, transparent 94%);
+  border-radius: 18% 38% 22% 30% / 30% 21% 38% 24%;
+}
+
+body[data-app-view] #app .guided-stage .service-flow li > strong {
+  font-family: Fraunces, Georgia, serif !important;
+  color: var(--guided-ink);
+}
+
+body[data-app-view] #app .guided-stage .board-note {
+  border: 0 !important;
+  font-style: italic;
+  color: #354762;
+}
+
+body[data-app-view] #app .guided-stage .guided-board .choices .choice {
+  border: 1px solid #b3bec6 !important;
+  border-radius: 18px 12px 22px 14px !important;
+  background: #ffffffad !important;
+}
+body[data-app-view] #app .guided-stage .guided-board .choices .choice:hover {
+  background: #edf4f7 !important;
+}
+body[data-app-view] #app .guided-stage .guided-board .choices .choice.is-selected {
+  border-color: #244c7d !important;
+  background: #deedf5 !important;
+  box-shadow: inset 0 0 0 1px #244c7d !important;
+}
+
+@media (max-width: 540px) {
+  body[data-app-view] #app .guided-stage .service-flow li:has(.lemonade-visual) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 10px;
+    padding: 14px 18px;
+  }
+  .guided-board-material .service-flow li .lemonade-visual {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    width: 22vw;
+    height: 16vw;
+  }
+  .guided-board-material .service-flow li > span:last-child {
+    grid-column: 1 / -1;
+  }
+  .guided-classroom {
+    --board-curve: 18px 10px 22px 12px;
+  }
+  .guided-board-material.has-stand {
+    grid-template-columns: 1fr;
+  }
+  .guided-board-material .board-stand-visual {
+    width: min(55%, 180px);
+  }
+}
+
+@media (min-width: 1000px) and (min-height: 551px) {
+  .focused-scene
+    .guided-board:not(.guided-speech)
+    .guided-board-content:has(.board-quote, .board-text) {
+    align-content: safe center;
+    padding-inline: clamp(32px, 4vw, 68px);
+  }
+  body[data-app-view] #app .guided-stage .guided-board-material :is(.board-quote, .board-text) {
+    font-size: clamp(22px, 1.85vw, 30px) !important;
+    line-height: 1.5;
+  }
+}

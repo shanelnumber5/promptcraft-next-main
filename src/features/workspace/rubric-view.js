@@ -21,8 +21,11 @@ export function renderRubricTable(rubric) {
 
 export function renderRubric(state, pending = false, { page = 0 } = {}) {
   const rubric = rubricForState(state);
-  const updating = pending;
-  return `<section class="rubric-builder"><div class="rubric-introduction"><p>Rubric for <strong>${e(assignmentName(state))}</strong>. Review the descriptors and adjust them for your students.</p><button type="button" class="text-link" data-action="rubric-edit-criteria">Customize criteria</button></div><p data-rubric-notice role="status">${!state.design.revision.trim() ? 'Build your activity first. Its rubric will be created automatically.' : updating ? 'Updating rubric…' : ''}</p>${rubric.rows.length ? renderRubricEditor(rubric, page) : ''}</section>`;
+  const retry =
+    !pending &&
+    state.design.revision.trim() &&
+    (!rubric.rows.length || rubric.basis !== state.design.revision);
+  return `<section class="rubric-builder"><div class="rubric-introduction"><p>Rubric for <strong>${e(assignmentName(state))}</strong>. Edit the criteria and scoring levels below.</p><button type="button" class="text-link" data-action="rubric-edit-criteria">Customize criteria</button></div><p data-rubric-notice role="status">${!state.design.revision.trim() ? 'Build your activity first. Its rubric will be created automatically.' : ''}</p>${retry ? '<button type="button" data-action="generate-rubric">Retry rubric</button>' : ''}${rubric.rows.length ? renderRubricEditor(rubric, page) : ''}</section>`;
 }
 
 export function renderRubricEditor(rubric, page = 0) {

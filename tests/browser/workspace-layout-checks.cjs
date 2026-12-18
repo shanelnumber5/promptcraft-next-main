@@ -36,6 +36,8 @@ module.exports = async ({
       if (scenes[index].answer) {
         await choose('[data-action=reveal-question]');
         await choose('input[value="' + scenes[index].answer + '"]');
+        await choose('[data-action=next]');
+        await choose('[data-action=next]');
       }
       if (index < scenes.length - 1) await choose('[data-action=next]');
     }
@@ -61,7 +63,6 @@ module.exports = async ({
     });
     await send('Page.navigate', { url: 'http://127.0.0.1:8783/?view=home' });
     await waitFor('document.readyState==="complete"');
-    if (device === 'desktop') await require('./asset-checks.cjs')(evaluate);
     await evaluate(`(async()=>{
       const {freshWorkspace,saveWorkspace}=await import('/src/features/workspace/storage.js');
       const {reviewFingerprint}=await import('/src/features/workspace/review-ai.js');
@@ -78,6 +79,7 @@ module.exports = async ({
       url: 'http://127.0.0.1:8783/?view=' + (scenarioMode ? 'scenario' : 'workspace'),
     });
     await waitFor('!!document.querySelector(".workspace-section-sidebar")');
+    if (device === 'desktop') await require('./asset-checks.cjs')(evaluate);
     const sidebar = await evaluate(
       '[...document.querySelectorAll(".workspace-section-sidebar button")].map(el=>el.dataset.designPage)',
     );
@@ -135,6 +137,22 @@ module.exports = async ({
           `${label}: stable gold bar ${property} (${bars[0][property]} vs ${desktopFooter[property]})`,
         );
     };
+    await evaluate(`(() => {
+      const fields = document.querySelector('.build-page-fields');
+      window.buildInputs = [document.querySelector('#directions'), document.querySelector('#revision')];
+      fields.scrollTop = 0;
+    })()`);
+    await waitFor('document.querySelector("#workspace-section-picker").value === "start"');
+    await evaluate(`(() => {
+      const fields = document.querySelector('.build-page-fields');
+      const middle = fields.querySelector('[data-build-section=sharing]');
+      fields.scrollTop += middle.getBoundingClientRect().top - fields.getBoundingClientRect().top;
+    })()`);
+    await waitFor('document.querySelector("#workspace-section-picker").value === "sharing"');
+    assert(
+      await evaluate(`document.querySelector('.studio-next button').dataset.designPage === 'intentions' &&
+      document.querySelector('.studio-back button').dataset.designPage === 'ai-use'`),
+    );
     for (const page of sidebar) {
       await choose(`[data-design-page="${page}"]`);
       if (page === 'ai-use')
@@ -221,7 +239,7 @@ module.exports = async ({
           const fields = document.querySelector('.build-page-fields');
           const boxes = ['subject', 'learnerLevel', 'workTime', 'daysAvailable'].map(id => document.getElementById(id).getBoundingClientRect());
           return boxes[1].left >= boxes[0].right && boxes[2].top > boxes[0].bottom
-            && fields.scrollHeight <= fields.clientHeight + 1;
+            && boxes[3].bottom <= fields.getBoundingClientRect().bottom + 1;
         })()`),
             'All course fields fit without scrolling at a normal desktop size',
           );
@@ -229,10 +247,11 @@ module.exports = async ({
           assert(
             await evaluate(`(() => {
           const fields = document.querySelector('.build-page-fields');
-          const style = getComputedStyle(fields);
+          const draft = fields.querySelector('[data-build-section="draft"]');
+          const style = getComputedStyle(draft);
           const editor = document.getElementById('revision').getBoundingClientRect();
-          const availableWidth = fields.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-          return editor.width >= availableWidth - 1 && fields.scrollHeight <= fields.clientHeight + 1;
+          const availableWidth = draft.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+          return editor.width >= availableWidth - 1 && editor.top < fields.getBoundingClientRect().bottom && editor.height >= 160;
         })()`),
             'The draft uses the available width and height without a second scrollbar',
           );
@@ -270,6 +289,15 @@ module.exports = async ({
         `${device}/${page}: Fraunces task headings`,
       );
       await accessibleScreen(`${device}/${page}`);
+      assert(
+        await evaluate(`(() => {
+        const fields = document.querySelector('.build-page-fields');
+        const section = fields.querySelector('[data-build-section="${page}"]');
+        return Math.abs(section.getBoundingClientRect().top - fields.getBoundingClientRect().top) < 3 &&
+          window.buildInputs.every(input => input.isConnected);
+      })()`),
+        device + '/' + page + ': navigation scrolls the existing form',
+      );
       await shot(`layout-${device}-build-${page}`);
     }
     if (device === 'desktop') {
@@ -366,7 +394,7 @@ module.exports = async ({
     await sameFooter(`${device}/options`);
     await shot(`layout-${device}-options`);
     console.log(
-      `${device} PASS: seven Build pages, four Review pages, Explore, keyboard focus, footer placement, rendered contrast. Mocked service only.`,
+      `${device} PASS: continuous Build form, four Review pages, Explore, keyboard focus, footer placement, rendered contrast. Mocked service only.`,
     );
   }
   await require('./guide-download-checks.cjs')({

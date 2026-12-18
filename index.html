@@ -1,103 +1,125 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PromptCraft | Give the discussion a job</title>
-    <link rel="icon" href="favicon.ico" />
-    <link rel="stylesheet" href="src/styles/styles.css?v=20261202-keyword-1" />
-  </head>
-  <body>
-    <a class="skip-link" href="#scene-title">Skip to the activity</a>
-    <header class="app-header">
-      <a class="brand" href="?view=home" aria-label="PromptCraft Home">
-        <img src="assets/brand/babbage-mark-small.svg" alt="" /><span
-          ><strong>Prompt<span>Craft</span></strong
-          ><small>The Prompt Lab · Great Falls College MSU</small></span
+  <meta charset="utf-8" /><meta
+    http-equiv="Content-Security-Policy"
+    content="connect-src 'self'; form-action 'none'; object-src 'none'"
+  /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    PromptCraft · Living painting</title
+  ><link rel="stylesheet" href="src/features/painting/painting.css" />
+  <script type="module" src="src/features/painting/bootstrap.js"></script>
+  <a class="skip" href="#main-links">Skip to navigation</a>
+  <div class="world" aria-hidden="true">
+    <canvas id="water-scene" aria-hidden="true"></canvas>
+    <div class="layer color"><img src="assets/living-painting/painting.webp" alt="" /></div>
+    <div class="layer white"><img src="assets/living-painting/relief.webp" alt="" /></div>
+  </div>
+  <header id="top">
+    <a class="brand" href="#top">PromptCraft</a
+    ><a class="utility" href="#about">About & how to play</a>
+  </header>
+  <button class="phone-reveal" aria-pressed="false">Reveal white</button>
+  <main>
+    <section class="home">
+      <div class="welcome">
+        <h1>What else could teaching be?</h1>
+        <p
+          id="main-links"
+          tabindex="-1"
+          style="
+            font:
+              italic 34px Georgia,
+              serif;
+            margin: 0;
+          "
         >
-      </a>
-      <div class="header-actions">
-        <div class="dropdown site-menu" data-dropdown>
-          <button
-            type="button"
-            id="site-menu-toggle"
-            data-open-label="Close"
-            data-closed-label="Help"
-            data-dropdown-toggle
-            aria-expanded="false"
-            aria-controls="site-menu-panel"
-          >
-            Help
-          </button>
-          <nav
-            id="site-menu-panel"
-            class="dropdown-panel info-nav"
-            popover="manual"
-            aria-label="PromptCraft menu"
-            hidden
-          >
-            <div class="site-menu-work">
-              <div
-                class="site-menu-group site-menu-project"
-                role="group"
-                aria-label="Your work and tools"
-              >
-                <strong>Your project</strong>
-                <a href="?view=scenario" class="site-return-activity" hidden
-                  >Return to saved activity</a
-                >
-                <button type="button" data-site-project-tools hidden>Project tools</button>
-                <button type="button" class="restart-module" data-action="restart-module">
-                  Start over
-                </button>
-              </div>
-            </div>
-            <div
-              class="site-menu-group site-menu-information"
-              role="group"
-              aria-label="Help and information"
-            >
-              <strong>Help &amp; resources</strong>
-              <a href="?view=how-to-play">How to Play</a>
-              <a href="?view=about" data-help-secondary>About PromptCraft</a>
-              <a href="?view=babbage" data-help-secondary>Meet the Characters</a>
-              <a href="?view=privacy" data-help-secondary>Privacy &amp; Progress</a>
-              <button type="button" data-action="open-references" aria-label="Sources and samples">
-                Sources &amp; samples
-              </button>
-            </div>
-          </nav>
-        </div>
+          Scroll to explore
+        </p>
       </div>
-      <div data-header-story-audio hidden></div>
-      <div class="public-page-chooser">
-        <label class="sr-only" for="public-page">PromptCraft page</label>
-        <select id="public-page">
-          <option value="" disabled>Go to…</option>
-          <option value="play&amp;story=1">Guided Scenario</option>
-          <option value="workspace">Creative Workspace</option>
-          <option value="lab">Babbage’s Idea Lab</option>
-          <option value="guide">Course Guide</option>
-        </select>
+    </section>
+    <section class="section" id="scenario" aria-labelledby="scenario-title">
+      <div class="reading">
+        <h2 id="scenario-title">Guided Scenario</h2>
+        <p>
+          Meet Maya and Pixel. Try a teaching challenge, see how students respond, and consider what
+          you would change.
+        </p>
+        <button class="action" data-open="scenario">Open the Guided Scenario</button>
       </div>
-    </header>
-    <main id="app"></main>
-    <footer class="app-footer">
-      <img
-        class="footer-college"
-        src="assets/brand/gfc-river-otters.png"
-        alt="Great Falls College Montana State University, River Otters"
-        width="1131"
-        height="286"
-        decoding="async"
-      />
-      <span class="app-footer-disclosure"
-        >Asking Babbage sends assignment details to Chat MT AI</span
-      >
-    </footer>
-    <noscript
-      >This prototype needs JavaScript. Your existing PromptCraft project is unchanged.</noscript
-    >
-    <script type="module" src="src/app/entry.js?v=20261202-keyword-1"></script>
-  </body>
+    </section>
+    <section class="section" id="workspace" aria-labelledby="workspace-title">
+      <div class="reading">
+        <h2 id="workspace-title">Workshop</h2>
+        <p>
+          Bring a familiar assignment or a rough idea. Explore possibilities, shape the activity,
+          and decide what fits your learners.
+        </p>
+        <button class="action" data-open="workspace">Open Workshop</button>
+      </div>
+    </section>
+    <section class="section" id="lab" aria-labelledby="lab-title">
+      <div class="reading">
+        <h2 id="lab-title">Babbage’s Idea Lab</h2>
+        <p>
+          Find a starting point that asks students to do something with one another’s ideas. Adapt
+          it to your course.
+        </p>
+        <button class="action" data-open="lab">Browse ideas</button>
+      </div>
+    </section>
+    <section class="section" id="guide" aria-labelledby="guide-title">
+      <div class="reading">
+        <h2 id="guide-title">Course Guide</h2>
+        <p>
+          Keep the activity you shaped, the choices behind it, and the changes you want to make
+          next.
+        </p>
+        <button class="action" data-open="guide">Open Course Guide</button>
+      </div>
+    </section>
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="reading">
+        <h2 id="about-title">About & how to play</h2>
+        <p>
+          Try another approach to an online activity. See how PromptCraft works, then choose where
+          to start.
+        </p>
+        <button class="action" data-open="info">About &amp; how to play</button>
+      </div>
+    </section>
+  </main>
+  <nav class="section-controls" aria-label="Section navigation" hidden>
+    <a class="nav-home" href="#top">PromptCraft</a
+    ><button class="nav-toggle" aria-expanded="false" aria-controls="sticky-links">Sections</button>
+    <div id="sticky-links">
+      <a href="#scenario">Guided Scenario</a><a href="#workspace">Workshop</a
+      ><a href="#lab">Idea Lab</a><a href="#guide">Course Guide</a
+      ><a href="#about">About & how to play</a>
+    </div>
+  </nav>
+  <div
+    class="flight"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Circuit landscape"
+    tabindex="-1"
+    hidden
+  >
+    <canvas aria-hidden="true"></canvas><button class="flight-home">Return to the painting</button>
+    <div class="arrival">
+      <h2></h2>
+      <p></p>
+      <button>Continue into PromptCraft</button>
+    </div>
+    <p class="flight-hint" role="status">Traveling to your section</p>
+  </div>
+  <span class="hint" aria-hidden="true">Scroll to explore</span>
+  <dialog aria-label="Information">
+    <button class="close" aria-label="Close information">Close</button>
+    <div id="dialog-body"></div>
+  </dialog>
+  <div class="toast" role="status"></div>
+  <link rel="stylesheet" href="src/features/painting/info.css" /><link
+    rel="stylesheet"
+    href="src/features/painting/guide-review.css"
+  />
 </html>

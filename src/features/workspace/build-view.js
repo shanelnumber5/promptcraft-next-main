@@ -94,48 +94,166 @@ export const buildSections = [
 ];
 export const buildPages = buildSections.map(({ id, title }) => [id, title]);
 
-/** Render one section inside the shared Build frame and action bar. */
-export function renderBuildPage(state, ai, pageId = 'start') {
-  const section = buildSections.find(({ id }) => id === pageId) || buildSections[0];
-  const { id: designPage, title } = section;
-  let fields = section.render(state);
-  fields = fields
-    .replace(/<label for=/g, '<label class="workspace-build-label" for=')
-    .replace(/<legend>/g, '<legend class="workspace-build-label">');
-  const nextPage =
-    buildPages[
-      Math.min(buildPages.findIndex(([id]) => id === designPage) + 1, buildPages.length - 1)
-    ][0];
-  const hasDraft = designPage === 'draft' && state.design.revision.trim();
-  const sectionIndex = buildPages.findIndex(([id]) => id === designPage);
-  const previousPage = buildPages[Math.max(0, sectionIndex - 1)][0];
-  const primaryAction = hasDraft
+// Vary the inset on each side once per visit so edits never move a sheet.
+const placements = buildSections.map((_, index) => {
+  const inset = 0.12 + Math.random() * 0.22;
+  return index % 2 ? 1 - inset : inset;
+});
+
+function buildControls(state, ai, section) {
+  const index = buildSections.indexOf(section);
+  const hasDraft = section.compile && state.design.revision.trim();
+  const next = hasDraft
     ? '<button type="button" class="primary" data-workspace-panel="reason">Review my activity</button>'
     : section.compile
       ? `<button type="button" class="primary" data-action="compile-activity"${ai.pending ? ' disabled' : ''}>Build my activity</button>`
-      : renderSectionNext(buildPages, nextPage, 'data-design-page');
-  const rebuildAction = hasDraft
-    ? `<button type="button" data-action="compile-activity"${ai.pending ? ' disabled' : ''}>Rebuild with Babbage</button>`
+      : renderSectionNext(buildPages, buildPages[index + 1][0], 'data-design-page');
+  const actions = hasDraft
+    ? `<button type="button" id="workspace-show-preview" data-workspace-view="preview">Preview activity</button><button type="button" data-action="compile-activity"${ai.pending ? ' disabled' : ''}>Rebuild with Babbage</button>`
     : '';
+  return {
+    step: `Build · Step ${index + 1} of ${buildPages.length}`,
+    back: index
+      ? `<button type="button" data-design-page="${buildPages[index - 1][0]}">Back</button>`
+      : '<button type="button" data-workspace-panel="babbage">Back</button>',
+    next,
+    actions,
+  };
+}
+
+export function renderBuildPage(state, ai, pageId = 'start', intro = '') {
+  const current = buildSections.find(({ id }) => id === pageId) || buildSections[0];
+  const fields = buildSections
+    .map(({ id, title, render }, index) => {
+      const content = render(state)
+        .replace(/<label for=/g, '<label class="workspace-build-label" for=')
+        .replace(/<legend>/g, '<legend class="workspace-build-label">');
+      return `<section class="build-section" data-build-section="${id}" aria-labelledby="build-${id}"><h3 id="build-${id}" tabindex="-1">${index + 1}. ${e(title)}</h3>${content}</section>`;
+    })
+    .join('');
   const body = renderStudioPage({
-    title,
+    title: 'Build your activity',
     titleId: 'design-page-title',
     titleClass: 'workspace-build-title',
     className: 'workspace-build-page',
-    headingExtra: renderSectionPicker(buildPages, designPage, 'data-design-page', 'Section'),
-    step: `Build · Step ${sectionIndex + 1} of ${buildPages.length}`,
-    content: fields,
+    headingExtra: renderSectionPicker(buildPages, current.id, 'data-design-page', 'Section'),
+    content: intro + `<div class="build-sheet">${fields}</div>`,
     bodyClass: 'build-page-fields',
-    bodyAttributes: `data-build-page="${designPage}"`,
-    back: sectionIndex
-      ? `<button type="button" data-design-page="${previousPage}">Back</button>`
-      : '<button type="button" data-workspace-panel="babbage">Back</button>',
-    next: primaryAction,
-    actions: hasDraft
-      ? `<button type="button" id="workspace-show-preview" data-workspace-view="preview">Preview activity</button>${rebuildAction}`
-      : '',
+    bodyAttributes: `data-build-page="${current.id}"`,
+    ...buildControls(state, ai, current),
     actionClass: 'workspace-view-actions',
     actionLabel: 'Design actions',
   });
-  return renderSectionFrame(buildPages, designPage, 'data-design-page', body, 'Build sections');
+  return renderSectionFrame(buildPages, current.id, 'data-design-page', body, 'Build sections');
+}
+
+// Only the navigation changes as the reader moves. Keep the editor, selection and undo history.
+export function mountBuildScroll(app, state, ai, onSection) {
+  const fields = app.querySelector('.build-page-fields');
+  if (!fields) return null;
+  const intro = fields.querySelector('.build-intro');
+  const sections = [...fields.querySelectorAll('[data-build-section]')];
+  sections.forEach((section, index) => {
+    section.style.setProperty('--placement', placements[index]);
+    // Hybrid devices can report a touch screen even when using a mouse.
+    section.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') section.classList.add('paper-active');
+    });
+    section.addEventListener('pointerleave', () => section.classList.remove('paper-active'));
+  });
+  const picker = app.querySelector('#workspace-section-picker');
+  const footer = app.querySelector('.workspace-view-actions');
+  const links = app.querySelectorAll('.workspace-section-sidebar [data-design-page]');
+  const top = (section) => section.getBoundingClientRect().top - fields.getBoundingClientRect().top;
+  function selectStage(exploring) {
+    const panel = exploring ? 'babbage' : 'revision';
+    state.designPanel = panel;
+    for (const tab of app.querySelectorAll('.workspace-tabs [data-workspace-panel]')) {
+      const active = tab.dataset.workspacePanel === panel;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+    }
+    app.querySelector('#workspace-panel').setAttribute('aria-labelledby', 'workspace-tab-' + panel);
+  }
+  function showIntro() {
+    if (!intro || fields.dataset.buildPage === 'explore') return;
+    fields.dataset.buildPage = 'explore';
+    selectStage(true);
+    footer.querySelector('.studio-progress').textContent = 'Explore · Stage 1 of 3';
+    footer.querySelector('.studio-back').innerHTML = '<button type="button" disabled>Back</button>';
+    footer.querySelector('.studio-next').replaceChildren();
+    footer.querySelector('[data-activity-tools]')?.remove();
+    const start = intro.querySelector('.explore-start button');
+    const ready = state.teacher.directions.trim();
+    start.dataset.action = ready ? 'explore-directions' : 'edit-context';
+    start.textContent = ready ? 'Start exploring' : 'Add a starting point';
+    start.disabled = Boolean(ready && state.babbage.mode !== 'dev' && ai.configured !== true);
+  }
+  function activate(section) {
+    const id = section.dataset.buildSection;
+    if (fields.dataset.buildPage === id) return;
+    const index = sections.indexOf(section);
+    if (intro && state.designPanel !== 'revision') selectStage(false);
+    fields.dataset.buildPage = id;
+    picker.value = id;
+    picker.labels[0].textContent = `Section · ${index + 1} of ${sections.length}`;
+    for (const link of links) {
+      if (link.dataset.designPage === id) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    const controls = buildControls(state, ai, buildSections[index]);
+    footer.querySelector('.studio-progress').textContent = controls.step;
+    footer.querySelector('.studio-back').innerHTML = controls.back;
+    footer.querySelector('.studio-next').innerHTML = controls.next;
+    footer.querySelector('[data-activity-tools]')?.remove();
+    if (controls.actions)
+      footer.insertAdjacentHTML(
+        'afterbegin',
+        `<div data-activity-tools hidden>${controls.actions}</div>`,
+      );
+    onSection(id);
+  }
+  let moving = false;
+  function move(top, animate) {
+    moving =
+      animate &&
+      'onscrollend' in fields &&
+      Math.abs(fields.scrollTop - top) > 1 &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    fields.scrollTo({ top, behavior: moving ? 'smooth' : 'instant' });
+  }
+  function goTo(id, focus = true, animate = false) {
+    if (id === 'explore') {
+      if (!intro) return false;
+      showIntro();
+      move(0, animate);
+      return true;
+    }
+    const section = sections.find((item) => item.dataset.buildSection === id);
+    if (!section) return;
+    activate(section);
+    move(fields.scrollTop + top(section), animate);
+    if (focus) section.querySelector('h3').focus({ preventScroll: true });
+  }
+  if (intro && state.designPanel === 'babbage') showIntro();
+  else goTo(fields.dataset.buildPage, false);
+  function syncScroll() {
+    if (!fields.isConnected) return;
+    const range = fields.scrollHeight - fields.clientHeight;
+    const progress = range > 0 ? Math.min(1, Math.max(0, fields.scrollTop / range)) : 0;
+    fields.parentElement.style.setProperty('--painting-shift', -44 * progress + '%');
+    if (moving) return;
+    const threshold = Math.min(100, fields.clientHeight * 0.2);
+    if (intro && top(sections[0]) > threshold) {
+      showIntro();
+      return;
+    }
+    activate(sections.findLast((section) => top(section) <= threshold) || sections[0]);
+  }
+  fields.addEventListener('scroll', syncScroll, { passive: true });
+  fields.addEventListener('scrollend', () => {
+    moving = false;
+    syncScroll();
+  });
+  return goTo;
 }

@@ -1,0 +1,283 @@
+/* The painting stays behind both stages, independent of the picker height. */
+:root:root body[data-app-view='workspace'] #app #workspace-panel .workspace-build-page {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+}
+.workspace-build-page::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0;
+  background: url('../../assets/living-painting/painting.webp') center top / cover no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-build-page::before {
+    height: 180%;
+    transform: translateY(var(--painting-shift, 0%));
+  }
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .workspace-build-page
+  > .design-page-heading {
+  background: var(--reference-paper);
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .workspace-build-page
+  > .build-page-fields {
+  background: transparent !important;
+  container-type: size;
+  padding-inline: 0 !important;
+  overflow-anchor: none;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .workspace-build-page:has([data-build-page='explore'])
+  > .design-page-heading {
+  display: none !important;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .workspace-build-page:has([data-build-page='explore']) {
+  grid-template-rows: minmax(0, 1fr) auto !important;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .workspace-build-page:has([data-build-page='explore'])
+  .studio-next:empty {
+  display: none;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .workspace-build-page
+  .build-intro {
+  display: block;
+  height: 100%;
+  background: transparent !important;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .build-intro > .explore-canvas {
+  height: 100% !important;
+}
+.build-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(48px, 12cqh, 120px);
+  --sheet-width: min(80%, 1180px);
+  --sheet-gutter: clamp(24px, 3.4vw, 52px);
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .build-sheet .build-section {
+  position: relative;
+  isolation: isolate;
+  width: var(--sheet-width);
+  margin-inline-start: calc((100% - var(--sheet-width)) * var(--placement, 0.5));
+  padding: clamp(24px, 3vw, 46px) var(--sheet-gutter);
+  border: 0;
+  background: transparent;
+  filter: drop-shadow(0 10px 14px #182b5030);
+}
+.build-sheet .build-section::before {
+  inset: 0;
+}
+@property --paper-phase {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --paper-strength {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes paper-wave {
+  to {
+    --paper-phase: 360deg;
+  }
+}
+/* Only the paper moves. Keep the controls and text selection stationary. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Sample a traveling curve along the original paper-sheet.svg outline.
+     Both layers use the same crest at the folded corner. */
+  .build-sheet .build-section::before,
+  .build-sheet .build-section::after {
+    pointer-events: none;
+    --paper-lift: calc(5px * var(--paper-strength));
+    --bend-0: calc(var(--paper-lift) * (1 + cos(var(--paper-phase) - 0deg)));
+    --bend-1: calc(var(--paper-lift) * (1 + cos(var(--paper-phase) - 30deg)));
+    --bend-2: calc(var(--paper-lift) * (1 + cos(var(--paper-phase) - 60deg)));
+    --bend-3: calc(var(--paper-lift) * (1 + cos(var(--paper-phase) - 90deg)));
+    --bend-4: calc(var(--paper-lift) * (1 + cos(var(--paper-phase) - 120deg)));
+    --bend-5: calc(var(--paper-lift) * (1 + cos(var(--paper-phase) - 150deg)));
+    --bend-6: calc(var(--paper-lift) * (1 + cos(var(--paper-phase) - 180deg)));
+    --bend-7: calc(var(--paper-lift) * (1 + cos(var(--paper-phase) - 210deg)));
+    --bend-8: calc(var(--paper-lift) * (1 + cos(var(--paper-phase) - 240deg)));
+    --bend-9: calc(var(--paper-lift) * (1 + cos(var(--paper-phase) - 270deg)));
+  }
+  .build-sheet .build-section::before {
+    mask: none;
+    clip-path: polygon(
+      1% calc(2% + var(--bend-0)),
+      10% calc(1.4% + var(--bend-1)),
+      26% calc(2% + var(--bend-2)),
+      37% calc(1% + var(--bend-2)),
+      54% calc(1.5% + var(--bend-4)),
+      66% calc(0.6% + var(--bend-4)),
+      80% calc(1.4% + var(--bend-5)),
+      98% calc(0.7% + var(--bend-7)),
+      calc(99.1% - var(--bend-7) * 0.7) 19%,
+      calc(98.8% - var(--bend-7) * 0.7) 31%,
+      calc(99.5% - var(--bend-8) * 0.7) 49%,
+      calc(98.6% - var(--bend-8) * 0.7) 67%,
+      calc(99.2% - var(--bend-9) * 0.7) 82%,
+      98.9% calc(98% - var(--bend-9)),
+      84% calc(99% - var(--bend-8)),
+      69% calc(98% - var(--bend-7)),
+      57% calc(99.2% - var(--bend-6)),
+      42% calc(98.7% - var(--bend-5)),
+      32% calc(99.4% - var(--bend-4)),
+      20% calc(98.6% - var(--bend-4)),
+      1% calc(99% - var(--bend-2)),
+      calc(1.4% + var(--bend-2) * 0.6) 83%,
+      calc(0.7% + var(--bend-2) * 0.6) 72%,
+      calc(1.3% + var(--bend-1) * 0.6) 58%,
+      calc(0.8% + var(--bend-1) * 0.6) 44%,
+      calc(1.5% + var(--bend-1) * 0.6) 29%,
+      calc(0.8% + var(--bend-0) * 0.6) 14%
+    );
+    background-image:
+      linear-gradient(
+        128deg,
+        transparent 40%,
+        rgb(120 80 43 / calc(0.13 * var(--paper-strength))) 44%,
+        rgb(255 255 255 / calc(0.44 * var(--paper-strength))) 47%,
+        transparent 49%,
+        rgb(120 80 43 / calc(0.09 * var(--paper-strength))) 51%,
+        rgb(255 255 255 / calc(0.27 * var(--paper-strength))) 54%,
+        transparent 58%
+      ),
+      url('../../assets/living-painting/paper-grain.svg'),
+      linear-gradient(135deg, #fffdf5, #f8f3e8 58%, #ecdfc5);
+    background-size:
+      300% 100%,
+      auto,
+      auto;
+    background-position:
+      calc(50% + 36% * cos(var(--paper-phase))) 0,
+      0 0,
+      0 0;
+    transform-origin: bottom left;
+  }
+  .build-sheet .build-section::after {
+    top: 0.7%;
+    right: 2%;
+    transform-origin: top right;
+    translate: 0 var(--bend-7);
+  }
+  .build-sheet .build-section::before,
+  .build-sheet .build-section::after {
+    transition:
+      transform 1.6s ease,
+      --paper-strength 1s ease;
+    animation: paper-wave 7.6s linear infinite paused;
+  }
+  .build-sheet .build-section.paper-active::before,
+  .build-sheet .build-section.paper-active::after {
+    animation-play-state: running;
+    --paper-strength: 1;
+  }
+  .build-sheet .build-section.paper-active::before {
+    transform: translateY(-5px) skewY(-0.18deg);
+  }
+  .build-sheet .build-section.paper-active::after {
+    transform: translateY(calc(-5px - 0.25cqw)) rotate(-6deg) scale(1.2);
+  }
+}
+@media (max-width: 1100px) {
+  .build-sheet {
+    --sheet-width: 90%;
+  }
+}
+@media (max-width: 700px), (max-height: 500px) {
+  .build-sheet {
+    --sheet-gutter: 18px;
+    --sheet-width: calc(100% - 24px);
+  }
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .workspace-build-page
+  > .build-page-fields {
+  grid-row: 2 !important;
+  display: block !important;
+  overflow-y: auto !important;
+  padding-block: 0 !important;
+  scrollbar-gutter: stable;
+  scroll-padding-block: 16px;
+}
+
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .workspace-build-page
+  > .build-page-fields[data-build-page='explore'] {
+  grid-row: 1 !important;
+}
+body[data-app-view] #app #workspace-panel .build-section > h3 {
+  font:
+    650 clamp(23px, 2vw, 30px) / 1.2 Fraunces,
+    Georgia,
+    serif !important;
+  color: #14264d;
+  margin: 0 0 20px;
+}
+.build-page-fields .build-section:last-child {
+  display: flex;
+  flex-direction: column;
+  min-height: 100cqh;
+  padding-bottom: 16px;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .workspace-build-page
+  .build-section
+  .workspace-writing {
+  flex: 1 0 auto;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .workspace-build-page
+  .build-section
+  .directions-editor {
+  flex: auto !important;
+  overflow-y: visible !important;
+}
+@media (max-height: 500px) {
+  body[data-app-view] #app #workspace-panel .build-section > h3 {
+    margin-bottom: 8px;
+  }
+  .build-page-fields .build-section {
+    padding-top: 8px;
+  }
+}

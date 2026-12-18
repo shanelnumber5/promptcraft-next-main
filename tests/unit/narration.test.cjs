@@ -64,8 +64,22 @@ const assert = require('node:assert/strict');
           .map((s) => s.text)
           .join(' ');
         assert(text.includes(scene.choice.question));
-        assert(text.includes(option.narrative?.maya || option.feedback));
-        if (option.narrative) assert(text.includes(option.narrative.pixel));
+        for (const [speaker, dialogue] of Object.entries(option.narrative)) {
+          assert(!text.includes(dialogue));
+          const turns = storyNarration(
+            discussionOpening,
+            {
+              ...scene,
+              speaker,
+              feedbackSpeaker: speaker,
+              dialogue,
+            },
+            { storyStage: 'question' },
+          );
+          assert.equal(turns.length, 1);
+          assert.equal(turns[0].speaker, speaker);
+          assert(turns[0].text.includes(dialogue));
+        }
       }
   }
   console.log(

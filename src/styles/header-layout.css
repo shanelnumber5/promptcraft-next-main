@@ -1,4 +1,131 @@
-/* One page chooser and one contextual menu at every viewport. */
+/* Guided Scenario actions and narration. */
+:root:root body[data-menu-context='story'] > header.app-header .story-actions {
+  align-items: center;
+  gap: clamp(12px, 2vw, 32px);
+}
+:root:root body[data-menu-context='story'] > header.app-header .story-actions button {
+  display: inline-block !important;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: white;
+  font: 500 18px/1.3 var(--reference-body);
+}
+:root:root body[data-menu-context='story'] #app .scene-actions .navigation-hint {
+  display: flex !important;
+  flex-flow: row wrap !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0 18px;
+}
+:root:root body[data-menu-context='story'] #app .focused-scene .story-read {
+  min-height: 44px !important;
+  height: 44px !important;
+  width: auto;
+  padding: 0 14px !important;
+  margin: 0;
+  background: #fff !important;
+  border: 2px solid #153965 !important;
+  border-radius: 6px !important;
+  font: 700 18px/1.3 var(--reference-body);
+  color: #153965 !important;
+  text-decoration: none !important;
+}
+:root:root body[data-menu-context='story'] #app .focused-scene .story-read[aria-pressed='false']:enabled:hover {
+  background: #e1ecff !important;
+}
+:root:root body[data-menu-context='story'] #app .focused-scene .story-read[aria-pressed='true'] {
+  background: #153965 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+.guided-speech .guided-board-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.focused-scene .guided-speech {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  max-height: 44dvh;
+  min-height: 0;
+}
+.focused-scene .guided-speech .guided-board-content {
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  padding-bottom: 8px;
+  overflow-y: auto;
+}
+:root:root body[data-menu-context='story'] #app .guided-speech .story-read {
+  justify-self: end;
+  margin: 0 clamp(12px, 2.5vw, 32px) 12px 0;
+  border-color: #c6deff !important;
+}
+@media (min-width: 1000px) and (min-height: 551px) {
+  .guided-speech .guided-board-content {
+    padding-top: 16px;
+  }
+}
+@media (max-height: 550px) and (min-width: 620px) {
+  .focused-scene .guided-speech {
+    max-height: 100%;
+  }
+}
+@media (max-width: 440px) {
+  .guided-speech .guided-face {
+    flex: none;
+  }
+}
+:root:root body[data-menu-context='story'] #app .scene-actions .navigation-progress {
+  width: auto;
+  flex: none;
+}
+@media (max-width: 359px) {
+  :root:root body[data-menu-context='story'] > header.app-header .story-actions .restart-module {
+    width: 90px;
+    white-space: normal !important;
+    line-height: 1.15;
+  }
+}
+@media (max-width: 540px) {
+  .story-actions [data-action='open-references'] span {
+    display: none;
+  }
+}
+:root:root body[data-app-view] #site-menu-panel .story-pages {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  :root:root body[data-menu-context='story'] > header.app-header:has([data-header-story-audio]) {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px !important;
+    padding: 5px 10px !important;
+  }
+  :root:root body[data-menu-context='story'] > header.app-header .public-page-chooser {
+    display: none !important;
+  }
+  :root:root body[data-menu-context='story'] > header.app-header .brand strong {
+    font-size: 18px !important;
+  }
+  :root:root body[data-menu-context='story'] > header.app-header .brand :is(img, small) {
+    display: none !important;
+  }
+  :root:root body[data-menu-context='story'] > header.app-header #site-menu-toggle {
+    padding: 0 4px !important;
+    min-width: 0 !important;
+  }
+  :root:root body[data-menu-context='story'] > header.app-header .narration-controls {
+    gap: 12px !important;
+  }
+  :root:root body[data-menu-context='story'] > header.app-header [data-header-story-audio] button {
+    padding: 0 2px;
+    min-width: 44px;
+  }
+}
 :root:root body[data-app-view] > header.app-header {
   display: flex !important;
   flex: 0 0 auto !important;

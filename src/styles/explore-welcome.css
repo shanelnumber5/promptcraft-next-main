@@ -1,0 +1,348 @@
+@font-face {
+  font-family: Painting Sans;
+  src: url('../../assets/living-painting/sans.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+:root:root
+  body[data-app-view='workspace']:has(.explore-canvas, .workspace-build-page)
+  > header.app-header {
+  background: #f8f3e8 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+:root:root
+  body[data-app-view='workspace']:has(.explore-canvas, .workspace-build-page)
+  > header.app-header
+  :is(.brand strong, .brand strong span, #site-menu-toggle) {
+  color: #14264d !important;
+  -webkit-text-fill-color: #14264d !important;
+  background: transparent !important;
+}
+:root:root
+  body[data-app-view='workspace']:has(.explore-canvas, .workspace-build-page)
+  > header.app-header
+  .brand
+  strong {
+  font:
+    italic 400 clamp(26px, 2.6vw, 36px) / 1.2 Georgia,
+    serif !important;
+}
+:root:root
+  body[data-app-view='workspace']:has(.explore-canvas, .workspace-build-page)
+  .brand
+  strong
+  span {
+  font: inherit !important;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .painted-page {
+  grid-template-rows: minmax(0, 1fr) auto !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  background: url('../../assets/living-painting/painting.webp') center top / cover no-repeat !important;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .painted-page > .explore-canvas {
+  display: flex !important;
+  flex-direction: column;
+  grid-row: 1 !important;
+  width: 100% !important;
+  max-width: none !important;
+  overflow-y: auto !important;
+  padding: clamp(20px, 4vh, 70px) var(--editorial-gutter) !important;
+  background: transparent !important;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .explore-note {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  isolation: isolate;
+  width: min(55vw, 720px);
+  padding: clamp(28px, 2.9vw, 54px);
+  color: #14264d;
+  filter: drop-shadow(0 10px 14px #182b5030);
+}
+.build-section::before,
+.explore-note::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  background:
+    url('../../assets/living-painting/paper-grain.svg'),
+    linear-gradient(135deg, #fffdf5, #f8f3e8 58%, #ecdfc5);
+  mask: url('../../assets/living-painting/paper-sheet.svg') center / 100% 100% no-repeat;
+}
+.build-section::after,
+.explore-note::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  background: linear-gradient(45deg, #dbc8a4, #e8dcc5 49%, #fffdf5 51%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .painted-page
+  .explore-note
+  :is(
+    .design-page-heading,
+    .workspace-welcome-board,
+    .workspace-welcome-intro,
+    :is(.studio-next, .explore-start)
+  ) {
+  display: block !important;
+  position: static !important;
+  justify-self: start;
+  align-self: flex-start;
+  width: auto !important;
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .painted-page .explore-note h2 {
+  font:
+    400 clamp(30px, 3.6vw, 60px) / 1.08 Georgia,
+    serif !important;
+  letter-spacing: -0.025em !important;
+  text-wrap: balance;
+  text-align: left !important;
+  margin: 0 0 22px !important;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .painted-page
+  .explore-note
+  .workspace-welcome-intro
+  p {
+  font:
+    400 clamp(18px, 1.35vw, 22px) / 1.52 Painting Sans,
+    sans-serif !important;
+  margin: 0 0 18px !important;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .explore-note
+  :is(.studio-next, .explore-start)
+  button {
+  padding: 14px 24px !important;
+  background: #14264d !important;
+  font:
+    500 18px/1.35 Painting Sans,
+    sans-serif !important;
+  color: white !important;
+  width: auto !important;
+  max-width: 100% !important;
+  white-space: normal;
+  box-shadow: 0 5px 10px #14264d22 !important;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .explore-note
+  :is(.studio-next, .explore-start)
+  button:hover {
+  background: #24507a !important;
+}
+@media (max-width: 900px), (orientation: portrait) {
+  :root:root body[data-app-view='workspace'] #app #workspace-panel .explore-note {
+    width: min(100%, 690px);
+    margin-inline: auto;
+    padding: clamp(22px, 5vw, 48px);
+  }
+}
+
+.explore-copy {
+  overflow: auto;
+  scrollbar-width: thin;
+  min-height: 0;
+  padding: 3px;
+  margin: -3px;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .painted-page
+  .explore-note
+  .workspace-welcome-intro
+  p:last-child {
+  margin-bottom: 4px !important;
+}
+:root:root body[data-app-view='workspace'] #app #workspace-panel .painted-page .studio-navigation {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+:root:root
+  body[data-app-view='workspace']
+  #app
+  #workspace-panel
+  .painted-page
+  .explore-note
+  :is(.studio-next, .explore-start) {
+  flex: none;
+  padding-top: 12px !important;
+}
+@media (max-width: 700px), (max-height: 600px) {
+  :root:root body[data-app-view='workspace'] #app #workspace-panel .painted-page > .explore-canvas {
+    padding-block: 12px !important;
+  }
+  :root:root body[data-app-view='workspace'] #app #workspace-panel .explore-note {
+    padding: 20px;
+  }
+  :root:root
+    body[data-app-view='workspace']
+    #app
+    #workspace-panel
+    .painted-page
+    .studio-navigation
+    > :is(.studio-back, .workspace-save-status) {
+    grid-row: 1;
+    grid-column: auto;
+  }
+  :root:root
+    body[data-app-view='workspace']
+    #app
+    #workspace-panel
+    .painted-page
+    .workspace-save-status {
+    grid-column: 3;
+    text-align: right;
+  }
+}
+@media (max-height: 500px) and (min-width: 620px) {
+  :root:root body[data-app-view='workspace'] #app #workspace-panel .explore-note {
+    flex-direction: row;
+    gap: 16px;
+    align-items: center;
+  }
+  .explore-copy {
+    max-height: 100%;
+  }
+  :root:root body[data-app-view='workspace'] #app #workspace-panel .painted-page .explore-note h2 {
+    font-size: 28px !important;
+  }
+}
+
+/* Project tools share the painted page frame and keep file actions together. */
+:root:root
+  body[data-app-view]
+  #app
+  #workspace-panel
+  .painted-page:has(.workspace-project-menu)
+  .explore-note {
+  width: min(100%, 860px);
+  flex: none;
+  max-height: none;
+  flex-direction: column;
+  align-items: stretch;
+}
+.painted-page:has(.workspace-project-menu) .explore-copy {
+  overflow: visible;
+}
+:root:root body[data-app-view] #app #workspace-panel .painted-page .workspace-project-menu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px clamp(20px, 3vw, 44px);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  font-family:
+    Painting Sans,
+    sans-serif;
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-project-menu > section {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 4;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px;
+}
+.workspace-project-menu .workspace-project-actions {
+  grid-row: span 2;
+  align-content: start;
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-project-menu h3 {
+  margin: 0;
+  font:
+    400 26px/1.2 Georgia,
+    serif !important;
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-project-menu p {
+  margin: 0;
+  font:
+    400 18px/1.45 Painting Sans,
+    sans-serif !important;
+}
+:root:root
+  body[data-app-view]
+  #app
+  #workspace-panel
+  .workspace-project-menu
+  :is(.workspace-welcome-actions, .workspace-project-actions) {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+:root:root
+  body[data-app-view]
+  #app
+  #workspace-panel
+  .workspace-project-menu
+  :is(button, a.action-link) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 14px !important;
+  border: 1px solid #14264d66 !important;
+  background: #ffffff73 !important;
+  color: #14264d !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-align: left;
+  font:
+    500 18px/1.35 Painting Sans,
+    sans-serif !important;
+  white-space: normal;
+  text-decoration: none !important;
+}
+:root:root body[data-app-view] #app #workspace-panel .workspace-project-menu .project-reset button {
+  color: #89352b !important;
+  border-color: #89352b66 !important;
+}
+:root:root
+  body[data-app-view]
+  #app
+  #workspace-panel
+  .workspace-project-menu
+  :is(button, a.action-link):is(:hover, :focus-visible) {
+  color: white !important;
+  background: #14264d !important;
+}
+@media (max-width: 700px) {
+  :root:root body[data-app-view] #app #workspace-panel .painted-page .workspace-project-menu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root:root body[data-app-view] #app #workspace-panel .workspace-project-menu > section {
+    grid-row: auto;
+    grid-template-rows: auto;
+  }
+  .workspace-project-menu .project-support {
+    padding-top: 12px !important;
+  }
+}

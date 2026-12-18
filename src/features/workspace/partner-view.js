@@ -15,7 +15,7 @@ import { renderDesignRationale } from '../../shared/design-evidence.js';
 import { escapeHTML as e } from '../../shared/html.js';
 import { renderReadingSections } from '../../shared/reading-sections.js';
 
-export function renderPartner(state, ai, page, preview, ui = {}) {
+export function renderPartner(state, ai, page, preview, ui = {}, withBuild) {
   const conversation = state.babbage;
   const dev = conversation.mode === 'dev';
   const available = dev || ai.configured === true;
@@ -175,6 +175,16 @@ export function renderPartner(state, ai, page, preview, ui = {}) {
   const next =
     primary ||
     '<button type="button" class="primary" data-workspace-panel="revision">Next: Build your activity</button>';
+  if (welcome && !inlineActions && withBuild) {
+    const intro = `<section class="painted-page partner-card--welcome build-intro" aria-labelledby="ai-title">
+      <div class="explore-canvas"><div class="explore-note">
+        <div class="explore-copy"><h2 id="ai-title" tabindex="-1">What could your activity become?</h2>${content}</div>
+        <div class="explore-start">${next}</div>
+      </div></div>
+    </section>`;
+    return withBuild(intro);
+  }
+  if (withBuild && state.designPanel === 'revision') return withBuild();
   return `<div class="workspace-design workspace-design--focused partner-layout partner-layout--focused${utilityPage ? ' partner-layout--utility' : ''}">${renderStudioPage(
     {
       title: welcome
@@ -188,10 +198,13 @@ export function renderPartner(state, ai, page, preview, ui = {}) {
       titleClass: 'workspace-build-title',
       className: `workspace-context partner-card ai-panel${welcome || offline ? ' partner-card--welcome' : ''}${ai.suggestion ? ' partner-card--comparison' : feedbackMessage ? ' partner-card--notes' : state.workspace.selectedDirection ? ' partner-card--chosen' : ''}`,
       headingClass: 'partner-heading ai-panel-heading',
+      paintedPage: welcome && !inlineActions,
       headingExtra:
-        (welcome || offline
-          ? '<figure class="studio-welcome-engine" aria-hidden="true"><svg viewBox="0 0 480 430"><image href="assets/people/babbage-engine-repaired.webp" x="8" y="-110" width="464" height="657"/></svg></figure>'
-          : renderBabbagePresence()) +
+        (welcome && !inlineActions
+          ? ''
+          : welcome || offline
+            ? '<figure class="studio-welcome-engine" aria-hidden="true"><svg viewBox="0 0 480 430"><image href="assets/people/babbage-engine-repaired.webp" x="8" y="-110" width="464" height="657"/></svg></figure>'
+            : renderBabbagePresence()) +
         (dev ? '<p class="partner-mode">Sample simulation · no AI call</p>' : ''),
       content: `${welcome || inlineActions ? '' : renderWorkspaceDisclosure(state)}${renderBabbageCameo(state, status)}<p class="ai-status" role="status" aria-live="polite">${e(status)}</p>${feedback}${content}`,
       bodyClass: 'partner-content',

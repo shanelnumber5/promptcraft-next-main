@@ -30,9 +30,14 @@ export function renderWorkspace(
       back: '<button type="button" data-workspace-view="work">Back</button>',
       actionClass: 'workspace-view-back',
     });
-  if (!body && panel === 'babbage') body = renderPartner(state, ai, partnerPage, '', ui);
-  else if (!body && panel === 'reason') body = renderReview(state, ai, reviewPage, '', ui);
-  else if (!body) body = renderBuildPage(state, ai, designPage);
+  if (!body && panel === 'reason') body = renderReview(state, ai, reviewPage, '', ui);
+  else if (!body) {
+    const build = (intro) => renderBuildPage(state, ai, designPage, intro);
+    if (panel === 'babbage') body = renderPartner(state, ai, partnerPage, '', ui, build);
+    else if (!state.design.revision.trim() && !state.workspace.selectedDirection)
+      body = renderPartner(state, ai, 'work', '', ui, build);
+    else body = build();
+  }
   if (state.saveNotice)
     body = body.replaceAll('Saved in this browser.</span>', 'Not saved in this browser.</span>');
   return `<section class="workspace-shell workspace-shell--focused" aria-labelledby="setup-title"><div class="workspace-tabs" role="tablist" aria-label="${e(route.navigation)}">${tabs.map(([id, label], index) => `<button type="button" role="tab" id="workspace-tab-${id}" aria-controls="workspace-panel" aria-selected="${panel === id}" tabindex="${panel === id ? 0 : -1}" data-workspace-panel="${id}"><span class="studio-stage-number">${index + 1}</span>${label}</button>`).join('')}</div><header class="workspace-heading"><h1 id="setup-title" tabindex="-1">${e(route.heading)}</h1></header><div class="workspace-messages"><p class="design-notice" role="status" aria-live="polite"></p><p class="save-notice" role="status" aria-live="polite">${e(state.saveNotice)}</p></div><div id="workspace-panel" role="tabpanel" aria-labelledby="workspace-tab-${panel}">${body}</div><p class="workspace-privacy">Saved in this browser.</p></section>`;

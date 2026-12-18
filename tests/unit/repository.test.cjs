@@ -7,7 +7,9 @@ const root = path.resolve(__dirname, '../..');
 const sources = [
   ...filesIn(path.join(root, 'src')),
   ...filesIn(path.join(root, 'server')),
-  path.join(root, 'index.html'),
+  ...['index.html', 'studio.html', 'workshop.html', 'scenario-menu.html'].map((file) =>
+    path.join(root, file),
+  ),
 ];
 const usedAssets = new Set();
 for (const file of sources) {
@@ -39,7 +41,9 @@ for (const file of sources) {
 for (const asset of filesIn(path.join(root, 'assets'))) {
   assert.ok(usedAssets.has(asset), `Unreferenced asset: ${path.relative(root, asset)}`);
 }
-const entry = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const entry = ['index.html', 'studio.html', 'workshop.html', 'scenario-menu.html']
+  .map((file) => fs.readFileSync(path.join(root, file), 'utf8'))
+  .join('\n');
 for (const match of entry.matchAll(/(?:src|href)="([^"#]+)"/g)) {
   const pathname = match[1].split(/[?#]/)[0];
   if (pathname && pathname !== './')

@@ -1,0 +1,72 @@
+/* Keep the activity visible behind the request status. */
+:root:root body[data-app-view] dialog.ai-waiting-dialog {
+  --space: clamp(20px, 4vw, 40px);
+  width: min(590px, 92vw) !important;
+  height: auto !important;
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0 var(--space) var(--space) !important;
+  background: url('../../assets/living-painting/paper-grain.svg'), #fcf8ef !important;
+  color: #14264d !important;
+  box-shadow: 0 20px 65px #08193455 !important;
+  gap: 24px;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+:root:root body[data-app-view] dialog.ai-waiting-dialog::backdrop {
+  background: #10254b88;
+  backdrop-filter: blur(5px);
+}
+:root:root body[data-app-view] dialog.ai-waiting-dialog::before {
+  content: '';
+  margin-inline: calc(-1 * var(--space));
+  height: clamp(64px, 15vh, 130px);
+  background: url('../../assets/living-painting/painting.webp') center 20% / cover;
+}
+:root:root body[data-app-view] dialog.ai-waiting-dialog {
+  & .babbage-loading {
+    display: block !important;
+  }
+  & .babbage-loading-copy :is(p, span, strong) {
+    color: #14264d !important;
+    -webkit-text-fill-color: currentColor !important;
+    font-size: 18px;
+  }
+  & .babbage-loading-heading strong {
+    font: 600 clamp(26px, 4vw, 36px)/1.15 var(--reference-display) !important;
+  }
+  & .babbage-loading-copy p {
+    margin: 10px 0 0;
+  }
+  & .babbage-progress {
+    height: 5px;
+    margin: 22px 0 16px;
+    background: #dcd5c6 !important;
+  }
+  & .babbage-progress span {
+    background: linear-gradient(90deg, transparent, #ac6706, transparent) !important;
+    animation: waiting-light 3s ease-in-out infinite alternate !important;
+  }
+  & > button {
+    justify-self: end;
+    background: #14264d !important;
+    padding: 10px 24px !important;
+    text-decoration: none !important;
+  }
+  & > button:focus-visible {
+    outline: 2px solid #14264d !important;
+    outline-offset: 3px;
+    text-decoration: none !important;
+  }
+}
+@keyframes waiting-light {
+  from { transform: translateX(-25%); }
+  to { transform: translateX(188%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root body[data-app-view] dialog.ai-waiting-dialog .babbage-progress span {
+    animation: none !important;
+    width: 100% !important;
+    transform: none;
+  }
+}

@@ -90,7 +90,7 @@ const assert = require('node:assert/strict');
   );
   const fs = require('node:fs');
   for (const file of [
-    'index.html',
+    'studio.html',
     'src/features/entry/info-screen.js',
     'src/features/workspace/disclosure.js',
     'src/features/design/conversation-view.js',
@@ -273,14 +273,16 @@ const assert = require('node:assert/strict');
   state.designPanel = 'reason';
   const buildState = structuredClone(state);
   buildState.designPanel = 'revision';
-  const requirements = renderWorkspace(
+  const build = renderWorkspace(
     buildState,
     { pending: false, configured: true },
     '',
     'ai-use',
   );
+  assert.equal((build.match(/data-build-section=/g) || []).length, 7);
+  const requirements = build.split('data-build-section="ai-use"')[1].split('</section>')[0];
   assert(requirements.includes('workspace-requirements'), 'Requirements span the two-column grid');
-  const course = renderWorkspace(buildState, { pending: false, configured: true }, '', 'subject');
+  const course = build.split('data-build-section="subject"')[1].split('</section>')[0];
   for (const id of ['workTime', 'daysAvailable']) {
     assert(course.includes(`id="${id}"`), `${id} is on Course & learners`);
     assert(!requirements.includes(`id="${id}"`), `${id} is removed from requirements`);

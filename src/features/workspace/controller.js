@@ -15,6 +15,7 @@ import { applySuggestedDraft } from './draft.js';
 import { clarificationLimitReached } from '../design/turn-state.js';
 import { adaptIdea } from '../idea-lab/adapt.js';
 import { fitWorkspace } from './layout.js';
+import { mountBuildScroll } from './build-view.js';
 import { observeViewportLayout } from '../../shared/viewport-layout.js';
 import { invalidateWorkspaceApproval } from './approval.js';
 import { reviewFingerprint, reviewEligible, emptyReview, shouldOpenMaya } from './review-ai.js';
@@ -109,14 +110,29 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
     if (state.finalCheck.context !== context)
       state.finalCheck = { ...finalCheckDefaults(), context };
   };
+  const waitingForRubric = () =>
+    rubrics.pending &&
+    state.designPanel === 'reason' &&
+    reviewPage === 'rubric' &&
+    !ai.pending &&
+    state.creative.review.status !== 'pending';
   const syncWaiting = createAiWaiting({
     onCancel() {
+      if (waitingForRubric()) {
+        rubrics.cancel();
+        render();
+        app
+          .querySelector('[data-action="generate-rubric"], [data-action="rubric-edit-criteria"]')
+          ?.focus();
+        return;
+      }
       requests.cancel();
       ai.error = '';
       render();
       document.getElementById('setup-title')?.focus({ preventScroll: true });
     },
   });
+  let scrollBuild;
   const render = ({ focus = false } = {}) => {
     app.innerHTML =
       showingWrapUp && ui.screen === 'work'
@@ -132,21 +148,26 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
           );
     mountHeaderNarration(app);
     fitWorkspace(app);
+    scrollBuild = mountBuildScroll(app, state, ai, (id) => {
+      designPage = id;
+    });
     if (showingWrapUp && ui.screen === 'work') {
       updateNarrationControls(app, narrator.status());
       narrator.read(closingNarration());
     } else narrator.dispose();
     if (state.designPanel !== 'reason') showBabbageCameo(state, app);
     syncWaiting(
-      {
-        ...ai,
-        pending: ai.pending || state.creative.review.status === 'pending',
-        stage:
-          state.creative.review.status === 'pending'
-            ? state.creative.review.stage || 'working'
-            : ai.stage,
-        intent: state.creative.review.status === 'pending' ? 'review' : ai.intent,
-      },
+      waitingForRubric()
+        ? { pending: true, stage: 'working', intent: 'rubric' }
+        : {
+            ...ai,
+            pending: ai.pending || state.creative.review.status === 'pending',
+            stage:
+              state.creative.review.status === 'pending'
+                ? state.creative.review.stage || 'working'
+                : ai.stage,
+            intent: state.creative.review.status === 'pending' ? 'review' : ai.intent,
+          },
       state.babbage.mode === 'dev',
     );
     if (focus) document.getElementById('setup-title')?.focus({ preventScroll: true });
@@ -460,7 +481,10 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       const id = control.id,
         start = control.selectionStart,
         end = control.selectionEnd;
+      const scroll = app.querySelector('.build-page-fields')?.scrollTop;
       render();
+      if (scroll !== undefined && scrollBuild)
+        app.querySelector('.build-page-fields').scrollTop = scroll;
       const target = id
         ? document.getElementById(id)
         : app.querySelector('input[name="sourceKind"]:checked');
@@ -695,6 +719,13 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
     render();
     document.getElementById('workspace-tab-' + panel)?.focus();
   };
+  function navigateStage(panel) {
+    if (panel === 'reason' || !scrollBuild || !app.querySelector('.build-intro'))
+      return setPanel(panel);
+    scrollBuild(panel === 'babbage' ? 'explore' : designPage, false, true);
+    saveSafely();
+    document.getElementById('workspace-tab-' + panel)?.focus({ preventScroll: true });
+  }
   app.addEventListener('keydown', (event) => {
     const tab = event.target.closest('[data-workspace-panel]');
     if (!tab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -702,7 +733,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
     const panels = workspacePanelIds;
     const index = panels.indexOf(tab.dataset.workspacePanel);
     const offset = event.key === 'ArrowRight' ? 1 : panels.length - 1;
-    setPanel(
+    navigateStage(
       panels[
         event.key === 'Home'
           ? 0
@@ -940,6 +971,10 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
     }
     const page = event.target.closest('[data-design-page]');
     if (page) {
+      if (scrollBuild) {
+        scrollBuild(page.dataset.designPage);
+        return;
+      }
       ui = workspaceViews();
       state.designPanel = 'revision';
       designPage = page.dataset.designPage;
@@ -949,7 +984,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       return;
     }
     const tab = event.target.closest('[data-workspace-panel]');
-    if (tab) return setPanel(tab.dataset.workspacePanel);
+    if (tab) return navigateStage(tab.dataset.workspacePanel);
     const directionControl = event.target.closest(
       '[data-develop-direction], [data-save-direction]',
     );
@@ -1296,7 +1331,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       if (state.creative.rubric.requested || state.creative.rubric.rows.length) scheduleRubric();
     } else if (action === 'edit-context') {
       designPage = 'start';
-      setPanel('revision');
+      navigateStage('revision');
     } else if (action === 'preview-guide') openGuidePreview(state, app);
     else if (action === 'approve-version' && finalCheckReady(state)) {
       state.finalCheck.approved = state.finalCheck.completed = true;

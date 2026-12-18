@@ -25,9 +25,9 @@ export function createAiWaiting({ onCancel }) {
         onCancel();
       });
       document.body.append(dialog);
-      dialog.querySelector('[data-ai-waiting-content]').innerHTML = renderLoading(ai, dev);
+      dialog.querySelector('[data-ai-waiting-content]').innerHTML = renderLoading(ai, dev, { illustrate: false });
       dialog.showModal();
       dialog.querySelector('button').focus();
-    } else dialog.querySelector('[data-ai-waiting-content]').innerHTML = renderLoading(ai, dev);
+    } else dialog.querySelector('[data-ai-waiting-content]').innerHTML = renderLoading(ai, dev, { illustrate: false });
   };
 }

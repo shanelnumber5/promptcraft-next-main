@@ -34,64 +34,39 @@ module.exports = async ({
       mobile: width < 600,
     });
     await go('home');
+    await waitFor('document.querySelectorAll("main .paper-title").length === 5');
     assert(
-      await evaluate(`(() => {
-      const labels = ['Guided Scenario', 'Creative Workspace', 'Babbage' + String.fromCharCode(8217) + 's Idea Lab', 'Course Guide'];
-      const text = selector => [...document.querySelectorAll(selector)].map(el => el.textContent.trim());
-      return !document.querySelector('.public-navigation')
-        && JSON.stringify(text('#public-page option:not([disabled])')) === JSON.stringify(labels)
-        && document.querySelector('a.brand').getAttribute('href') === '?view=home'
-        && !document.querySelector('.site-menu-journeys')
-        && document.querySelector('#site-menu-toggle').textContent.trim() === 'Help'
-        && getComputedStyle(document.querySelector('.public-page-chooser')).display !== 'none';
-    })()`),
-      'Every viewport has one four-destination chooser, Home on the logo and a separate Help menu',
+      await evaluate(
+        '!!document.querySelector("#water-scene") && !document.querySelector("#public-page")',
+      ),
+      'The painting uses its own section menu',
     );
     assert(
-      await evaluate(`(() => {
-      const hero = document.querySelector('.reference-home-heading');
-      const gutter = parseFloat(getComputedStyle(document.body).getPropertyValue('--editorial-gutter'));
-      return Math.abs(hero.getBoundingClientRect().left) < 1
-        && Math.abs(document.querySelector('h1').getBoundingClientRect().left - gutter) < 1
-        && getComputedStyle(hero).backgroundColor === 'rgb(30, 45, 89)';
-    })()`),
-      'Navy Home hero is full bleed and uses the shared gutter',
+      await evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),
+      'Painting fits the viewport',
     );
-    if (width === 1920) {
-      assert(
-        await evaluate(`getComputedStyle(document.querySelector('h1')).fontSize === '200px'`),
-        'Wide Home headline reaches 200px',
-      );
-      assert(
-        await evaluate(
-          `document.querySelector('.reference-hero-engine').getBoundingClientRect().left > document.querySelector('h1').getBoundingClientRect().left`,
-        ),
-        'Engine sits beside the desktop headline',
-      );
-    }
-    await accessibleScreen(device + ' home');
-    await shot(device + '-home-hero');
-    await evaluate(
-      `(() => { const chooser = document.getElementById('public-page'); chooser.value = 'guide'; chooser.dispatchEvent(new Event('change', {bubbles:true})); })()`,
+    await keyboardReach('#scenario .paper-title');
+    await key('Enter', 'Enter', 13);
+    assert(
+      await evaluate(
+        'document.querySelector("#scenario .paper-title").getAttribute("aria-expanded") === "true"',
+      ),
+      'Keyboard activation opens the paper details',
     );
-    await waitFor(
-      'new URLSearchParams(location.search).get("view") === "guide" && !!document.querySelector(".guide-library")',
-    );
+    await accessibleScreen(device + ' painting');
+    await shot(device + '-painting-menu');
+
+    await go('guide');
     assert.equal(
       await evaluate('document.getElementById("public-page").value'),
       'guide',
-      'The single page chooser follows actual navigation',
+      'The studio keeps its current page chooser',
     );
     await follow('a.brand');
-    await waitFor('!!document.querySelector(".reference-home-heading")');
-    await keyboardReach('[data-home-plate="1"]');
-    assert(
-      await evaluate(
-        `getComputedStyle(document.activeElement).backgroundColor === 'rgb(243, 191, 75)'`,
-      ),
-      'Path has a gold keyboard focus state',
-    );
-    await shot(device + '-home-paths');
+    await waitFor('!!document.querySelector("#workspace .paper-title")');
+    await keyboardReach('#workspace .paper-title');
+    await key('Enter', 'Enter', 13);
+    await shot(device + '-painting-workshop');
 
     await go('about');
     assert(
@@ -265,7 +240,7 @@ module.exports = async ({
     const before = await evaluate('localStorage.getItem("promptcraft_assignment_workspace_v1")');
     await follow('#site-menu-toggle');
     assert(
-      await evaluate(`document.querySelector('#site-menu-toggle').dataset.closedLabel === 'Tools'
+      await evaluate(`document.querySelector('#site-menu-toggle').dataset.closedLabel === 'Menu'
       && [...document.querySelectorAll('#site-menu-panel [data-help-secondary]')].every(el => el.hidden)
       && document.querySelector('#site-menu-panel [data-action="restart-module"]').hidden`),
       'Project menus omit informational pages and reset commands',
@@ -374,9 +349,11 @@ module.exports = async ({
       const panel = document.getElementById('site-menu-panel');
       return !panel.querySelector('[data-current-activity-tools]')
         && !panel.querySelector('[data-action="restart-module"]').getClientRects().length
-        && [...panel.querySelectorAll('a,button')].filter(el => el.getClientRects().length).length === 3;
+        && [...panel.querySelectorAll('.site-menu-work button,.site-menu-information :is(a,button)')].filter(el => el.getClientRects().length).length === 3
+        && [...panel.querySelectorAll('.story-pages a')].filter(el => el.getClientRects().length)
+          .map(el => el.textContent).join('|') === 'Home|Guided Scenario|Babbage’s Idea Lab|Course Guide';
     })()`),
-      'Course fields show only Project tools, How to Play and Sources; draft tools stay with the draft',
+      'Course menu separates project tools and help from navigation and omits the current workspace',
     );
     await shot(device + '-course-tools');
     await key('Escape', 'Escape', 27);

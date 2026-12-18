@@ -8,10 +8,7 @@ import { loadState, saveState, initialState, sceneReady } from '../../app/storag
 import { resetScenarioStudio } from '../workspace/scenario-storage.js';
 import { confirmRestart } from '../../shared/restart-dialog.js';
 import { createNarrator } from '../../shared/narration.js';
-import {
-  updateNarrationControls as updateAudio,
-  mountHeaderNarration,
-} from '../../shared/narration-controls.js';
+import { updateNarrationControls as updateAudio } from '../../shared/narration-controls.js';
 import { storyNarration } from './narration.js';
 
 // The scenario owns its story only. All design forms and AI work are mounted by
@@ -29,8 +26,6 @@ export function mountOpening(
   const replay =
     new URL(location.href).searchParams.get('story') === '1' && state.phase !== 'opening';
   if (replay) state = initialState(discussionOpening);
-  const returnLink = document.querySelector('.site-return-activity');
-  if (returnLink) returnLink.hidden = !replay;
   const life = new AbortController();
   const narrator = createNarrator({
     speech: globalThis.window?.speechSynthesis,
@@ -76,11 +71,29 @@ export function mountOpening(
     url.searchParams.delete('story');
     navigate(url.href);
   };
-  function render(focus = false, choice = null) {
+  let feedbackSpeaker = null;
+  function currentScene() {
     const scene = discussionOpening.scenes[index()];
+    if (state.storyStage !== 'question') feedbackSpeaker = null;
+    if (!feedbackSpeaker) return scene;
+    const option = scene.choice.options.find((item) => item.id === state.answers[scene.id]);
+    return {
+      ...scene,
+      feedbackSpeaker,
+      speaker: feedbackSpeaker,
+      dialogue: option.narrative?.[feedbackSpeaker] || option.feedback,
+    };
+  }
+
+  function render(focus = false, choice = null) {
+    const scene = currentScene();
     document.querySelector('.skip-link')?.setAttribute('href', '#scene-title');
     const className = `scene-${scene.id}${scene.choice && state.answers[scene.id] ? ' answer-selected' : ''}`;
-    const markup = renderScene(discussionOpening, scene, state, index(), { className, replay });
+    const markup = renderScene(discussionOpening, scene, state, index(), {
+      className,
+      replay,
+      stage: feedbackSpeaker ? 'dialogue' : state.storyStage,
+    });
     const current = app.firstElementChild;
     if (current?.querySelector('.guided-stage')) {
       const template = document.createElement('template');
@@ -100,49 +113,56 @@ export function mountOpening(
           label.className = updated.className;
           label.querySelector('.choice-copy').replaceWith(updated.querySelector('.choice-copy'));
         }
-        for (const selector of ['.choices > .feedback', '.choices > .answer-rule']) {
-          current.querySelector(selector).replaceWith(incoming.querySelector(selector));
-        }
+        const choices = current.querySelector('.choices');
+        choices.className = incoming.querySelector('.choices').className;
+        choices.querySelector('.answer-result')?.remove();
+        const result = incoming.querySelector('.answer-result');
+        if (result) choices.append(result);
       } else {
+        current.querySelector('.guided-backdrop')?.remove();
+        const backdrop = incoming.querySelector('.guided-backdrop');
+        if (backdrop) current.querySelector('.guided-cast').prepend(backdrop);
         current.querySelector('.guided-board').replaceWith(incoming.querySelector('.guided-board'));
         current.querySelector('.guided-classroom').scrollTop = 0;
       }
-      const portrait = current.querySelector('.guided-portrait');
-      const updatedPortrait = incoming.querySelector('.guided-portrait');
-      const image = portrait.querySelector('img');
-      const updated = updatedPortrait.querySelector('img');
-      if (image.dataset.character === updated.dataset.character) {
-        portrait.className = updatedPortrait.className;
-        updateDialoguePortrait(image, updated.getAttribute('src'));
-      } else {
-        portrait.replaceWith(updatedPortrait);
-      }
-      const previousListener = current.querySelector('.guided-listener');
-      const listener = incoming.querySelector('.guided-listener');
-      if (previousListener && listener) {
-        const previousImage = previousListener.querySelector('img');
-        const nextImage = listener.querySelector('img');
-        if (previousImage.dataset.character === nextImage.dataset.character) {
-          updateDialoguePortrait(previousImage, nextImage.getAttribute('src'));
+      // Keep each decoded portrait mounted as the speaking role changes.
+      const cast = current.querySelector('.guided-cast');
+      const portraits = new Map(
+        [...cast.querySelectorAll('.guided-portrait')].map((figure) => [
+          figure.querySelector('img').dataset.character,
+          figure,
+        ]),
+      );
+      for (const figure of incoming.querySelectorAll('.guided-portrait')) {
+        const image = figure.querySelector('img');
+        const existing = portraits.get(image.dataset.character);
+        if (existing) {
+          existing.className = figure.className;
+          updateDialoguePortrait(existing.querySelector('img'), image.getAttribute('src'));
+          portraits.delete(image.dataset.character);
         } else {
-          previousListener.replaceWith(listener);
+          cast.append(figure);
         }
-      } else if (listener) {
-        current.querySelector('.guided-cast').append(listener);
-      } else {
-        previousListener?.remove();
       }
+      for (const unused of portraits.values()) unused.remove();
     } else {
       app.innerHTML = markup;
     }
-    mountHeaderNarration(app);
     updateNarrationControls();
-    narrator.read(storyNarration(discussionOpening, scene, state));
+    narrator.read(storyNarration(discussionOpening, currentScene(), state));
     const next = app.querySelector('.scene-actions button.primary:not(:disabled)');
     next?.classList.add('suggested-next');
     next?.setAttribute('aria-description', 'Suggested next action');
     if (choice) app.querySelector(`input[value="${choice}"]`)?.focus({ preventScroll: true });
-    else if (focus) document.getElementById('scene-title')?.focus({ preventScroll: true });
+    else if (focus) {
+      const target = feedbackSpeaker
+        ? app.querySelector('.guided-speech')
+        : document.getElementById('scene-title');
+      if (target) {
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }
+    }
   }
   app.addEventListener(
     'change',
@@ -160,24 +180,13 @@ export function mountOpening(
     'click',
     (event) => {
       const action = event.target.closest('[data-action]')?.dataset.action;
-      if (action === 'read-choice-feedback') {
-        event.preventDefault();
-        const feedback = app.querySelector('#choice-feedback');
-        feedback?.focus({ preventScroll: true });
-        feedback?.scrollIntoView({ block: 'start', behavior: 'instant' });
-        return;
-      }
       if (action === 'restart-scenario') {
         restart?.click();
         return;
       }
       const scene = discussionOpening.scenes[index()];
       if (action === 'toggle-narration') {
-        narrator.toggle(storyNarration(discussionOpening, scene, state));
-        return;
-      }
-      if (action === 'repeat-narration') {
-        narrator.read(storyNarration(discussionOpening, scene, state));
+        narrator.toggle(storyNarration(discussionOpening, currentScene(), state));
         return;
       }
       if (action === 'start-design-studio' || action === 'start-setup') {
@@ -188,10 +197,23 @@ export function mountOpening(
         state.storyStage = action === 'reveal-board' ? 'board' : 'question';
       else if (action === 'next') {
         if (!sceneReady(scene, state)) return;
+        if (state.storyStage === 'question' && feedbackSpeaker !== 'pixel') {
+          const option = scene.choice.options.find((item) => item.id === state.answers[scene.id]);
+          feedbackSpeaker = !feedbackSpeaker && option.narrative ? 'maya' : 'pixel';
+          render(true);
+          return;
+        }
+        feedbackSpeaker = null;
         state.sceneId =
           discussionOpening.scenes[Math.min(index() + 1, discussionOpening.scenes.length - 1)].id;
         state.storyStage = 'dialogue';
       } else if (action === 'back') {
+        if (feedbackSpeaker) {
+          const option = scene.choice.options.find((item) => item.id === state.answers[scene.id]);
+          feedbackSpeaker = feedbackSpeaker === 'pixel' && option.narrative ? 'maya' : null;
+          render(true);
+          return;
+        }
         if (state.storyStage === 'question') state.storyStage = 'board';
         else if (state.storyStage === 'board') state.storyStage = 'dialogue';
         else {
@@ -213,7 +235,7 @@ export function mountOpening(
   const restart = document.querySelector('[data-action="restart-module"]');
   if (restart) {
     restart.hidden = false;
-    restart.textContent = replay ? 'Replay from beginning' : 'Start over';
+    restart.textContent = 'Restart Scenario';
     restart.addEventListener(
       'click',
       async () => {
@@ -227,7 +249,7 @@ export function mountOpening(
             title: 'Restart Scenario 1?',
             description:
               'This clears Scenario 1 progress and its design. Your Creative Workspace stays saved.',
-            confirmLabel: 'Restart scenario',
+            confirmLabel: 'Restart Scenario',
           }))
         )
           return;

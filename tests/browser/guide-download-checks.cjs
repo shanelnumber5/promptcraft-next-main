@@ -21,9 +21,7 @@ module.exports = async ({ send, evaluate, waitFor, shot, key, keyboardReach, sce
   // End the previous mounted journey before installing a new saved fixture.
   // Its debounced rubric refresh must not overwrite this independent project.
   await send('Page.navigate', { url: 'http://127.0.0.1:8783/?view=home' });
-  await waitFor(
-    'document.readyState==="complete" && !!document.querySelector(".reference-home-heading")',
-  );
+  await waitFor('document.readyState==="complete" && !!document.querySelector("#water-scene")');
   await evaluate(`(async()=>{
     const {readWorkspace,saveWorkspace}=await import('/src/features/workspace/storage.js');
     const {readScenarioStudio,saveScenarioStudio}=await import('/src/features/workspace/scenario-storage.js');

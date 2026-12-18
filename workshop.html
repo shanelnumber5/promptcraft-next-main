@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Workshop · PromptCraft</title>
+    <link rel="stylesheet" href="src/features/painting/workshop.css" />
+    <script type="module" src="src/features/painting/workshop.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#workshop-title">Skip to Workshop</a>
+    <header class="quiet">
+      <a class="brand" href="index.html#top" aria-label="PromptCraft home">PromptCraft</a>
+    </header>
+    <main class="field-guide">
+      <div class="painting" aria-hidden="true">
+        <img
+          src="assets/living-painting/guide-painting.webp"
+          alt=""
+          width="1536"
+          height="1024"
+          fetchpriority="high"
+        />
+      </div>
+      <section class="paper" aria-labelledby="workshop-title">
+        <div class="menu-content">
+          <div class="introduction">
+            <h1 id="workshop-title" tabindex="-1">Workshop</h1>
+            <p class="lead">Rethink an activity you already use, or find a new starting point.</p>
+          </div>
+          <nav class="entry-choices" aria-label="Choose where to begin">
+            <div class="choice">
+              <a
+                class="primary"
+                data-enter
+                aria-describedby="own-activity-description"
+                href="studio.html?view=workspace&amp;paintingSection=workspace"
+                >Bring my activity</a
+              >
+              <p id="own-activity-description" data-start-description>
+                Use your own directions or a rough idea.
+              </p>
+            </div>
+            <div class="choice">
+              <a
+                class="secondary"
+                aria-describedby="idea-description"
+                href="studio.html?view=lab&amp;paintingSection=lab"
+                >Find an idea first</a
+              >
+              <p id="idea-description">Browse starting points in Babbage’s Idea Lab.</p>
+            </div>
+          </nav>
+          <p class="save-status" data-save-status aria-live="polite" hidden></p>
+          <a class="return" href="index.html?returnToPainting=workspace#workspace"
+            >Return to the painting</a
+          >
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -3,6 +3,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const tests = [
   'json-request',
+  'painting-navigation',
   'download',
   'chatmt-worker',
   'chatmt-profile',

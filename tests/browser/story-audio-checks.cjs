@@ -8,9 +8,21 @@ module.exports = async ({
   keyboardReach,
   accessibleScreen,
 }) => {
+  const waitForPage = async (condition) => {
+    try {
+      await waitFor(condition);
+    } catch (error) {
+      // Chrome can discard the previous document while polling during navigation.
+      if (!/Inspected target navigated|Execution context was destroyed/.test(error.message))
+        throw error;
+      await waitFor(condition);
+    }
+  };
   const go = async (view) => {
     await send('Page.navigate', { url: 'http://127.0.0.1:8783/?view=' + view });
-    await waitFor('document.readyState==="complete" && !!document.querySelector("h1")');
+    await waitForPage(
+      'document.readyState==="complete" && !!document.querySelector("#scenario .paper-title")',
+    );
   };
   await go('home');
   const nativeAudio = await evaluate(
@@ -28,6 +40,7 @@ module.exports = async ({
   const saves = `JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([key])=>key!=='promptcraft_entry_v1')))`;
   for (const [device, width, height] of [
     ['desktop', 1280, 800],
+    ['tablet', 820, 1024],
     ['phone', 390, 844],
     ['small-phone', 320, 568],
     ['landscape', 844, 390],
@@ -58,27 +71,41 @@ module.exports = async ({
       const before = await evaluate(saves);
       assert.equal(
         await evaluate(
-          '[...document.querySelectorAll(".reference-path")].filter(link=>["1","2"].includes(link.dataset.homePlate)).length',
+          'document.querySelectorAll("#scenario .paper-title, #workspace .paper-title").length',
         ),
         2,
       );
       assert(
         await evaluate(
-          '!!document.querySelector(".reference-art--cast img[src*=maya]") && !!document.querySelector(".reference-art--cast img[src*=pixel]")',
+          '!!document.querySelector("#water-scene") && document.querySelectorAll(".world img").length === 2',
         ),
       );
       await accessibleScreen(device + '-returning-home');
       await shot(device + '-' + phase + '-returning-home');
-      await keyboardReach('a.reference-path[data-home-plate="1"]');
+      await keyboardReach('#scenario .paper-title');
       await key('Enter', 'Enter', 13);
-      await waitFor('!!document.querySelector(".guided-speech")');
+      await keyboardReach('[data-open=scenario]');
+      await key('Enter', 'Enter', 13);
+      await waitForPage('!!document.querySelector(".scenario-start")');
+      await keyboardReach('.scenario-start');
+      await key('Enter', 'Enter', 13);
+      await waitForPage('!!document.querySelector(".guided-speech")');
       const geometry = await evaluate(`(()=>{
-        const toolbar=document.querySelector('[data-header-story-audio]:not([hidden])') || document.querySelector('.story-toolbar'),nav=document.querySelector('.scene-actions'),scene=document.querySelector('.focused-scene');
+        const toolbar=document.querySelector('.guided-speech .story-read'),nav=document.querySelector('.scene-actions'),scene=document.querySelector('.focused-scene');
         return {toolbar:toolbar.getBoundingClientRect().toJSON(),nav:nav.getBoundingClientRect().toJSON(),scene:scene.getBoundingClientRect().toJSON(),children:[...scene.children].map(el=>({class:el.className,rect:el.getBoundingClientRect().toJSON(),display:getComputedStyle(el).display,position:getComputedStyle(el).position})),display:getComputedStyle(scene).display};
       })()`);
       assert(
         geometry.toolbar.height > 0 &&
+          (await evaluate(`(() => {
+            const box = document.querySelector('.guided-speech');
+            const button = box.querySelector('.story-read').getBoundingClientRect();
+            const bounds = box.getBoundingClientRect();
+            return Math.abs(bounds.right - button.right) <= 34 &&
+              Math.abs(bounds.bottom - button.bottom) <= 15 &&
+              box.querySelector('.guided-board-content').getBoundingClientRect().bottom <= button.top + 1;
+          })()`)) &&
           geometry.toolbar.top >= 0 &&
+          geometry.toolbar.bottom <= height &&
           geometry.nav.bottom <= height + 1,
         device + ' story audio and navigation visible: ' + JSON.stringify(geometry),
       );
@@ -98,19 +125,27 @@ module.exports = async ({
       );
       assert(
         await evaluate(
-          `getComputedStyle(document.querySelector('[data-action=toggle-narration]')).backgroundColor==='rgba(0, 0, 0, 0)'`,
+          `getComputedStyle(document.querySelector('.story-read[aria-pressed=true]')).backgroundColor==='rgb(21, 57, 101)'`,
         ),
-        'Active narration remains a plain text control',
+        'Active narration displays a filled button',
       );
-      const firstRead = await evaluate('window.__spoken.length');
-      await evaluate('document.querySelector("[data-action=repeat-narration]").click()');
-      assert.equal(await evaluate('window.__spoken.length'), firstRead + 1);
+      assert(await evaluate('!document.querySelector("[data-action=repeat-narration]")'));
       await shot(device + '-' + phase + '-story-audio');
       assert(
         await evaluate(`(() => {
         window.storyPortrait = document.querySelector('.guided-portrait');
         const cast = document.querySelector('.guided-cast');
-        const idle = getComputedStyle(cast, '::before');
+        const backdrop = cast.querySelector('.guided-backdrop[inert][aria-hidden=true]');
+        const idle = getComputedStyle(backdrop);
+        window.boardText = backdrop.textContent;
+        if (!window.boardText) return false;
+        if (innerWidth < 1000 || innerHeight < 551) {
+          const face = document.querySelector('.guided-speech .guided-face');
+          return idle.filter === 'none' && window.storyPortrait.offsetWidth === 0 &&
+            face.offsetWidth >= 44 && cast.clientWidth >= innerWidth * 0.48 &&
+            cast.scrollWidth <= cast.clientWidth + 1 && cast.clientHeight > 60;
+        }
+        if (!idle.filter.includes('blur')) return false;
         const room = cast.getBoundingClientRect();
         window.idleBoard = {
           top: room.top + parseFloat(idle.top),
@@ -121,13 +156,14 @@ module.exports = async ({
         const dialogue = document.querySelector('.guided-speech').getBoundingClientRect();
           return document.querySelectorAll('.guided-portrait').length === 2 && portrait.top < dialogue.top;
       })()`),
-        'The dialogue box sits below the two characters',
+        'Compact screens show a clear board and speaker icon, desktops show the full cast',
       );
       await keyboardReach('[data-action=reveal-board]');
       await key('Enter', 'Enter', 13);
       assert(
         await evaluate(`document.querySelector('.guided-portrait') === window.storyPortrait &&
-          !!document.querySelector('.guided-board:not(.guided-speech)')`),
+          !document.querySelector('.guided-backdrop') && !!document.querySelector('.scene-actions .story-read') &&
+          document.querySelector('.guided-board:not(.guided-speech)').textContent.includes(window.boardText)`),
         'The board layout keeps the same speaker mounted',
       );
       if (width >= 1000 && height >= 551) {
@@ -169,19 +205,22 @@ module.exports = async ({
             await evaluate(
               `document.querySelector('input[value="${scenes[index].answer}"]').click()`,
             );
-            assert(await evaluate('!!document.querySelector(".feedback.has-feedback")'));
-            await keyboardReach('[data-action=read-choice-feedback]');
-            await key('Enter', 'Enter', 13);
-            assert(
-              await evaluate(`(() => {
-              const feedback = document.getElementById('choice-feedback');
-              const room = document.querySelector('.guided-classroom').getBoundingClientRect();
-              const bounds = feedback.getBoundingClientRect();
-              return document.activeElement === feedback && bounds.top >= room.top - 1 && bounds.top < room.bottom;
-            })()`),
-              'Read feedback focuses and reveals the explanation without changing the answer',
-            );
-            await shot(device + '-feedback-' + index);
+            await evaluate('document.querySelector("[data-action=toggle-narration]").click()');
+            for (const speaker of ['Maya', 'Pixel']) {
+              await keyboardReach('[data-action=next]');
+              await key('Enter', 'Enter', 13);
+              assert(
+                await evaluate(`(() => {
+                const bar = document.querySelector('.guided-speech');
+                const text = bar.querySelector('.guided-board-content > p').textContent;
+                return bar.querySelector('h2').textContent.endsWith("${speaker}") &&
+                  !document.querySelector('.guided-backdrop').textContent.includes(text) &&
+                  window.__spoken.at(-1).text.includes(text);
+              })()`),
+              );
+              await shot(device + '-feedback-' + index + '-' + speaker);
+            }
+            await evaluate('document.querySelector("[data-action=toggle-narration]").click()');
           }
           assert.deepEqual(
             JSON.parse(await evaluate(saves)),
@@ -193,12 +232,15 @@ module.exports = async ({
           );
         }
       } else {
-        await keyboardReach('.site-menu > [data-dropdown-toggle]');
-        await key('Enter', 'Enter', 13);
-        await keyboardReach('.site-return-activity');
-        await key('Enter', 'Enter', 13);
+        assert.deepEqual(
+          await evaluate(
+            `[...document.querySelectorAll('.story-actions button')].filter(item => item.offsetWidth).map(item => item.dataset.action)`,
+          ),
+          ['restart-module', 'open-references'],
+        );
+        await send('Page.navigate', { url: 'http://127.0.0.1:8783/studio.html?view=scenario' });
       }
-      await waitFor('!!document.querySelector(".workspace-shell,.closing-experience")');
+      await waitForPage('!!document.querySelector(".workspace-shell,.closing-experience")');
       assert(await evaluate('location.search.includes("view=scenario")'));
       if (phase === 'closing') {
         await keyboardReach('[data-action=toggle-narration]');

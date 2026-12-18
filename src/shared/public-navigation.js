@@ -1,20 +1,31 @@
-// One page chooser serves every viewport; Home belongs to the brand and About to Help.
+// Keep the guided journey focused on its own controls.
 export function syncPublicNavigation(view) {
   const project = view === 'workspace' || view === 'scenario';
   const context = project ? 'project' : view === 'play' ? 'story' : 'help';
   document.body.dataset.menuContext = context;
+  const guided = view === 'play' || view === 'scenario';
+  const pages = document.querySelector('#site-menu-panel .story-pages');
+  const projectGroup = document.querySelector('#site-menu-panel .site-menu-project');
+  if (pages) pages.hidden = guided;
+  if (projectGroup) {
+    projectGroup.querySelector('strong').textContent = guided ? 'Guided Scenario' : 'Your project';
+  }
   document.querySelectorAll('#site-menu-panel a').forEach((link) => {
     const destination = new URL(link.href).searchParams.get('view');
     if (destination === view || (view === 'scenario' && destination === 'play'))
       link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
+    if (link.closest('.story-pages'))
+      link.hidden = destination === view || (view === 'scenario' && destination === 'play');
     if (link.closest('.site-menu-information'))
       link.hidden =
-        (link.hasAttribute('data-help-secondary') && context !== 'help') || destination === view;
+        guided ||
+        (link.hasAttribute('data-help-secondary') && context !== 'help') ||
+        destination === view;
   });
   const toggle = document.getElementById('site-menu-toggle');
   if (toggle) {
-    toggle.dataset.closedLabel = project ? 'Tools' : context === 'story' ? 'Story tools' : 'Help';
+    toggle.dataset.closedLabel = context === 'help' ? 'Help' : 'Menu';
     if (toggle.getAttribute('aria-expanded') !== 'true')
       toggle.textContent = toggle.dataset.closedLabel;
   }

@@ -1,3 +1,4 @@
+import { mountPaintingNavigation } from '../shared/painting-navigation.js';
 import { rememberPath } from '../features/workspace/storage.js';
 import { infoPages } from '../features/entry/info-screen.js';
 import { mountDropdowns } from '../shared/dropdown.js';
@@ -5,9 +6,10 @@ import { mountPublicNavigation, syncPublicNavigation } from '../shared/public-na
 import { openReferences } from '../shared/reference-dialog.js';
 mountDropdowns();
 mountPublicNavigation();
-document
-  .querySelector('.header-actions [data-action="open-references"]')
-  ?.addEventListener('click', () => openReferences(document.getElementById('site-menu-toggle')));
+const references = document.querySelector('.header-actions [data-action="open-references"]');
+references.addEventListener('click', () =>
+  openReferences(view === 'play' ? references : document.getElementById('site-menu-toggle')),
+);
 const params = new URLSearchParams(window.location.search);
 const requested = params.get('view');
 const view = [
@@ -47,6 +49,10 @@ document
         : '#entry-title',
   );
 if (view === 'play') {
+  const actions = document.querySelector('.header-actions');
+  actions.classList.add('story-actions');
+  actions.replaceChildren(restart, references);
+  references.innerHTML = 'Sources<span> &amp; samples</span>';
   rememberPath('play');
   const { readScenarioStudio } = await import('../features/workspace/scenario-storage.js');
   const scenarioState = readScenarioStudio();
@@ -60,7 +66,6 @@ if (view === 'play') {
   const { mountWorkspace } = await import('../features/workspace/controller.js');
   mountWorkspace(app, params, { scenario: view === 'scenario' });
 } else {
-  const references = document.querySelector('[data-action="open-references"]');
   if (references) references.hidden = true;
   if (view === 'guide') {
     const { mountCourseGuide } = await import('../features/entry/guide-screen.js');
@@ -76,3 +81,5 @@ if (view === 'play') {
 
 const pageHeading = app.querySelector('h1');
 if (pageHeading) document.title = `PromptCraft | ${pageHeading.textContent.trim()}`;
+
+mountPaintingNavigation();

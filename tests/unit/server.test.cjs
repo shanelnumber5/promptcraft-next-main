@@ -9,6 +9,12 @@ const http = require('node:http');
   try {
     for (const file of [
       '/',
+      '/studio.html',
+      '/workshop.html',
+      '/scenario-menu.html',
+      '/src/features/painting/bootstrap.js',
+      '/src/features/painting/painting.css',
+      '/assets/living-painting/painting.webp',
       '/src/app/app.js',
       '/src/styles/base.css',
       '/assets/backgrounds/classroom.webp',

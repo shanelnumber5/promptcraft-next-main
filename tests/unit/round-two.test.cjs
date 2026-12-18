@@ -49,19 +49,15 @@ const assert = require('node:assert/strict');
   const wrong = question.options.find((option) => !option.correct);
   const answer = renderChoices(question, wrong.id);
   assert(
-    answer.includes('✓') &&
+    !answer.includes('✓') &&
       answer.includes('Strong choice') &&
-      answer.includes('↻') &&
-      answer.includes('Try again, see the feedback below'),
+      !answer.includes('↻') &&
+      answer.includes('Try again'),
   );
   assert(answer.includes(wrong.resultReason) && answer.includes('is-muted'));
   assert(!renderChoices(question, '').includes('choice-result'));
   assert(!renderChoices(question, '').includes('data-action="read-choice-feedback"'));
-  assert(
-    answer.includes('data-action="read-choice-feedback"') &&
-      answer.includes('id="choice-feedback"'),
-    'Answered questions offer a direct route to their feedback',
-  );
+  assert(!answer.includes(wrong.narrative.maya) && !answer.includes(wrong.narrative.pixel));
   for (const scene of discussionOpening.scenes.filter((item) => item.choice)) {
     assert(!sceneReady(scene, { answers: {} }), 'Every question requires a response');
     for (const option of scene.choice.options) {

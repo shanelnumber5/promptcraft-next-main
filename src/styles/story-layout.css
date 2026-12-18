@@ -442,39 +442,22 @@ body[data-app-view] #app .guided-board .feedback-turn p {
   background: none;
 }
 
-.focus--dialogue .guided-cast::before {
+.focus--dialogue .guided-backdrop {
   position: absolute;
   z-index: -1;
   inset: 13% 19% 28%;
-  border: clamp(5px, 0.65vw, 10px) solid #607fa6;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: clamp(12px, 2.5vw, 38px);
+  border: clamp(5px, 0.65vw, 10px) solid #2d466a;
   border-radius: 8px;
-  background:
-    radial-gradient(ellipse at 27% 35%, #73b8eaaa, transparent 55%),
-    radial-gradient(ellipse at 76% 72%, #567bcaaa, transparent 53%),
-    linear-gradient(145deg, #162e56, #254b78);
-  background-size: 145% 145%;
-  animation: guided-screensaver 26s ease-in-out infinite alternate;
-  box-shadow:
-    0 9px 0 #7893b3,
-    0 16px 32px #10264570;
+  background: #f8fbff;
+  color: #182e52;
+  text-align: left;
+  box-shadow: 0 6px 0 #2d466a;
   opacity: 0.88;
-  filter: blur(4px);
-  content: '';
-}
-
-@keyframes guided-screensaver {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 100% 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .focus--dialogue .guided-cast::before {
-    animation: none;
-  }
+  filter: blur(2px);
+  pointer-events: none;
 }
 
 .focus--dialogue .guided-portrait {
@@ -581,7 +564,7 @@ body[data-app-view] #app .guided-speech .guided-board-content > p {
     grid-area: 1 / 1 / -1 / 2;
   }
 
-  .focus--dialogue .guided-cast::before {
+  .focus--dialogue .guided-backdrop {
     bottom: 32%;
   }
 
@@ -605,7 +588,7 @@ body[data-app-view] #app .guided-speech .guided-board-content > p {
     width: min(100%, 1740px);
   }
 
-  .focus--dialogue .guided-cast::before {
+  .focus--dialogue .guided-backdrop {
     inset-inline: 0;
     width: min(62%, 860px);
     margin-inline: auto;
@@ -674,7 +657,7 @@ body[data-app-view] #app .guided-speech .guided-board-content > p {
     background: none;
   }
 
-  .focus--dialogue .guided-cast::before {
+  .focus--dialogue .guided-backdrop {
     inset: var(--wall-screen-top) 0 auto;
     box-sizing: border-box;
     width: var(--wall-screen-width);
@@ -735,7 +718,117 @@ body[data-app-view] #app .guided-speech .guided-board-content > p {
   }
 }
 
-/* Completion classroom and its existing dialogue layout. */
+.guided-face {
+  display: none;
+}
+
+/* Give the board the whole stage on phones, tablets and short windows. */
+@media (width < 1000px), (height < 551px) {
+  body[data-app-view] #app .guided-classroom {
+    scrollbar-gutter: auto;
+  }
+
+  .focused-scene .guided-stage {
+    grid-template: auto / minmax(0, 1fr);
+    grid-template-areas: 'board';
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .focused-scene .guided-cast,
+  .focused-scene .guided-portrait {
+    display: none;
+  }
+
+  .focus--dialogue .guided-stage {
+    height: 100%;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: 'cast' 'board';
+  }
+
+  .focus--dialogue .guided-cast {
+    display: block;
+    grid-area: cast;
+    position: static;
+    width: 100%;
+    min-height: 0;
+    overflow: auto;
+    background: #f8fbff;
+    border: 4px solid #2d466a;
+    border-radius: 8px;
+  }
+
+  .focus--dialogue .guided-backdrop {
+    position: static;
+    width: auto;
+    border: 0;
+    box-shadow: none;
+    opacity: 1;
+    filter: none;
+    font-size: 18px;
+    line-height: 1.45;
+  }
+
+  .focused-scene .guided-board:not(.guided-speech) {
+    padding: 4px;
+  }
+
+  .focused-scene .guided-board-content,
+  .focus--dialogue .guided-backdrop {
+    padding: clamp(12px, 2.5vw, 24px);
+  }
+
+  .guided-speech {
+    margin: 0;
+  }
+
+  .guided-speech .guided-board-content {
+    height: auto;
+    max-height: 36dvh;
+  }
+
+  .guided-speech .guided-board-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .guided-face {
+    display: block;
+    position: relative;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #d0e4ff;
+  }
+
+  .guided-face img {
+    position: absolute;
+    width: 350%;
+    max-width: none;
+    height: auto;
+    left: -105%;
+    top: -22%;
+  }
+}
+
+@media (height < 551px) and (min-width: 620px) {
+  .focus--dialogue .guided-stage {
+    grid-template: 'cast board' minmax(0, 1fr) / minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+
+  .guided-speech .guided-board-content {
+    max-height: 100%;
+  }
+
+  .guided-speech {
+    min-height: 0;
+  }
+}
+
+/* Completion classroom. */
 :root:root body[data-app-view] #app .focused-scene > .classroom {
   container-type: size !important;
   --scene-character-height: 85cqh;

@@ -22,7 +22,7 @@ module.exports = async ({ send, evaluate, waitFor, shot, key }) => {
   const click = (selector) =>
     evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
   await send('Page.addScriptToEvaluateOnNewDocument', {
-    source: `(()=>{const original=window.fetch.bind(window);window.__rubricRequests=0;window.fetch=(url,options)=>{try{if(JSON.parse(options?.body||'{}').system?.startsWith('Create an assignment-specific analytic rubric.'))window.__rubricRequests++;}catch{}return original(url,options);};})()`,
+    source: `(()=>{const original=window.fetch.bind(window);window.__rubricRequests=0;window.fetch=(url,options)=>{try{if(JSON.parse(options?.body||'{}').system?.startsWith('Create an assignment-specific analytic rubric.')){if(!window.releaseRubric)return new Promise(resolve=>{window.releaseRubric=()=>resolve(original(url,options));options.signal?.addEventListener('abort',()=>resolve(new Response(null,{status:499})));});window.__rubricRequests++;}}catch{}return original(url,options);};})()`,
   });
   await size(1440, 900);
   await go('home');
@@ -54,7 +54,19 @@ module.exports = async ({ send, evaluate, waitFor, shot, key }) => {
     'Review notes fit without scrolling ' + JSON.stringify(noteMetrics),
   );
   await click('[data-review-page= rubric]'.replace('= ', '='));
-  await waitFor('!!document.querySelector(".rubric-criterion-editor")');
+  await waitFor('!!window.releaseRubric && !!document.querySelector(".ai-waiting-dialog[open]")');
+  assert(
+    await evaluate('document.querySelector(".ai-waiting-dialog").textContent.includes("rubric")'),
+  );
+  await shot('rubric-loading');
+  await click('.ai-waiting-dialog > button');
+  await waitFor(
+    '!document.querySelector(".ai-waiting-dialog") && !!document.querySelector("[data-action=generate-rubric]")',
+  );
+  await click('[data-action=generate-rubric]');
+  await waitFor(
+    '!document.querySelector(".ai-waiting-dialog") && !!document.querySelector(".rubric-criterion-editor")',
+  );
   assert.equal(
     await evaluate('window.__rubricRequests'),
     1,
@@ -108,13 +120,13 @@ module.exports = async ({ send, evaluate, waitFor, shot, key }) => {
   );
   assert(await evaluate('document.querySelectorAll(".draft-comparison>section").length===2'));
   await shot('draft-comparison-1440');
-  // Loading uses real turning wheels, never determinate pseudo-progress.
+  // Waiting uses one indeterminate highlight and respects reduced motion.
   await evaluate(
     `(async()=>{const {createAiWaiting}=await import('/src/features/design/ai-waiting.js');window.stopRoundTwoWaiting=createAiWaiting({onCancel:()=>window.stopRoundTwoWaiting({pending:false})});window.stopRoundTwoWaiting({pending:true,intent:'clarify',stage:'working'});})()`,
   );
   assert(
     await evaluate(
-      `(()=>{const heading=document.querySelector('.ai-waiting-dialog .babbage-loading-heading strong'),r=heading.getBoundingClientRect(),dialog=document.querySelector('.ai-waiting-dialog').getBoundingClientRect();return document.querySelectorAll('.ai-waiting-dialog .engine-gear').length>=3 && !document.querySelector('.ai-waiting-dialog [aria-valuenow]') && getComputedStyle(document.querySelector('.ai-waiting-dialog .engine-gear')).animationName==='engine-turn' && r.right<=dialog.right && heading.scrollWidth<=heading.clientWidth+1;})()`,
+      `(()=>{const heading=document.querySelector('.ai-waiting-dialog .babbage-loading-heading strong'),r=heading.getBoundingClientRect(),dialog=document.querySelector('.ai-waiting-dialog').getBoundingClientRect();return !document.querySelector('.ai-waiting-dialog .babbage-engine') && !document.querySelector('.ai-waiting-dialog [aria-valuenow]') && getComputedStyle(document.querySelector('.ai-waiting-dialog .babbage-progress span')).animationName==='waiting-light' && r.right<=dialog.right && heading.scrollWidth<=heading.clientWidth+1;})()`,
     ),
   );
   await shot('animated-analysis-1440');
@@ -123,7 +135,7 @@ module.exports = async ({ send, evaluate, waitFor, shot, key }) => {
   });
   assert(
     await evaluate(
-      `getComputedStyle(document.querySelector('.ai-waiting-dialog .engine-gear')).animationName==='none'`,
+      `getComputedStyle(document.querySelector('.ai-waiting-dialog .babbage-progress span')).animationName==='none'`,
     ),
   );
   await send('Emulation.setEmulatedMedia', { features: [] });

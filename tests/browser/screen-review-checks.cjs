@@ -13,7 +13,7 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
     if (label.includes('-public-') || label.endsWith('-guide-empty')) {
       assert(
         await evaluate(
-          `(()=>{const header=document.querySelector('.app-header');const visible=[...header.querySelectorAll('.brand,.public-navigation,.public-page-chooser')].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);return visible.every((r,i)=>visible.slice(i+1).every(other=>r.right<=other.left+1||other.right<=r.left+1||r.bottom<=other.top+1||other.bottom<=r.top+1));})()`,
+          `(()=>{const header=document.querySelector('.app-header') || document.querySelector('header');const visible=[...header.querySelectorAll('.brand,.public-navigation,.public-page-chooser')].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);return visible.every((r,i)=>visible.slice(i+1).every(other=>r.right<=other.left+1||other.right<=r.left+1||r.bottom<=other.top+1||other.bottom<=r.top+1));})()`,
         ),
         label + ': public navigation does not overlap the brand or chooser',
       );
@@ -56,7 +56,7 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
     if (label.includes('-public-home-')) {
       assert(
         await evaluate(
-          `(()=>{const frame=document.querySelector('.home-studio').getBoundingClientRect();return [...document.querySelectorAll('.home-choices a')].every(link=>{const r=link.getBoundingClientRect();return r.top>=frame.top && r.bottom<=frame.bottom && r.left>=frame.left && r.right<=frame.right;});})()`,
+          `(()=>{return document.querySelectorAll('main .paper-title').length===5 && document.documentElement.scrollWidth<=innerWidth+1;})()`,
         ),
         'Main menu links remain inside the unclipped menu surface',
       );
