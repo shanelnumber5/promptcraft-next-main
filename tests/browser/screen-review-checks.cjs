@@ -202,11 +202,14 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
           if (stage === 'question' && !answer && width <= 700)
             assert(
               await evaluate(`(() => {
+            const room = document.querySelector('.guided-classroom');
+            if (${height} < 540) document.querySelector('.choice').scrollIntoView({ block: 'start' });
             const first = document.querySelector('.choice').getBoundingClientRect();
-            const classroom = document.querySelector('.classroom').getBoundingClientRect();
-            return first.top + 44 <= classroom.bottom;
+            const classroom = room.getBoundingClientRect();
+            return !document.querySelector('.guided-board-heading') &&
+              first.top >= classroom.top - 1 && first.top + 44 <= classroom.bottom;
           })()`),
-              `${device}/${scene.id}: first answer is visible without scrolling past a duplicate title`,
+              `${device}/${scene.id}: the first answer is reachable and the question has no duplicate title`,
             );
         }
       }

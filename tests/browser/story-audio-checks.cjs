@@ -71,7 +71,7 @@ module.exports = async ({
       await shot(device + '-' + phase + '-returning-home');
       await keyboardReach('a.reference-path[data-home-plate="1"]');
       await key('Enter', 'Enter', 13);
-      await waitFor('!!document.querySelector(".speech-bubble")');
+      await waitFor('!!document.querySelector(".guided-speech")');
       const geometry = await evaluate(`(()=>{
         const toolbar=document.querySelector('[data-header-story-audio]:not([hidden])') || document.querySelector('.story-toolbar'),nav=document.querySelector('.scene-actions'),scene=document.querySelector('.focused-scene');
         return {toolbar:toolbar.getBoundingClientRect().toJSON(),nav:nav.getBoundingClientRect().toJSON(),scene:scene.getBoundingClientRect().toJSON(),children:[...scene.children].map(el=>({class:el.className,rect:el.getBoundingClientRect().toJSON(),display:getComputedStyle(el).display,position:getComputedStyle(el).position})),display:getComputedStyle(scene).display};
@@ -93,7 +93,7 @@ module.exports = async ({
       await key('Enter', 'Enter', 13);
       assert(
         await evaluate(
-          'window.__spoken.at(-1).text.includes(document.querySelector(".speech-bubble p").textContent)',
+          'window.__spoken.at(-1).text.includes(document.querySelector(":is(.guided-speech .guided-board-content > p,.speech-bubble p)").textContent)',
         ),
       );
       assert(
@@ -106,11 +106,42 @@ module.exports = async ({
       await evaluate('document.querySelector("[data-action=repeat-narration]").click()');
       assert.equal(await evaluate('window.__spoken.length'), firstRead + 1);
       await shot(device + '-' + phase + '-story-audio');
+      assert(
+        await evaluate(`(() => {
+        window.storyPortrait = document.querySelector('.guided-portrait');
+        const cast = document.querySelector('.guided-cast');
+        const idle = getComputedStyle(cast, '::before');
+        const room = cast.getBoundingClientRect();
+        window.idleBoard = {
+          top: room.top + parseFloat(idle.top),
+          width: parseFloat(idle.width),
+          height: parseFloat(idle.height),
+        };
+        const portrait = window.storyPortrait.getBoundingClientRect();
+        const dialogue = document.querySelector('.guided-speech').getBoundingClientRect();
+          return document.querySelectorAll('.guided-portrait').length === 2 && portrait.top < dialogue.top;
+      })()`),
+        'The dialogue box sits below the two characters',
+      );
       await keyboardReach('[data-action=reveal-board]');
       await key('Enter', 'Enter', 13);
       assert(
+        await evaluate(`document.querySelector('.guided-portrait') === window.storyPortrait &&
+          !!document.querySelector('.guided-board:not(.guided-speech)')`),
+        'The board layout keeps the same speaker mounted',
+      );
+      if (width >= 1000 && height >= 551) {
+        assert(
+          await evaluate(`(() => {
+            const board = document.querySelector('.guided-board').getBoundingClientRect();
+            return ['top', 'width', 'height'].every(key => Math.abs(board[key] - window.idleBoard[key]) < 2);
+          })()`),
+          'The activity occupies the same space as the screensaver',
+        );
+      }
+      assert(
         await evaluate(
-          'window.__spoken.at(-1).text.includes(document.querySelector(".board-heading h2").textContent)',
+          'window.__spoken.at(-1).text.includes(document.querySelector(".guided-board-heading h2").textContent)',
         ),
       );
       await evaluate('document.querySelector("[data-action=toggle-narration]").click()');
@@ -144,7 +175,7 @@ module.exports = async ({
             assert(
               await evaluate(`(() => {
               const feedback = document.getElementById('choice-feedback');
-              const room = document.querySelector('.classroom').getBoundingClientRect();
+              const room = document.querySelector('.guided-classroom').getBoundingClientRect();
               const bounds = feedback.getBoundingClientRect();
               return document.activeElement === feedback && bounds.top >= room.top - 1 && bounds.top < room.bottom;
             })()`),
@@ -176,7 +207,7 @@ module.exports = async ({
         await evaluate('document.querySelector("[data-action=closing-pixel]").click()');
         assert(
           await evaluate(
-            'window.__spoken.at(-1).text.includes(document.querySelector(".speech-bubble p").textContent)',
+            'window.__spoken.at(-1).text.includes(document.querySelector(":is(.guided-speech .guided-board-content > p,.speech-bubble p)").textContent)',
           ),
         );
         await shot(device + '-completion-audio');

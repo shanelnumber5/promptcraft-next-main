@@ -76,97 +76,66 @@ export function mountOpening(
     url.searchParams.delete('story');
     navigate(url.href);
   };
-  const positionPixelTag = () => {
-    const pixel = app.querySelector('.character--right');
-    const image = pixel?.querySelector('img'),
-      tag = pixel?.querySelector('figcaption');
-    if (image && tag && !image.hidden) {
-      const frame = pixel.getBoundingClientRect(),
-        art = image.getBoundingClientRect();
-      tag.style.left = `${art.left + art.width * 0.56 - frame.left}px`;
-    }
-  };
-  const observer =
-    typeof ResizeObserver === 'function' ? new ResizeObserver(positionPixelTag) : null;
-  observer?.observe(app);
   function render(focus = false, choice = null) {
     const scene = discussionOpening.scenes[index()];
     document.querySelector('.skip-link')?.setAttribute('href', '#scene-title');
     const className = `scene-${scene.id}${scene.choice && state.answers[scene.id] ? ' answer-selected' : ''}`;
     const markup = renderScene(discussionOpening, scene, state, index(), { className, replay });
     const current = app.firstElementChild;
-    if (current?.classList.contains('focus--dialogue') && state.storyStage === 'dialogue') {
-      // Retain the classroom, cast and speech panel between consecutive lines.
+    if (current?.querySelector('.guided-stage')) {
       const template = document.createElement('template');
       template.innerHTML = markup;
       const incoming = template.content.firstElementChild;
       current.className = incoming.className;
-      for (const selector of [
-        '.chapter-line',
-        '#scene-title',
-        '.speech-bubble',
-        '.dialogue',
-        '.save-notice',
-      ]) {
+      for (const selector of ['.chapter-line', '#scene-title', '.dialogue', '.save-notice']) {
         current.querySelector(selector).innerHTML = incoming.querySelector(selector).innerHTML;
       }
-      const figure = current.querySelector('.character');
-      const nextFigure = incoming.querySelector('.character');
-      figure.className = nextFigure.className;
-      figure.querySelector('figcaption').textContent =
-        nextFigure.querySelector('figcaption').textContent;
-      const image = figure.querySelector('img');
-      const nextImage = nextFigure.querySelector('img');
-      image.alt = nextImage.alt;
-      image.dataset.character = nextImage.dataset.character;
-      updateDialoguePortrait(image, nextImage.getAttribute('src'));
-      current.querySelector('.speech-bubble').className =
-        incoming.querySelector('.speech-bubble').className;
-    } else if (choice && current?.classList.contains('focus--question')) {
-      // Keep the board and decoded cast mounted while an answer changes.
-      const template = document.createElement('template');
-      template.innerHTML = markup;
-      const incoming = template.content.firstElementChild;
-      current.className = incoming.className;
-      const boardScreen = current.querySelector('.board-screen');
-      const scrollTop = boardScreen?.scrollTop;
-      for (const input of current.querySelectorAll('input[name="scene-choice"]')) {
-        input.checked = input.value === choice;
-        input.closest('.choice').classList.toggle('is-selected', input.checked);
+      if (choice) {
+        for (const input of current.querySelectorAll('input[name="scene-choice"]')) {
+          const label = input.closest('.choice');
+          const updated = incoming
+            .querySelector(`input[value="${input.value}"]`)
+            .closest('.choice');
+          input.checked = input.value === choice;
+          label.className = updated.className;
+          label.querySelector('.choice-copy').replaceWith(updated.querySelector('.choice-copy'));
+        }
+        for (const selector of ['.choices > .feedback', '.choices > .answer-rule']) {
+          current.querySelector(selector).replaceWith(incoming.querySelector(selector));
+        }
+      } else {
+        current.querySelector('.guided-board').replaceWith(incoming.querySelector('.guided-board'));
+        current.querySelector('.guided-classroom').scrollTop = 0;
       }
-      for (const selector of [
-        '.choices > .feedback',
-        '.choices > .answer-rule',
-        '.scene-actions',
-        '.save-notice',
-      ]) {
-        const existing = current.querySelector(selector);
-        const replacement = incoming.querySelector(selector);
-        if (existing && replacement) existing.replaceWith(replacement);
+      const portrait = current.querySelector('.guided-portrait');
+      const updatedPortrait = incoming.querySelector('.guided-portrait');
+      const image = portrait.querySelector('img');
+      const updated = updatedPortrait.querySelector('img');
+      if (image.dataset.character === updated.dataset.character) {
+        portrait.className = updatedPortrait.className;
+        updateDialoguePortrait(image, updated.getAttribute('src'));
+      } else {
+        portrait.replaceWith(updatedPortrait);
       }
-      if (boardScreen) boardScreen.scrollTop = scrollTop;
-      for (const image of current.querySelectorAll('.smartboard-cast img')) {
-        const nextImage = incoming.querySelector(
-          `img[data-character="${image.dataset.character}"]`,
-        );
-        if (nextImage) updateDialoguePortrait(image, nextImage.getAttribute('src'));
+      const previousListener = current.querySelector('.guided-listener');
+      const listener = incoming.querySelector('.guided-listener');
+      if (previousListener && listener) {
+        const previousImage = previousListener.querySelector('img');
+        const nextImage = listener.querySelector('img');
+        if (previousImage.dataset.character === nextImage.dataset.character) {
+          updateDialoguePortrait(previousImage, nextImage.getAttribute('src'));
+        } else {
+          previousListener.replaceWith(listener);
+        }
+      } else if (listener) {
+        current.querySelector('.guided-cast').append(listener);
+      } else {
+        previousListener?.remove();
       }
     } else {
       app.innerHTML = markup;
     }
-    app.querySelectorAll('[data-character]').forEach((image) => {
-      image.addEventListener(
-        'error',
-        () => {
-          image.hidden = true;
-          image.closest('figure')?.classList.add('art-unavailable');
-        },
-        { once: true },
-      );
-      image.addEventListener('load', positionPixelTag, { once: true });
-    });
     mountHeaderNarration(app);
-    positionPixelTag();
     updateNarrationControls();
     narrator.read(storyNarration(discussionOpening, scene, state));
     const next = app.querySelector('.scene-actions button.primary:not(:disabled)');
@@ -296,6 +265,5 @@ export function mountOpening(
   return () => {
     narrator.dispose();
     life.abort();
-    observer?.disconnect();
   };
 }

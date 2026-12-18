@@ -6,7 +6,7 @@ import { characterArt } from '../../shared/character-art.js';
 const e = escapeHTML;
 const lemonadeIcon = `<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M21 22h38l-6 47H27z" fill="#fff4d5" stroke="currentColor" stroke-width="3"/><path d="M25 42h30l-3 23H28z" fill="#e6a51d"/><path d="m45 9-7 45" stroke="currentColor" stroke-width="3"/><circle cx="60" cy="27" r="12" fill="#f4cc56" stroke="currentColor" stroke-width="2"/><path d="M60 17v20m-10-10h20" stroke="#98670d" stroke-width="2"/></svg>`;
 
-export function renderBoard(board, { afterContent = '' } = {}) {
+function renderBoardContent(board) {
   let content = '';
   if (board.visual === 'stand')
     content += `<div class="board-stand-visual">${lemonadeVisual('stand')}</div>`;
@@ -18,7 +18,12 @@ export function renderBoard(board, { afterContent = '' } = {}) {
     const tag = board.numbered === false ? 'ul' : 'ol';
     content += `<${tag} class="service-flow${board.numbered === false ? ' service-flow--roles' : ''}" aria-label="${e(board.flowLabel || 'Plan in order')}">${board.nodes.map((n, i) => `<li>${board.visual === 'plan' ? planVisuals(board)[i] : ''}${board.numbered === false ? '' : `<span class="flow-number" aria-hidden="true">${i + 1}</span>`}<strong>${e(n.title)}</strong><span>${e(n.detail)}</span></li>`).join('')}</${tag}>`;
   }
-  if (board.note) content += `<p class="board-note">${e(board.note)}</p>`;
+  return content;
+}
+
+function renderBoard(board, { afterContent = '' } = {}) {
+  const content =
+    renderBoardContent(board) + (board.note ? `<p class="board-note">${e(board.note)}</p>` : '');
   const reading =
     (board.text || board.quote) &&
     !board.visual &&
@@ -33,12 +38,20 @@ export function renderCharacter(character, active) {
   return `<figure class="character character--${e(character.side)}${active ? ' is-speaking' : ''}"><img src="${e(character.src)}" alt="${e(character.alt)}" data-character="${e(character.id)}" width="832" height="1177" decoding="async"><figcaption>${e(character.name)}</figcaption></figure>`;
 }
 
-function renderNarrativeFeedback(narrative) {
-  return `<div class="feedback feedback--narrative has-feedback" role="status" aria-live="polite" aria-atomic="true"><div class="feedback-turn feedback-turn--maya"><div><strong>Maya</strong><p>${e(narrative.maya)}</p></div></div><div class="feedback-turn feedback-turn--pixel"><div><strong>Pixel</strong><p>${e(narrative.pixel)}</p></div></div></div>`;
+function renderFeedbackTurn(character, text) {
+  const maya = character === 'maya';
+  return `<div class="feedback-turn feedback-turn--${character}"><strong>${maya ? 'Maya' : 'Pixel'}</strong><p>${e(text)}</p></div>`;
 }
 
-function renderSingleFeedback(feedback) {
-  return `<div class="feedback feedback--narrative feedback--single has-feedback" role="status" aria-live="polite" aria-atomic="true"><div class="feedback-turn feedback-turn--pixel"><div><strong>Pixel</strong><p>${e(feedback)}</p></div></div></div>`;
+function renderFeedback(option) {
+  if (!option) return '<div class="feedback feedback--narrative" aria-hidden="true"></div>';
+  const { narrative } = option;
+  const maya = narrative ? renderFeedbackTurn('maya', narrative.maya) : '';
+  const pixel = renderFeedbackTurn('pixel', narrative ? narrative.pixel : option.feedback);
+  const outcome = option.correct
+    ? ''
+    : `<p class="answer-result"><span aria-hidden="true">↻</span> <strong>Try again, see the feedback below</strong><br>${e(option.resultReason || 'Consider which reply tests the group’s reasoning against the facts.')}</p>`;
+  return `<div id="choice-feedback" tabindex="-1" class="feedback feedback--narrative has-feedback${option.correct ? ' feedback--correct' : ''}" role="status" aria-live="polite" aria-atomic="true">${outcome}${maya}${pixel}</div>`;
 }
 
 function smartboardExpressions(scene, answer) {
@@ -69,35 +82,63 @@ function smartboardExpressions(scene, answer) {
   return selected || base[scene.id] || defaults;
 }
 
-function renderSmartboardCast(scene, answer, board) {
-  const expressions = smartboardExpressions(scene, answer);
-  const characters = [
-    {
-      id: 'maya',
-      name: 'Maya',
-      side: 'left',
-      src: expressions.maya,
-      alt: 'Maya, considering the plan.',
-    },
-    {
-      id: 'pixel',
-      name: 'Professor Pixel',
-      side: 'right',
-      src: expressions.pixel,
-      alt: 'Professor Pixel, considering the plan.',
-    },
-  ];
-  return `<div class="smartboard-stage"><div class="smartboard-cast smartboard-cast--left">${renderCharacter(characters[0], false)}</div><div class="smartboard-stage-board">${board}</div><div class="smartboard-cast smartboard-cast--right">${renderCharacter(characters[1], false)}</div></div>`;
+function renderGuidedPortrait(character, source, modifier = '') {
+  return `<figure class="guided-portrait${modifier ? ' ' + modifier : ''}"><div class="guided-portrait-art"><img src="${e(source)}" alt="" data-character="${e(character.id)}" width="832" height="1177" decoding="async"></div><figcaption>${e(character.name)}</figcaption></figure>`;
+}
+
+function renderGuidedClassroom(scene, stage, speaker, listener, answer, handoff) {
+  const isDialogue = stage === 'dialogue';
+  const isQuestion = stage === 'question' && scene.choice;
+  const { board } = scene;
+  const source = isDialogue
+    ? speaker.src
+    : smartboardExpressions(scene, answer)[speaker.id] || speaker.src;
+  const portrait = renderGuidedPortrait(speaker, source, isDialogue ? 'is-speaking' : '');
+  const companion = listener ? renderGuidedPortrait(listener, listener.src, 'guided-listener') : '';
+  const title = isDialogue ? speaker.name : board.title;
+  const label = isDialogue ? scene.part : board.label;
+  const heading = isQuestion
+    ? ''
+    : `<header class="guided-board-heading">${label ? `<p>${e(label)}</p>` : ''}<h2 id="board-title">${e(title)}</h2></header>`;
+  const boardContent = isDialogue
+    ? [scene.dialogue]
+        .flat()
+        .map((line) => `<p>${e(line)}</p>`)
+        .join('')
+    : isQuestion
+      ? renderChoices(scene.choice, answer)
+      : `<div class="guided-board-material${board.visual === 'stand' ? ' has-stand' : ''}">${renderBoardContent(board)}</div>${board.note ? `<p class="board-note">${e(board.note)}</p>` : ''}${handoff}`;
+  return `<div class="guided-classroom"><div class="guided-stage"><div class="guided-cast">${portrait}${companion}</div><section class="guided-board${isDialogue ? ' guided-speech' : ''}" ${isQuestion ? 'aria-label="Scenario question"' : 'aria-labelledby="board-title"'}><div class="guided-board-content">${heading}${boardContent}</div></section></div></div>`;
+}
+
+function renderClosingClassroom(scene, speaker, showingBoard, afterContent) {
+  if (!showingBoard) {
+    const dialogue = [scene.dialogue]
+      .flat()
+      .map((line) => `<p>${e(line)}</p>`)
+      .join('');
+    return `<div class="classroom"><div class="speaker-panel"><div class="cast">${renderCharacter(speaker, true)}</div><section class="speech-bubble speech-bubble--${e(speaker.side)}" aria-labelledby="speaker-label"><h2 id="speaker-label">${e(speaker.name)}</h2>${dialogue}</section></div></div>`;
+  }
+  const expressions = smartboardExpressions(scene);
+  const maya = {
+    id: 'maya',
+    name: 'Maya',
+    side: 'left',
+    src: expressions.maya,
+    alt: 'Maya, considering the plan.',
+  };
+  const pixel = {
+    ...speaker,
+    src: expressions.pixel,
+    alt: 'Professor Pixel, considering the plan.',
+  };
+  return `<div class="classroom"><div class="smartboard-stage"><div class="smartboard-cast smartboard-cast--left">${renderCharacter(maya, false)}</div><div class="smartboard-stage-board">${renderBoard(scene.board, { afterContent })}</div><div class="smartboard-cast smartboard-cast--right">${renderCharacter(pixel, false)}</div></div></div>`;
 }
 
 export function renderChoices(choice, answer) {
   if (!choice) return '';
   const option = choice.options.find((o) => o.id === answer);
-  const feedback = option?.narrative
-    ? renderNarrativeFeedback(option.narrative)
-    : option
-      ? renderSingleFeedback(option.feedback)
-      : '<div class="feedback feedback--narrative" aria-hidden="true"></div>';
+  const feedback = renderFeedback(option);
   const choices = choice.options
     .map((item) => {
       const selected = item.id === answer;
@@ -105,19 +146,11 @@ export function renderChoices(choice, answer) {
       const wrong = Boolean(option && selected && !item.correct);
       const result = correct
         ? '<strong class="choice-result"><span aria-hidden="true">✓</span> Strong choice</strong>'
-        : wrong
-          ? '<strong class="choice-result"><span aria-hidden="true">↻</span> Try again</strong>'
-          : '';
-      return `<label class="choice${selected ? ' is-selected' : ''}${correct ? ' is-correct' : wrong ? ' is-incorrect' : option ? ' is-muted' : ''}"><input type="radio" name="scene-choice" value="${e(item.id)}"${selected ? ' checked' : ''}><span class="choice-copy">${result} <span>${e(item.label)}</span>${wrong ? `<span class="choice-reason"> ${e(item.resultReason || 'Consider which reply tests the group’s reasoning against the facts.')}</span>` : ''}</span></label>`;
+        : '';
+      return `<label class="choice${selected ? ' is-selected' : ''}${correct ? ' is-correct' : wrong ? ' is-incorrect' : option ? ' is-muted' : ''}"><input type="radio" name="scene-choice" value="${e(item.id)}"${selected ? ' checked' : ''}><span class="choice-copy">${result}<span>${e(item.label)}</span></span></label>`;
     })
     .join('');
-  const outcome = option
-    ? `<p class="answer-result${option.correct ? ' answer-result--correct' : ' answer-result--reconsider'}"><span aria-hidden="true">${option.correct ? '✓' : '↻'}</span> <strong>${option.correct ? 'Strong choice' : 'Try again, see the feedback below'}</strong></p>`
-    : '';
-  const response = feedback
-    .replace('class="feedback', 'id="choice-feedback" tabindex="-1" class="feedback')
-    .replace(/(<div[^>]+>)/, '$1' + outcome);
-  return `<fieldset class="choices${option ? ' choices--answered' : ''}"><legend>${e(choice.question)}</legend><p class="answer-rule">You can change your answer.${option ? ' <a href="#choice-feedback" data-action="read-choice-feedback">Read feedback</a>' : ''}</p><div class="choice-list">${choices}</div>${option?.correct ? response.replace('has-feedback', 'has-feedback feedback--correct') : response}</fieldset>`;
+  return `<fieldset class="choices${option ? ' choices--answered' : ''}"><legend>${e(choice.question)}</legend><p class="answer-rule">You can change your answer.${option ? ' <a href="#choice-feedback" data-action="read-choice-feedback">Read feedback</a>' : ''}</p><div class="choice-list">${choices}</div>${feedback}</fieldset>`;
 }
 
 export function renderScene(scenario, scene, state, index, options = {}) {
@@ -156,24 +189,21 @@ export function renderScene(scenario, scene, state, index, options = {}) {
   const progressLabel =
     options.progressLabel ?? scene.part + ' · ' + (index + 1) + ' of ' + scenario.scenes.length;
   const speaker = cast.find((c) => c.id === scene.speaker);
-  const board = showingQuestion
-    ? renderBoard(
-        { label: 'Think it through', title: scene.board.title },
-        { afterContent: renderChoices(scene.choice, answer) },
-      )
-    : renderBoard(scene.board, {
-        afterContent:
-          boardContent +
-          (isLast && options.showHandoff !== false
-            ? `<div class="handoff"><strong>Explore, build, and review your activity</strong><p>${e(scenario.endNote)}</p><button type="button" class="text-link" data-action="restart-scenario">Start over</button></div>`
-            : ''),
-      });
-  const content = showingQuestion
-    ? renderSmartboardCast(scene, answer, board)
-    : showingBoard
-      ? renderSmartboardCast(scene, answer, board)
-      : `<div class="speaker-panel"><div class="cast">${renderCharacter(speaker, true)}</div><section class="speech-bubble speech-bubble--${e(speaker.side)}" aria-labelledby="speaker-label"><h2 id="speaker-label">${e(speaker.name)}</h2>${(Array.isArray(scene.dialogue) ? scene.dialogue : [scene.dialogue]).map((line) => `<p>${e(line)}</p>`).join('')}</section></div>`;
+  const handoff =
+    isLast && options.showHandoff !== false
+      ? `<div class="handoff"><strong>Explore, build, and review your activity</strong><p>${e(scenario.endNote)}</p><button type="button" class="text-link" data-action="restart-scenario">Start over</button></div>`
+      : '';
+  const content = options.closing
+    ? renderClosingClassroom(scene, speaker, showingBoard, boardContent + handoff)
+    : renderGuidedClassroom(
+        scene,
+        stage,
+        speaker,
+        cast.find((character) => character !== speaker),
+        answer,
+        handoff,
+      );
   const audio = `<div class="story-toolbar"><div class="story-identity"><strong>${e(options.audioTitle || 'Guided Scenario')}</strong>${options.replay ? '<span class="sr-only">Story replay · your saved design is preserved</span>' : `<span>${e(options.audioDescription || 'Pixel & Maya’s classroom')}</span>`}</div><div class="narration-controls" role="group" aria-label="Story audio"><button type="button" data-action="toggle-narration" aria-pressed="false">Read aloud</button><button type="button" data-action="repeat-narration" disabled>Read again</button><span class="narration-status" role="status">Dialogue and smartboard audio · device voices</span></div></div>`;
   const progress = `<ol class="scene-progress" aria-hidden="true">${scenario.scenes.map((_, step) => `<li class="${step < index ? 'is-complete' : step === index ? 'is-current' : ''}"></li>`).join('')}</ol>`;
-  return `<section class="experience focused-scene focus--${e(stage)} camera--${e(speaker.side)}${options.className ? ' ' + e(options.className) : ''}" aria-label="${e(scenario.title)}"><div class="chapter-line" hidden><span>${e(scenario.title)}</span><span>${e(progressLabel)} · ${showingQuestion ? 'Question' : showingBoard ? 'Smartboard' : 'Dialogue'}</span></div><h1 id="${e(options.titleId ?? 'scene-title')}" class="sr-only" tabindex="-1">${e(scene.title)}</h1>${audio}<div class="classroom">${content}</div><section class="dialogue" aria-label="Story navigation">${navigation}${progress}</section>${options.designNotice ? '<p class="design-notice" role="status"></p>' : ''}<p class="save-notice" role="status">${e(state.saveNotice || '')}</p></section>`;
+  return `<section class="experience focused-scene focus--${e(stage)} camera--${e(speaker.side)}${options.className ? ' ' + e(options.className) : ''}" aria-label="${e(scenario.title)}"><div class="chapter-line" hidden><span>${e(scenario.title)}</span><span>${e(progressLabel)} · ${showingQuestion ? 'Question' : showingBoard ? 'Smartboard' : 'Dialogue'}</span></div><h1 id="${e(options.titleId ?? 'scene-title')}" class="sr-only" tabindex="-1">${e(scene.title)}</h1>${audio}${content}<section class="dialogue" aria-label="Story navigation">${navigation}${progress}</section>${options.designNotice ? '<p class="design-notice" role="status"></p>' : ''}<p class="save-notice" role="status">${e(state.saveNotice || '')}</p></section>`;
 }

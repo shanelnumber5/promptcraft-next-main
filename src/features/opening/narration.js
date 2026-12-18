@@ -31,6 +31,7 @@ export function storyNarration(scenario, scene, state) {
     {
       text: [
         board.title,
+        board.quote && board.label,
         board.quote,
         board.text,
         ...(board.facts || []),

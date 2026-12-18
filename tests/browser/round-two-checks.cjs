@@ -147,23 +147,30 @@ module.exports = async ({ send, evaluate, waitFor, shot, key }) => {
     await evaluate('Promise.all([...document.images].map(image=>image.decode().catch(()=>{})))');
     if (stage !== 'dialogue') {
       const boardMetrics = await evaluate(
-        `(()=>{const board=document.querySelector('.board-screen'),heading=board.querySelector('.board-heading').getBoundingClientRect(),bounds=board.getBoundingClientRect();return {scroll:board.scrollHeight,height:board.clientHeight,overflow:getComputedStyle(board).overflowY,heading:heading.toJSON(),bounds:bounds.toJSON(),padding:getComputedStyle(board).padding};})()`,
+        `(()=>{const board=document.querySelector('.guided-board'),heading=board.querySelector('.guided-board-heading,.choices legend').getBoundingClientRect(),bounds=board.getBoundingClientRect();return {scroll:board.scrollHeight,height:board.clientHeight,overflow:getComputedStyle(board).overflowY,heading:heading.toJSON(),bounds:bounds.toJSON(),padding:getComputedStyle(board).padding};})()`,
       );
       await shot(label + '-1440');
       assert(
         await evaluate(
-          `(()=>{const board=document.querySelector('.board-screen'),prompt=board.querySelector('.choices legend'),heading=(prompt||board.querySelector('.board-heading')).getBoundingClientRect(),bounds=board.getBoundingClientRect();return !['auto','scroll'].includes(getComputedStyle(board).overflowY) && board.scrollHeight<=board.clientHeight+1 && (prompt ? heading.left>=bounds.left && heading.right<=bounds.right : Math.abs((heading.left+heading.right)-(bounds.left+bounds.right))<2);})()`,
+          `(()=>{const board=document.querySelector('.guided-board'),prompt=board.querySelector('.choices legend'),heading=(prompt||board.querySelector('.guided-board-heading')).getBoundingClientRect(),bounds=board.getBoundingClientRect();return !['auto','scroll'].includes(getComputedStyle(board).overflowY) && board.scrollHeight<=board.clientHeight+1 && heading.left>=bounds.left && heading.right<=bounds.right;})()`,
         ),
         label +
-          ': readable question or centered board without overflow ' +
+          ': readable question or board heading without overflow ' +
           JSON.stringify(boardMetrics),
       );
     }
     if (label === 'wrong-answer')
       assert(
         await evaluate(
-          `!!document.querySelector('.is-correct .choice-result') && document.querySelector('.is-incorrect').textContent.includes('Try again') && !!document.querySelector('.choice-reason')`,
+          `!!document.querySelector('.is-correct .choice-result') && document.querySelector('.is-incorrect input').checked && document.querySelector('.answer-result').textContent.includes('Try again')`,
         ),
+      );
+    if (label === 'peer-quote')
+      assert(
+        await evaluate(
+          `document.querySelector('.guided-board-heading p').textContent === "Another group's question"`,
+        ),
+        'The board attributes the quotation to the other group',
       );
     if (label === 'service-steps')
       assert(

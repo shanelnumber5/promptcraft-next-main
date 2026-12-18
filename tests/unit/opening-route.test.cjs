@@ -42,9 +42,9 @@ const assert = require('node:assert/strict');
     navigate: (url) => (navigated = url),
   });
   assert.match(app.innerHTML, /data-action="next" disabled/);
-  assert.match(app.innerHTML, /smartboard-stage/);
-  assert.match(app.innerHTML, /smartboard-cast--left/);
-  assert.match(app.innerHTML, /smartboard-cast--right/);
+  assert.match(app.innerHTML, /guided-stage/);
+  assert.match(app.innerHTML, /data-character="maya"/);
+  assert.match(app.innerHTML, /data-character="pixel"/);
   handlers.click({ target: { closest: () => ({ dataset: { action: 'next' } }) } });
   assert.equal(loadState(discussionOpening, storage).sceneId, firstChoice.id);
   for (const value of ['drink', 'length']) {
@@ -55,7 +55,7 @@ const assert = require('node:assert/strict');
     assert.match(app.innerHTML, /feedback--narrative/);
     assert.match(app.innerHTML, /feedback-turn--maya/);
     assert.match(app.innerHTML, /feedback-turn--pixel/);
-    assert.match(app.innerHTML, value === 'drink' ? /maya_skeptical/ : /maya_explaining/);
+    assert.match(app.innerHTML, value === 'drink' ? /pixel_thoughtful/ : /pixel_skeptical/);
     assert.doesNotMatch(app.innerHTML, /data-action="next" disabled/);
   }
   handlers.change({ target: { name: 'scene-choice', value: 'roles' } });

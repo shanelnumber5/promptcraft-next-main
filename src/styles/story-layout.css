@@ -1,4 +1,741 @@
-/* Story composition: one stage, one board surface, and mirrored speakers. */
+/* Guided Scenario keeps the board and speaker in fixed areas of the room. */
+body[data-app-view] #app .focused-scene:has(> .guided-classroom) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+body[data-app-view] #app .guided-classroom {
+  --guided-ink: #182b50;
+  --guided-muted: #405372;
+  --guided-accent: #244c7d;
+  --guided-line: #cbd7e8;
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable both-edges;
+  background:
+    linear-gradient(#182e5270, #11243db5),
+    url('../../assets/backgrounds/classroom.webp') center / cover;
+  color: var(--guided-ink);
+  font-family: var(--reference-body);
+}
+
+.guided-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(220px, 28vw, 420px);
+  grid-template-areas: 'board cast';
+  align-items: start;
+  gap: clamp(16px, 2.4vw, 38px);
+  width: min(100%, 1450px);
+  margin-inline: auto;
+  padding: clamp(18px, 4vh, 48px) clamp(14px, 3vw, 42px);
+}
+
+.guided-cast {
+  grid-area: cast;
+  position: sticky;
+  top: 16px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #182e52ed;
+  color: #f7faff;
+}
+
+.guided-cast > .guided-listener {
+  display: none;
+}
+
+.guided-portrait {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+}
+
+.guided-portrait-art {
+  height: clamp(230px, 54vh, 550px);
+}
+
+.guided-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.guided-portrait figcaption {
+  margin-top: 8px;
+  padding: 5px 2px;
+  border-radius: 5px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.guided-portrait.is-speaking figcaption {
+  background: #d0e4ff;
+  color: #182b50;
+}
+
+@media (min-width: 721px) {
+  .guided-cast {
+    padding: clamp(48px, 10vh, 100px) 0 0;
+    background: transparent;
+  }
+
+  .guided-portrait-art {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .guided-portrait-art::before {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 6% 1.35% at 42% 94%, #12130ee0, transparent),
+      radial-gradient(ellipse 6% 1.45% at 61% 96%, #12130ee0, transparent),
+      radial-gradient(ellipse 24% 3% at 51% 96%, #15171088, transparent);
+    content: '';
+  }
+
+  .guided-portrait img {
+    position: relative;
+    transform: translateY(2%);
+  }
+
+  .guided-portrait figcaption {
+    justify-self: center;
+    padding-inline: 12px;
+    background: #182e52;
+  }
+
+  .guided-portrait.is-speaking figcaption {
+    display: none;
+  }
+}
+
+.guided-board {
+  grid-area: board;
+  min-width: 0;
+  padding: 8px 8px 13px;
+  border-radius: 12px;
+  background: #2d466a;
+  box-shadow: 0 12px 32px #10243e50;
+}
+
+.guided-board-content {
+  min-height: clamp(240px, 43vh, 425px);
+  padding: clamp(18px, 3.6vw, 52px);
+  border-radius: 5px;
+  background: #f8fbff;
+  color: var(--guided-ink);
+  font-size: clamp(18px, 1.32vw, 21px);
+  line-height: 1.55;
+}
+
+.guided-board-heading {
+  margin-bottom: clamp(18px, 3vw, 36px);
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--guided-line);
+}
+
+.guided-board-heading p {
+  margin: 0 0 6px;
+  color: var(--guided-accent);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+body[data-app-view] #app .guided-board-heading h2 {
+  margin: 0;
+  color: var(--guided-ink);
+  font: 800 clamp(25px, 3vw, 43px) / 1.14 var(--reference-body);
+  font-family: var(--reference-body) !important;
+  text-wrap: balance;
+}
+
+.focus--question .guided-board-content {
+  padding-block: clamp(18px, 2.5vw, 34px);
+}
+
+.guided-speech .guided-board-content > p,
+.guided-board-material .board-quote {
+  max-width: 60ch;
+  margin: 0 0 12px;
+  padding: 0;
+  color: var(--guided-ink);
+  font: 500 clamp(19px, 1.9vw, 28px) / 1.5 var(--reference-body);
+  text-align: left;
+}
+
+.guided-board-material.has-stand {
+  display: grid;
+  grid-template-columns: minmax(85px, 0.45fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 2.5vw, 32px);
+}
+
+.guided-board-material .board-stand-visual {
+  justify-self: center;
+  width: min(100%, 220px);
+}
+
+.guided-board-material .lemonade-visual {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.guided-board-material .facts {
+  display: grid;
+  gap: 8px;
+  padding-inline-start: 1.35em;
+  margin: 0;
+  list-style: disc;
+}
+
+.guided-board-material .service-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guided-board-material .service-flow li {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 6px;
+  background: #e7eef9;
+}
+
+.guided-board-material .service-flow .lemonade-visual {
+  width: min(100%, 135px);
+  height: 80px;
+}
+
+.guided-board-material .flow-number {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: 0;
+  color: var(--guided-accent);
+  background: none;
+  margin-bottom: 6px;
+  text-align: left;
+  font-weight: 800;
+}
+
+.guided-board-content .board-note {
+  margin: 18px 0 0;
+  color: var(--guided-muted);
+  font-size: 18px;
+}
+
+.guided-board-content .handoff p {
+  color: var(--guided-ink);
+}
+
+body[data-app-view] #app .guided-board .choices {
+  min-width: 0;
+  border: 0;
+  color: var(--guided-ink);
+}
+
+body[data-app-view] #app .guided-board .choices legend {
+  margin: 0 0 8px;
+  color: var(--guided-ink) !important;
+  font: 800 clamp(18px, 1.7vw, 24px) / 1.35 var(--reference-body);
+  font-size: clamp(19px, 1.6vw, 23px) !important;
+}
+
+body[data-app-view] #app .guided-board .answer-rule {
+  margin: 0 0 14px;
+  color: var(--guided-muted);
+  font-size: 18px;
+}
+
+body[data-app-view] #app .guided-board .answer-rule a {
+  color: var(--guided-accent);
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+body[data-app-view] #app .guided-board .choices .choice {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 12px !important;
+  border: 1px solid #adbed6 !important;
+  border-radius: 8px;
+  background: #fbfdff !important;
+  color: var(--guided-ink) !important;
+  box-shadow: none !important;
+  font: 500 clamp(18px, 1.2vw, 19px) / 1.45 var(--reference-body);
+}
+
+body[data-app-view] #app .guided-board .choices .choice.is-selected {
+  border-color: var(--guided-accent) !important;
+  background: #e1ecff !important;
+}
+
+body[data-app-view] #app .guided-board .choice:focus-within {
+  outline: 2px solid var(--guided-accent) !important;
+  outline-offset: 2px;
+}
+
+.guided-board .choice input {
+  accent-color: var(--guided-accent);
+}
+
+body[data-app-view] #app .guided-board .feedback.has-feedback {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+  background: none !important;
+}
+
+.guided-board .feedback[aria-hidden='true'] {
+  display: none;
+}
+
+body[data-app-view] #app .guided-board .feedback .answer-result {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #e6eefb;
+}
+
+body[data-app-view] #app .guided-board .feedback-turn {
+  display: block;
+  min-height: 0;
+  margin: 0;
+  padding: 10px 12px !important;
+  border: 0 !important;
+  background: #edf2f8 !important;
+}
+
+body[data-app-view] #app .guided-board .feedback-turn--pixel {
+  background: #e3edff !important;
+}
+
+body[data-app-view] #app .guided-board .feedback :is(p, strong) {
+  color: var(--guided-ink) !important;
+  font-size: clamp(18px, 1.2vw, 19px) !important;
+  line-height: 1.45;
+}
+
+body[data-app-view] #app .guided-board .feedback-turn p {
+  margin: 3px 0 0 !important;
+}
+
+@media (max-width: 720px) {
+  .guided-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'cast' 'board';
+    gap: 12px;
+    padding-block: 12px;
+  }
+
+  .guided-cast {
+    position: static;
+    justify-self: start;
+    width: fit-content;
+    padding: 8px;
+  }
+
+  .guided-portrait {
+    grid-template: auto / 48px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+  }
+
+  .guided-portrait-art {
+    height: 48px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #29456b;
+  }
+
+  .guided-portrait img {
+    object-fit: cover;
+    object-position: center 9%;
+    transform: scale(2.1);
+    transform-origin: center top;
+  }
+
+  .guided-portrait figcaption {
+    margin: 0;
+  }
+}
+
+@media (min-width: 721px) and (max-height: 550px) {
+  .guided-stage {
+    padding-block: 12px;
+  }
+
+  .guided-cast {
+    padding-top: 22px;
+  }
+
+  .guided-portrait-art {
+    height: 135px;
+  }
+
+  .guided-board-content {
+    padding: 18px 24px;
+  }
+}
+
+@media (max-width: 540px) {
+  .guided-board-material .service-flow {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 360px) {
+  .guided-board .choices:not(.choices--answered) .answer-rule {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Speaking scenes use a close portrait and a dialogue box at the bottom of the room. */
+.focus--dialogue .guided-stage {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(clamp(175px, 35vh, 420px), 1fr) auto;
+  grid-template-areas: 'cast' 'board';
+  align-items: stretch;
+  gap: 0;
+  min-height: 100%;
+  padding-block: 0 clamp(12px, 2vh, 24px);
+}
+
+.focus--dialogue .guided-cast {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  isolation: isolate;
+  position: relative;
+  top: auto;
+  width: 100%;
+  padding: 0;
+  background: none;
+}
+
+.focus--dialogue .guided-cast::before {
+  position: absolute;
+  z-index: -1;
+  inset: 13% 19% 28%;
+  border: clamp(5px, 0.65vw, 10px) solid #607fa6;
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at 27% 35%, #73b8eaaa, transparent 55%),
+    radial-gradient(ellipse at 76% 72%, #567bcaaa, transparent 53%),
+    linear-gradient(145deg, #162e56, #254b78);
+  background-size: 145% 145%;
+  animation: guided-screensaver 26s ease-in-out infinite alternate;
+  box-shadow:
+    0 9px 0 #7893b3,
+    0 16px 32px #10264570;
+  opacity: 0.88;
+  filter: blur(4px);
+  content: '';
+}
+
+@keyframes guided-screensaver {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 100% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus--dialogue .guided-cast::before {
+    animation: none;
+  }
+}
+
+.focus--dialogue .guided-portrait {
+  --portrait-position: 62%;
+  display: block;
+  position: relative;
+  grid-row: 1;
+  grid-column: 2;
+  height: 100%;
+}
+
+.focus--dialogue .guided-portrait:has([data-character='maya']) {
+  --portrait-position: 38%;
+  grid-column: 1;
+}
+
+.focus--dialogue .guided-listener img {
+  filter: brightness(0.88);
+}
+
+.focus--dialogue .guided-portrait-art {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  overflow: hidden;
+  border-radius: 0;
+  background: none;
+}
+
+.focus--dialogue .guided-portrait-art::before,
+.focus--dialogue .guided-portrait figcaption,
+.guided-speech .guided-board-heading p {
+  display: none;
+}
+
+.focus--dialogue .guided-portrait img {
+  position: absolute;
+  top: clamp(-58px, -4.5vh, -22px);
+  left: var(--portrait-position);
+  width: auto;
+  height: clamp(480px, 104vh, 1050px);
+  max-width: none;
+  object-fit: contain;
+  transform: translateX(-50%);
+}
+
+.guided-speech {
+  --speech-height: 168px;
+  z-index: 1;
+  justify-self: center;
+  width: min(100%, 1140px);
+  margin-top: -12px;
+  padding: 0;
+  border: 1px solid #829cbd;
+  border-radius: 12px;
+  background: #142746;
+  box-shadow: 0 12px 24px #14274655;
+}
+
+.guided-speech .guided-board-content {
+  box-sizing: border-box;
+  height: var(--speech-height);
+  min-height: 0;
+  overflow: auto;
+  padding: clamp(16px, 3vw, 36px);
+  background: none;
+  color: #f7faff;
+}
+
+.guided-speech .guided-board-heading {
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+}
+
+body[data-app-view] #app .guided-speech .guided-board-heading h2 {
+  color: #c6deff;
+  font-size: clamp(20px, 2.1vw, 28px);
+}
+
+body[data-app-view] #app .guided-speech .guided-board-content > p {
+  max-width: none;
+  margin: 0;
+  color: #f7faff;
+  font-size: clamp(18px, 1.8vw, 25px);
+}
+
+.guided-speech .guided-board-content > p + p {
+  margin-top: 8px;
+}
+
+@media (min-width: 721px) and (min-height: 551px) {
+  .guided-board:not(.guided-speech) .guided-board-content {
+    min-height: clamp(290px, 52vh, 510px);
+  }
+
+  .focus--dialogue .guided-stage {
+    grid-template-rows: minmax(175px, 1fr) auto clamp(26px, 4.5vh, 48px);
+    grid-template-areas: 'cast' 'board' 'floor';
+    padding-bottom: 0;
+  }
+
+  .focus--dialogue .guided-cast {
+    grid-area: 1 / 1 / -1 / 2;
+  }
+
+  .focus--dialogue .guided-cast::before {
+    bottom: 32%;
+  }
+
+  .focus--dialogue .guided-portrait img {
+    top: clamp(8px, 1.6vh, 18px);
+  }
+}
+
+@media (min-width: 900px) {
+  .focus--dialogue .guided-portrait {
+    --portrait-position: 72%;
+  }
+
+  .focus--dialogue .guided-portrait:has([data-character='maya']) {
+    --portrait-position: 28%;
+  }
+}
+
+@media (min-width: 1451px) {
+  .focus--dialogue .guided-stage {
+    width: min(100%, 1740px);
+  }
+
+  .focus--dialogue .guided-cast::before {
+    inset-inline: 0;
+    width: min(62%, 860px);
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .focus--dialogue .guided-portrait {
+    --portrait-position: 54%;
+  }
+
+  .focus--dialogue .guided-portrait:has([data-character='maya']) {
+    --portrait-position: 46%;
+  }
+
+  .guided-speech {
+    --speech-height: 182px;
+  }
+
+  .focus--dialogue .guided-portrait img {
+    top: 0;
+    height: clamp(430px, 82vh, 620px);
+  }
+}
+
+@media (max-height: 550px) {
+  .guided-speech {
+    --speech-height: 146px;
+  }
+
+  .focus--dialogue .guided-stage {
+    grid-template-rows: minmax(115px, 1fr) auto;
+  }
+
+  .focus--dialogue .guided-portrait img {
+    top: 0;
+    height: clamp(440px, 95vh, 560px);
+  }
+}
+
+/* On wide displays the idle screen and activity share one wall position. */
+@media (min-width: 1000px) and (min-height: 551px) {
+  .focused-scene .guided-stage {
+    --wall-screen-top: clamp(32px, 7vh, 82px);
+    --wall-screen-width: min(62%, 880px);
+    --wall-screen-height: clamp(310px, 58vh, 690px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(175px, 1fr) auto clamp(26px, 4.5vh, 48px);
+    grid-template-areas: 'cast' 'board' 'floor';
+    align-items: stretch;
+    gap: 0;
+    width: min(100%, 1740px);
+    height: 100%;
+    padding-block: 0;
+  }
+
+  .focused-scene .guided-cast {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    grid-area: 1 / 1 / -1 / 2;
+    position: relative;
+    top: auto;
+    padding: 0;
+    background: none;
+  }
+
+  .focus--dialogue .guided-cast::before {
+    inset: var(--wall-screen-top) 0 auto;
+    box-sizing: border-box;
+    width: var(--wall-screen-width);
+    height: var(--wall-screen-height);
+    margin-inline: auto;
+  }
+
+  .focused-scene .guided-portrait {
+    --portrait-position: 75%;
+    display: block;
+    position: relative;
+    grid-area: 1 / 2;
+    height: 100%;
+  }
+
+  .focused-scene .guided-portrait:has([data-character='maya']) {
+    --portrait-position: 25%;
+    grid-area: 1 / 1;
+  }
+
+  .focused-scene .guided-portrait-art {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    overflow: hidden;
+  }
+
+  .focused-scene .guided-portrait img {
+    position: absolute;
+    top: clamp(8px, 1.6vh, 18px);
+    left: var(--portrait-position);
+    width: auto;
+    height: clamp(480px, 104vh, 1050px);
+    max-width: none;
+    transform: translateX(-50%);
+  }
+
+  .focused-scene .guided-portrait-art::before,
+  .focused-scene .guided-portrait figcaption {
+    display: none;
+  }
+
+  .focused-scene .guided-board:not(.guided-speech) {
+    grid-area: 1 / 1 / -1 / 2;
+    align-self: start;
+    justify-self: center;
+    z-index: 1;
+    width: var(--wall-screen-width);
+    height: var(--wall-screen-height);
+    margin-top: var(--wall-screen-top);
+  }
+
+  .focused-scene .guided-board:not(.guided-speech) .guided-board-content {
+    height: 100%;
+    min-height: 0;
+    overflow: auto;
+    padding: clamp(18px, 2.5vw, 38px);
+  }
+}
+
+/* Completion classroom and its existing dialogue layout. */
 :root:root body[data-app-view] #app .focused-scene > .classroom {
   container-type: size !important;
   --scene-character-height: 85cqh;
@@ -242,84 +979,6 @@
 :root:root body[data-app-view] #app .focused-scene .smartboard .service-flow strong {
   margin: 0;
 }
-:root:root body[data-app-view] #app .focused-scene .smartboard .choices {
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-:root:root body[data-app-view] #app .focused-scene .smartboard .choices legend {
-  margin: 0 0 12px;
-  font-size: 18px !important;
-  line-height: 1.4;
-}
-:root:root body[data-app-view] #app .focused-scene .choice-list {
-  gap: 10px;
-}
-:root:root body[data-app-view] #app .focused-scene .smartboard .choices .choice {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin: 0;
-  padding: 4px 0 4px 12px !important;
-  border: 0 !important;
-  border-left: 4px solid transparent !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: #1e2d59 !important;
-  font: 400 18px/1.4 var(--reference-body) !important;
-}
-:root:root
-  body[data-app-view]
-  #app
-  .focused-scene
-  .smartboard
-  .choice:is(.is-correct, :focus-within) {
-  border-left-color: #d98f06 !important;
-}
-:root:root body[data-app-view] #app .focused-scene .choice input {
-  flex: 0 0 20px;
-  width: 20px;
-  height: 20px;
-  margin: 4px 0 0;
-  accent-color: #1e2d59;
-}
-:root:root body[data-app-view] #app .focused-scene .choice-copy {
-  display: grid;
-  gap: 4px;
-}
-:root:root body[data-app-view] #app .focused-scene .choice-result {
-  font-size: 18px;
-}
-:root:root body[data-app-view] #app .focused-scene .choice-reason {
-  font-size: 18px;
-  line-height: 1.4;
-}
-:root:root body[data-app-view] #app .focused-scene .choice.is-muted {
-  color: #444b59 !important;
-}
-:root:root body[data-app-view] #app .focused-scene .smartboard .choices .feedback.has-feedback {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  min-height: 0;
-  margin: 16px 0 0;
-  background: transparent !important;
-}
-:root:root body[data-app-view] #app .focused-scene .feedback-turn {
-  margin: 0;
-  padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-}
-:root:root body[data-app-view] #app .focused-scene .feedback-turn :is(strong, p) {
-  font-size: 18px !important;
-  color: #1e2d59 !important;
-}
-:root:root body[data-app-view] #app .focused-scene .feedback-turn p {
-  margin: 8px 0 0 !important;
-  line-height: 1.4;
-}
 :root:root body[data-app-view] #app .closing-experience .service-flow li {
   grid-template-rows: 64px minmax(52px, auto) auto;
 }
@@ -412,9 +1071,6 @@
   }
   :root:root body[data-app-view] #app .focused-scene .smartboard .service-flow li {
     grid-template-rows: 140px 64px auto auto;
-  }
-  :root:root body[data-app-view] #app .focused-scene .smartboard .choices .feedback.has-feedback {
-    grid-template-columns: 1fr;
   }
   :root:root body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel,
   :root:root body[data-app-view] #app .focused-scene.focus--dialogue.camera--left .speaker-panel {
