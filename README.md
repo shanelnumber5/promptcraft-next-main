@@ -6,6 +6,16 @@ A creative instructional-design playground for higher education instructors. Und
 
 On Windows, double-click **start-local.cmd** and open **http://127.0.0.1:3080** in Chrome. The launcher uses installed Node or VS Code’s bundled runtime. With Node 22 or newer, `npm start` also works. The browser app and local server need no build step or runtime packages. The Netlify preview backend uses `@netlify/blobs` for temporary feedback jobs.
 
+## Living-painting entrance
+
+The home page now uses the existing Figma living-painting design. Move across the painting to reveal the pale drawing, scroll to a section, then hover, tap or focus its title to open the paper note. Only Guided Scenario and Workshop enter the circuit journey. Idea Lab and Course Guide open directly.
+
+Workshop uses the revised two-choice paper menu: Bring my activity (or Continue your activity for a readable existing save), and Find an idea first. These choices open the current refactored application, not the old prototype's bundled studio. The working application is `studio.html`; existing `index.html?view=...` bookmarks forward there. The app's Home control returns to the originating painting section. Scenario and Workshop returns travel through the light.
+
+The painting's visuals and WOFF2 fonts are local files. There is no framework or runtime dependency added for the design. Normal links use the existing Chat MT configuration. Simulation is enabled only when explicitly requested with `mockBabbage=1`.
+
+See [the integration record](docs/living-painting-integration-20261217.md) for preserved modules, routes and verification boundaries.
+
 ## Design an activity
 
 - **Guided Scenario** starts with Pixel and Maya’s classroom example, with on-screen dialogue and optional device-voice narration, then opens the shared studio. Returning learners can replay the story without changing their saved design.
@@ -30,7 +40,7 @@ The browser uses the existing backend at `https://promptcraft-discussion.netlify
 ## Checks
 
 - `npm run check:usage`: conservative source audit for unused imports and unreferenced top-level declarations in browser modules, including exports without callers in source, scripts or tests.
-- `npm run test:unit`: 31 offline suites; unmocked global fetch is blocked.
+- `npm run test:unit`: 32 offline suites; unmocked global fetch is blocked.
 - `node tests/browser/story-audio.test.cjs`: keyboard story entry, replay preservation, and narration controls; speech output is mocked.
 - `npm run test:menus`: grouped menu spacing, touch targets, keyboard navigation, named next destinations, saved-work preservation, and rendered contrast at six sizes.
 - `npm test`: source-usage audit, offline suites and local static-server checks.

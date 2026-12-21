@@ -223,15 +223,17 @@ module.exports = async ({
       const header = document.querySelector('.app-header').getBoundingClientRect();
       const tabs = [...document.querySelectorAll('.workspace-tabs button')].map(el => el.getBoundingClientRect());
       const brand = document.querySelector('.brand').getBoundingClientRect();
-      const fields = document.querySelector('.design-page-fields');
-      const fieldsLeft = fields.getBoundingClientRect().left + parseFloat(getComputedStyle(fields).paddingLeft);
+      const fields = document.querySelector('.build-page-fields');
+      const fieldBounds = fields.getBoundingClientRect();
+      const papers = [...fields.querySelectorAll('.build-section')].map(el => el.getBoundingClientRect());
       return Math.abs(header.right - innerWidth) < 1 && Math.abs(document.getElementById('app').getBoundingClientRect().right - innerWidth) < 1
         && Math.abs(brand.left - gutter) < 1 && Math.abs(tabs[0].left - gutter) < 1
-        && Math.abs(fieldsLeft - gutter) < 1
+        && papers.length === 7 && papers.every(paper => paper.left > fieldBounds.left && paper.right < fieldBounds.right)
+        && fields.scrollWidth <= fields.clientWidth + 1
         && tabs[1].left - tabs[0].right >= 12
         && Math.abs((tabs[1].left - tabs[0].right) - (tabs[2].left - tabs[1].right)) < 1;
     })()`),
-      'Studio has no right strip, aligned left edges, and consistently spaced stages',
+      'Studio fills the viewport, aligns navigation, and keeps all seven paper sections inside the scrolling Build area',
     );
     assert(
       await evaluate('!document.querySelector(".workspace-action-bar [data-dropdown-toggle]")'),
@@ -328,14 +330,17 @@ module.exports = async ({
       );
     }
     await evaluate(`document.querySelector('[data-design-page="start"]').click()`);
-    await waitFor('!!document.querySelector("#assignment-title")');
+    await waitFor('document.querySelector("#workspace-section-picker").value === "start"');
     assert.equal(
       await evaluate(`document.querySelector('.studio-next button').textContent.trim()`),
       'Next: Course & learners',
       'Next action names its destination',
     );
-    await follow('.studio-next button');
-    await waitFor('!!document.querySelector("#subject")');
+    // Tabbing through the continuous form scrolls into later sections. Test the
+    // current section's footer action without changing that section first.
+    await evaluate('document.querySelector(".studio-next button").focus({preventScroll:true})');
+    await key('Enter', 'Enter', 13);
+    await waitFor('document.querySelector("#workspace-section-picker").value === "subject"');
     assert.equal(
       await evaluate(`document.querySelector('#workspace-section-picker').value`),
       'subject',
@@ -343,7 +348,8 @@ module.exports = async ({
     );
     await accessibleScreen(device + ' next section');
     await shot(device + '-next-section');
-    await follow('#site-menu-toggle');
+    await evaluate('document.querySelector("#site-menu-toggle").focus({preventScroll:true})');
+    await key('Enter', 'Enter', 13);
     assert(
       await evaluate(`(() => {
       const panel = document.getElementById('site-menu-panel');
@@ -358,7 +364,7 @@ module.exports = async ({
     await shot(device + '-course-tools');
     await key('Escape', 'Escape', 27);
     await evaluate(`document.querySelector('[data-design-page="ai-use"]').click()`);
-    await waitFor('!!document.querySelector(".workspace-requirements")');
+    await waitFor('document.querySelector("#workspace-section-picker").value === "ai-use"');
     assert(
       await evaluate(`(() => {
       const fields = document.querySelector('.workspace-page > .design-page-fields').getBoundingClientRect();
