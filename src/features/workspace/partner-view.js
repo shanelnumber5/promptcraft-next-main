@@ -15,7 +15,7 @@ import { renderDesignRationale } from '../../shared/design-evidence.js';
 import { escapeHTML as e } from '../../shared/html.js';
 import { renderReadingSections } from '../../shared/reading-sections.js';
 
-export function renderPartner(state, ai, page, preview, ui = {}, withBuild) {
+export function renderPartner(state, ai, page, ui = {}, withBuild) {
   const conversation = state.babbage;
   const dev = conversation.mode === 'dev';
   const available = dev || ai.configured === true;

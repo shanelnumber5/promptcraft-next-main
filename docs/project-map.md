@@ -1,12 +1,15 @@
 # Current source map
 
-Scenario and Creative Workspace share the same studio implementation. Scenario adds Pixel’s opening story. Route-specific labels, save adapters and resets live in `src/features/workspace/routes.js`.
+Scenario and Workshop share the same studio implementation. Scenario adds Pixel’s opening story. Route-specific labels, save adapters and resets live in `src/features/workspace/routes.js`.
 
 For extension recipes and state ownership, see [Expanding PromptCraft](expanding-promptcraft.md).
 
 | Change                                              | Source                                                                                                                   |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Entry and information routes                        | `src/app/entry.js`, `src/features/entry/`                                                                                |
+| Painting entrance composition                       | `src/features/painting/bootstrap.js`, `painting.js`                                                                      |
+| Painting artwork, menus and information             | `src/features/painting/surface.js`, `sections.js`, `paper-notes.js`, `information.js`                                    |
+| Circuit journey and return                          | `src/features/painting/journey.js`                                                                                       |
 | Opening story, scenes and handoff                   | `src/features/opening/`                                                                                                  |
 | Shared studio lifecycle                             | `src/features/workspace/controller.js`                                                                                   |
 | Reusable field changes                              | `src/features/workspace/editing.js`                                                                                      |
@@ -18,7 +21,7 @@ For extension recipes and state ownership, see [Expanding PromptCraft](expanding
 | Explore and creative refinement                     | `src/features/workspace/creative.js`, `creative-view.js`, `partner-view.js`                                              |
 | Review, clarification and teaching-note proposals   | `src/features/workspace/review-view.js`, `review-ai.js`, `feedback-questions.js`, `teaching-notes.js`                    |
 | Review request lifecycle and cancellation           | `src/features/workspace/review-controller.js`                                                                            |
-| Workspace saves and portable projects               | `src/features/workspace/storage.js`, `project-file.js`                                                                   |
+| Workspace saves and portable projects               | `src/features/workspace/storage.js`, `project-file.js`, `project-controller.js`                                          |
 | Scenario saves and legacy restoration               | `src/features/workspace/scenario-storage.js`, `src/app/storage.js`                                                       |
 | Shared active Babbage instructions                  | `src/features/workspace/prompt.js`, `src/shared/purposeful-redesign.js`                                                  |
 | AI lifecycle and service adapter                    | `src/features/design/controller.js`, `babbage-client.js`                                                                 |
@@ -57,6 +60,6 @@ Scenario-specific guide content lives in `src/features/opening/guide-content.js`
 
 The main menu's component styles live in `src/styles/entry.css`; older menu passes have been removed from the shared override files. `src/shared/narration.js` owns cancellable device speech, and `narration-controls.js` updates the shared controls. `src/features/opening/narration.js` maps authored scenario content to speech without owning persistence. Opening and completion share the classroom renderer and audio controls. See the [menu and story audit](menu-story-audit-20261119.md) for replay preservation, accessibility, and listening-verification limits.
 
-`src/shared/public-navigation.js` owns the single page chooser and contextual Help/Tools labels. `index.html` supplies four main destinations, Home on the logo, and informational links under Help. `src/shared/dropdown.js` proxies relevant secondary actions into On this page, excluding disabled commands and commands already visible in the task. Studio menus retain Project tools and two help resources; reset belongs inside the Project tools screen. `review-refinements.css` owns menu appearance; `header-layout.css` owns header and menu reflow at every viewport. The guide library displays its two actions directly. `src/styles/editorial.css` owns the full-bleed visual theme, loaded after compatibility styles. See the [editorial design notes](editorial-design-20261119.md) and [menu simplification review](menu-simplification-20261213.md).
+`src/shared/public-navigation.js` owns the single page chooser and contextual Help/Tools labels. `studio.html` supplies four main destinations, Home on the logo, and informational links under Help. `src/shared/dropdown.js` proxies relevant secondary actions into On this page, excluding disabled commands and commands already visible in the task. Studio menus retain Project tools and two help resources; reset belongs inside the Project tools screen. `review-refinements.css` owns menu appearance; `header-layout.css` owns header and menu reflow at every viewport. The guide library displays its two actions directly. `src/styles/editorial.css` owns the full-bleed visual theme, loaded after compatibility styles. See the [editorial design notes](editorial-design-20261119.md) and [menu simplification review](menu-simplification-20261213.md).
 
 `src/styles/navigation-structure.css` groups the global menu, anchors the stage navigation, aligns topic indexes and task actions, and keeps Idea Lab's learning-focus dropdown visible without a duplicate sidebar.

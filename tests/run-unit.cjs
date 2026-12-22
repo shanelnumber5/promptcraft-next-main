@@ -19,6 +19,7 @@ const tests = [
   'workspace-review',
   'rubric',
   'workspace-project',
+  'project-controller',
   'workspace-workflow',
   'babbage-cameo',
   'shared-controller',

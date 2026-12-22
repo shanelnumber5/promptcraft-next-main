@@ -30,12 +30,12 @@ export function renderWorkspace(
       back: '<button type="button" data-workspace-view="work">Back</button>',
       actionClass: 'workspace-view-back',
     });
-  if (!body && panel === 'reason') body = renderReview(state, ai, reviewPage, '', ui);
+  if (!body && panel === 'reason') body = renderReview(state, ai, reviewPage, ui);
   else if (!body) {
     const build = (intro) => renderBuildPage(state, ai, designPage, intro);
-    if (panel === 'babbage') body = renderPartner(state, ai, partnerPage, '', ui, build);
+    if (panel === 'babbage') body = renderPartner(state, ai, partnerPage, ui, build);
     else if (!state.design.revision.trim() && !state.workspace.selectedDirection)
-      body = renderPartner(state, ai, 'work', '', ui, build);
+      body = renderPartner(state, ai, 'work', ui, build);
     else body = build();
   }
   if (state.saveNotice)

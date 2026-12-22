@@ -5,6 +5,7 @@ import { finalCheckContext } from '/src/features/design/content.js';
 import { mountDropdowns } from '/src/shared/dropdown.js';
 import { mountHeaderNarration } from '/src/shared/narration-controls.js';
 import { fitWorkspace } from '/src/features/workspace/layout.js';
+import { mountBuildScroll } from '/src/features/workspace/build-view.js';
 import { createGuide, guideOptions } from '/src/features/design/guide.js';
 import { discussionOpening } from '/src/features/opening/content.js';
 import { renderScene } from '/src/features/opening/screen.js';
@@ -217,6 +218,7 @@ if (name.startsWith('board')) {
 }
 mountHeaderNarration(app);
 fitWorkspace(app);
+mountBuildScroll(app, state, ai, () => {});
 mountDropdowns();
 mountPublicNavigation();
 syncPublicNavigation(document.body.dataset.appView);

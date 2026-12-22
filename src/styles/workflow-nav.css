@@ -1703,25 +1703,27 @@ body[data-app-view] .maya-dialog--workspace[data-state='dialogue'] .maya-actions
   display: none;
 }
 /* Keep Pixel's outstretched hand inside the portrait rather than clipping it. */
-body[data-app-view]
-  .maya-dialog--workspace:not(.maya-dialog--novel)[data-speaker='pixel']
-  .maya-actor {
-  right: 0;
-  left: auto;
-  width: 42%;
-  overflow: visible;
-}
-body[data-app-view]
-  .maya-dialog--workspace:not(.maya-dialog--novel)[data-speaker='pixel']
-  .maya-actor
-  img {
-  height: 200%;
-  max-width: none;
-  width: auto;
-  top: -8%;
-  bottom: auto;
-  left: 50%;
-  transform: translateX(-50%);
+@media (min-width: 601px) {
+  body[data-app-view]
+    .maya-dialog--workspace:not(.maya-dialog--novel)[data-speaker='pixel']
+    .maya-actor {
+    right: 0;
+    left: auto;
+    width: 42%;
+    overflow: visible;
+  }
+  body[data-app-view]
+    .maya-dialog--workspace:not(.maya-dialog--novel)[data-speaker='pixel']
+    .maya-actor
+    img {
+    height: 200%;
+    max-width: none;
+    width: auto;
+    top: -8%;
+    bottom: auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
 }
 
 /* Draft and educator context are distinct documents within the existing frame. */

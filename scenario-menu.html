@@ -7,18 +7,24 @@
     <title>Guided Scenario · PromptCraft</title>
     <link rel="stylesheet" href="src/features/painting/workshop.css" />
     <link rel="stylesheet" href="src/features/painting/scenario-menu.css" />
+    <script type="module" src="src/features/painting/menu.js"></script>
   </head>
   <body>
+    <a class="skip" href="#scenario-title">Skip to Guided Scenario</a>
     <header class="quiet">
-      <a class="brand" href="index.html#top">PromptCraft</a>
-      <a href="index.html?returnToPainting=scenario#scenario">Return to the painting</a>
+      <a
+        class="brand"
+        href="index.html?returnToPainting=scenario#scenario"
+        aria-label="Return to the painting"
+        >PromptCraft</a
+      >
     </header>
     <main class="rehearsal">
       <div class="rehearsal-painting" aria-hidden="true">
         <img src="assets/living-painting/guide-painting.webp" alt="" width="1536" height="1024" />
       </div>
       <div class="rehearsal-paper">
-        <h1>Try one choice.<br />See what changes.</h1>
+        <h1 id="scenario-title" tabindex="-1">Try one choice.<br />See what changes.</h1>
         <div class="rehearsal-copy">
           <p>
             Start with a short scenario. Choose how students will respond to one another, then hear
@@ -33,6 +39,9 @@
             >
           </div>
           <a class="rehearsal-skip" href="index.html#workspace">Choose the Workshop instead</a>
+          <a class="return" href="index.html?returnToPainting=scenario#scenario"
+            >Return to the painting</a
+          >
         </div>
       </div>
     </main>

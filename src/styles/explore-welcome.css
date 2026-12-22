@@ -4,37 +4,6 @@
   font-weight: 400 700;
   font-display: swap;
 }
-:root:root
-  body[data-app-view='workspace']:has(.explore-canvas, .workspace-build-page)
-  > header.app-header {
-  background: #f8f3e8 !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
-:root:root
-  body[data-app-view='workspace']:has(.explore-canvas, .workspace-build-page)
-  > header.app-header
-  :is(.brand strong, .brand strong span, #site-menu-toggle) {
-  color: #14264d !important;
-  -webkit-text-fill-color: #14264d !important;
-  background: transparent !important;
-}
-:root:root
-  body[data-app-view='workspace']:has(.explore-canvas, .workspace-build-page)
-  > header.app-header
-  .brand
-  strong {
-  font:
-    italic 400 clamp(26px, 2.6vw, 36px) / 1.2 Georgia,
-    serif !important;
-}
-:root:root
-  body[data-app-view='workspace']:has(.explore-canvas, .workspace-build-page)
-  .brand
-  strong
-  span {
-  font: inherit !important;
-}
 :root:root body[data-app-view='workspace'] #app #workspace-panel .painted-page {
   grid-template-rows: minmax(0, 1fr) auto !important;
   gap: 0 !important;

@@ -64,7 +64,6 @@ const assert = require('node:assert/strict');
     clarification,
     { pending: false, configured: true, error: '' },
     'work',
-    null,
     { task: 'draft' },
   );
   assert(clarificationView.includes('<strong>Evidence sort.</strong>'));
@@ -273,12 +272,7 @@ const assert = require('node:assert/strict');
   state.designPanel = 'reason';
   const buildState = structuredClone(state);
   buildState.designPanel = 'revision';
-  const build = renderWorkspace(
-    buildState,
-    { pending: false, configured: true },
-    '',
-    'ai-use',
-  );
+  const build = renderWorkspace(buildState, { pending: false, configured: true }, '', 'ai-use');
   assert.equal((build.match(/data-build-section=/g) || []).length, 7);
   const requirements = build.split('data-build-section="ai-use"')[1].split('</section>')[0];
   assert(requirements.includes('workspace-requirements'), 'Requirements span the two-column grid');
@@ -329,7 +323,7 @@ const assert = require('node:assert/strict');
     'Rubric preference is an inline optional choice',
   );
   assert(
-    renderPartner(buildState, { pending: true, configured: true }, 'work', '', {
+    renderPartner(buildState, { pending: true, configured: true }, 'work', {
       task: 'draft',
     }).includes('Develop your activity with Babbage'),
   );
@@ -449,7 +443,7 @@ const assert = require('node:assert/strict');
   questioning.design.revision = '';
   delete questioning.workspace.selectedDirection;
   assert(
-    renderPartner(questioning, { pending: false, configured: true }, 'work', '', {
+    renderPartner(questioning, { pending: false, configured: true }, 'work', {
       task: 'draft',
     }).includes('data-action="send-clarification"'),
     'An empty draft must not hide pending questions behind the welcome menu',
@@ -656,7 +650,7 @@ const assert = require('node:assert/strict');
   const compactUI = renderReview(notes, { pending: false }, 'rationale');
   assert(!compactUI.includes('toggle-teaching-notes'));
   assert(!compactUI.includes('data-teaching-note-proposal='));
-  const noteUI = renderReview(notes, { pending: false }, 'rationale', '', {
+  const noteUI = renderReview(notes, { pending: false }, 'rationale', {
     showTeachingNotes: true,
   });
   assert(

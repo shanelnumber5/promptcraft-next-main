@@ -89,7 +89,7 @@ Call `downloadFile(content, filename, type)` from `src/shared/download.js`. It a
 
 ## Verify an expansion
 
-Run `npm test` for the source-usage audit, 31 offline suites and static-server checks. `workspace-workflow.test.cjs` covers review ownership, stale dialogs, retry behavior, and save/export consistency. Architecture and repository checks follow static/lazy imports, including cache-version query strings, and reject missing modules and unused assets. `npm run check:usage` can run the conservative unused-import and top-level declaration audit separately; it accounts for test and preview callers, including browser fixture strings.
+Run `npm test` for the source-usage audit, 33 offline suites and static-server checks. `workspace-workflow.test.cjs` covers review ownership, stale dialogs, retry behavior, and save/export consistency. Architecture and repository checks follow static/lazy imports, including cache-version query strings, and reject missing modules and unused assets. `npm run check:usage` can run the conservative unused-import and top-level declaration audit separately; it accounts for test and preview callers, including browser fixture strings.
 
 Run `npm run test:browser` for both shared routes at four viewport sizes. The browser fixtures include editor heading/format/paste/drop behavior, replacement-editor bindings, layout, contrast, and keyboard focus. Update section fixtures when adding a section. Use `npm run test:lab` for Idea Lab changes and `npm run test:accessibility` for public-page changes. These fixtures mock AI; they do not establish live response quality.
 

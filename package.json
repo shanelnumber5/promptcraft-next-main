@@ -18,6 +18,7 @@
     "test:accessibility": "node tests/browser/accessibility.test.cjs",
     "test:browser": "node tests/browser/shared-routes.test.cjs",
     "test:screens": "node tests/browser/screen-review.test.cjs",
+    "test:consistency": "node tests/browser/consistency.test.cjs",
     "test:responsive": "node tests/browser/responsive-resize.test.cjs",
     "test:menus": "node tests/browser/menu-navigation.test.cjs",
     "test:round-two": "node tests/browser/round-two.test.cjs",

@@ -11,7 +11,7 @@ const server = http.createServer(async (req, res) => {
     const filename = pathname === '/audit.html' ? './audit.html' : './audit-catalog.js';
     let html;
     if (pathname === '/review.html') {
-      const template = await fs.readFile(new URL('../index.html', import.meta.url), 'utf8');
+      const template = await fs.readFile(new URL('../studio.html', import.meta.url), 'utf8');
       const fixture = await fs.readFile(new URL('./review-fixture.js', import.meta.url), 'utf8');
       html = template
         .replace('<head>', '<head><base href="/index.html">')

@@ -134,7 +134,7 @@ const assert = require('node:assert/strict');
   assert.equal(edited.workspace.creativeCore,'My own mechanism'); assert.equal(edited.workspace.instructorPlan,'My feedback plan');
   assert(saveWorkspace(newProject,storage)); assert(readWorkspace(storage).state.workspace.selectedDirection.experience);
 
-  assert(renderWorkspace(state, { configured: true }).includes('Creative Workspace'));
+  assert(renderWorkspace(state, { configured: true }).includes('Workshop'));
   const empty = freshWorkspace();
   const invitation = renderWorkspace(empty, { configured: true });
   assert(invitation.includes('What could your activity become?'));

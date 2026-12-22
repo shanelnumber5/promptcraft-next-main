@@ -65,14 +65,23 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
       label.startsWith('landscape-') &&
       (label.includes('-story-') || label.includes('-closing-'))
     ) {
-      assert(
-        await evaluate(
-          `(()=>{const nav=document.querySelector('.scene-actions').getBoundingClientRect(),audio=(document.querySelector('[data-header-story-audio]:not([hidden])') || document.querySelector('.story-toolbar')).getBoundingClientRect();return audio.height>0 && audio.top>=0 && audio.bottom<=innerHeight+1 && nav.top>=0 && nav.bottom<=innerHeight+1;})()`,
-        ),
-        'Landscape keeps story audio and Back/Continue in view',
+      const landscape = await evaluate(
+        `(()=>{const nav=document.querySelector('.scene-actions').getBoundingClientRect(),audio=(document.querySelector('[data-header-story-audio]:not([hidden])') || document.querySelector('.story-read') || document.querySelector('.story-toolbar')).getBoundingClientRect();return {visible:audio.height>0 && audio.top>=0 && audio.bottom<=innerHeight+1 && nav.top>=0 && nav.bottom<=innerHeight+1,nav:nav.toJSON(),audio:audio.toJSON(),height:innerHeight};})()`,
       );
+      if (!landscape.visible) await shot(label + '-navigation-failure');
+      assert(landscape.visible, label + ': landscape story controls ' + JSON.stringify(landscape));
     }
     if (label.endsWith('-dialog-maya-reading') || label.endsWith('-dialog-pixel')) {
+      if (await evaluate('innerWidth <= 600')) {
+        const portrait = await evaluate(
+          `(()=>{const actor=document.querySelector('.maya-dialog .maya-actor'),image=actor.querySelector('img'),copy=document.querySelector('.maya-dialogue h3');const art=image.getBoundingClientRect(),frame=actor.getBoundingClientRect(),text=copy.getBoundingClientRect();const clipped=getComputedStyle(actor).overflowY==='hidden';return {clear:(clipped?Math.min(art.bottom,frame.bottom):art.bottom)<=text.top+1,art:art.toJSON(),frame:frame.toJSON(),text:text.toJSON(),clipped};})()`,
+        );
+        if (!portrait.clear) await shot(label + '-portrait-failure');
+        assert(
+          portrait.clear,
+          label + ': portrait does not overlap text ' + JSON.stringify(portrait),
+        );
+      }
       const navVisible = await evaluate(
         `(()=>{const dialog=document.querySelector('.maya-dialog[open]');const bounds=dialog.getBoundingClientRect();return [...dialog.querySelectorAll('.maya-scene-nav button:not([hidden])')].every(button=>{const r=button.getBoundingClientRect();return r.top>=bounds.top && r.bottom<=bounds.bottom && r.left>=bounds.left && r.right<=bounds.right;});})()`,
       );
@@ -246,6 +255,8 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
         const app=document.getElementById('app');
         app.innerHTML=renderWorkspace(copy,ai,options.error||'',options.build||'draft',options.partner||'work',options.review||'rationale',options.ui||{screen:'work'});
         fitWorkspace(app);
+        const {mountBuildScroll}=await import('/src/features/workspace/build-view.js');
+        mountBuildScroll(app,copy,ai,()=>{});
       };
     })()`);
     const cases = [

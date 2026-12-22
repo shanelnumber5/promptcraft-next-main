@@ -334,8 +334,7 @@ dialog.info-dialog > .close:focus-visible {
   }
 }
 /* The main-menu sheet is the surface. Its small deckle replaces every ink shape. */
-.reading.paper-note,
-.arrival.paper-note {
+.reading.paper-note {
   position: relative !important;
   isolation: isolate;
   display: block !important;
@@ -354,8 +353,7 @@ dialog.info-dialog > .close:focus-visible {
 .reading.paper-note.paper-open {
   width: min(640px, 100%) !important;
 }
-.reading.paper-note:before,
-.arrival.paper-note:before {
+.reading.paper-note:before {
   content: '';
   display: block !important;
   position: absolute;
@@ -374,8 +372,7 @@ dialog.info-dialog > .close:focus-visible {
   opacity: 1 !important;
   pointer-events: none;
 }
-.reading.paper-note:after,
-.arrival.paper-note:after {
+.reading.paper-note:after {
   content: '';
   display: block !important;
   position: absolute;
@@ -393,11 +390,7 @@ dialog.info-dialog > .close:focus-visible {
   pointer-events: none;
 }
 .paper-note h2:before,
-.paper-note h2:after,
-.liquid-ink,
-.panel-ink,
-.liquid-spill,
-.ink-drops {
+.paper-note h2:after {
   display: none !important;
 }
 .paper-note h2 {
@@ -452,8 +445,7 @@ dialog.info-dialog > .close:focus-visible {
   -webkit-text-stroke: 0 !important;
 }
 @media (max-width: 760px) {
-  .reading.paper-note,
-  .arrival.paper-note {
+  .reading.paper-note {
     padding: 26px !important;
     max-width: 100% !important;
   }
@@ -476,9 +468,7 @@ dialog.info-dialog > .close:focus-visible {
   }
 }
 /* Arrival stays anchored above the circuit landscape. */
-.flight .arrival.paper-note {
-  position: absolute !important;
-}
+
 .paper-note .paper-detail-content {
   padding-bottom: 7px;
 }
@@ -569,5 +559,9 @@ dialog.info-dialog > .close:focus-visible {
   justify-self: center;
   width: 100%;
 }
-main .reading h2 .paper-title { line-height: 1.25 !important; } 
-button.phone-reveal { font-size: 18px !important; }
+main .reading h2 .paper-title {
+  line-height: 1.25 !important;
+}
+button.phone-reveal {
+  font-size: 18px !important;
+}

@@ -259,7 +259,17 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
         if (await evaluate(expression)) return;
         await pause(50);
       }
-      throw Error('Timed out: ' + expression);
+      throw Error(
+        'Timed out: ' +
+          expression +
+          '\n' +
+          JSON.stringify({
+            page: await evaluate(
+              '({url:location.href,title:document.title,heading:document.querySelector("h1")?.textContent})',
+            ),
+            errors,
+          }),
+      );
     };
     const key = async (key, code, virtualKey, modifiers = 0) => {
       for (const type of ['keyDown', 'keyUp'])
@@ -370,7 +380,16 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     await send('Page.addScriptToEvaluateOnNewDocument', {
       source: `(()=>{const original=window.fetch.bind(window);window.fetch=(url,options)=>original(String(url).startsWith('https://promptcraft-discussion.netlify.app/.netlify/functions/babbage')?'/api/babbage':url,options);})()`,
     });
-    if (process.env.PC_BROWSER_FEATURE === 'portrait') {
+    if (process.env.PC_BROWSER_FEATURE === 'consistency') {
+      await require('./consistency-checks.cjs')({
+        send,
+        evaluate,
+        waitFor,
+        shot,
+        key,
+        accessibleScreen,
+      });
+    } else if (process.env.PC_BROWSER_FEATURE === 'portrait') {
       await require('./portrait-checks.cjs')({ send, evaluate, waitFor, shot, key });
     } else if (process.env.PC_BROWSER_FEATURE === 'round-two') {
       await require('./round-two-checks.cjs')({ send, evaluate, waitFor, shot, key });

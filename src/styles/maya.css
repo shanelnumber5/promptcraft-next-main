@@ -183,6 +183,7 @@
     width: 160px;
     height: 165px;
     right: 12px;
+    overflow: hidden;
   }
   .maya-dialogue {
     width: 100%;

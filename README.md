@@ -19,7 +19,7 @@ See [the integration record](docs/living-painting-integration-20261217.md) for p
 ## Design an activity
 
 - **Guided Scenario** starts with Pixel and Maya’s classroom example, with on-screen dialogue and optional device-voice narration, then opens the shared studio. Returning learners can replay the story without changing their saved design.
-- **Creative Workspace** opens that studio directly.
+- **Workshop** opens that studio directly.
 - **Idea Lab** shows all 12 illustrative starting points in one scrolling page, with search and text filters for learning focus.
 - **Course Guide** previews your saved design and approved teaching decisions.
 
@@ -40,7 +40,7 @@ The browser uses the existing backend at `https://promptcraft-discussion.netlify
 ## Checks
 
 - `npm run check:usage`: conservative source audit for unused imports and unreferenced top-level declarations in browser modules, including exports without callers in source, scripts or tests.
-- `npm run test:unit`: 32 offline suites; unmocked global fetch is blocked.
+- `npm run test:unit`: 33 offline suites; unmocked global fetch is blocked.
 - `node tests/browser/story-audio.test.cjs`: keyboard story entry, replay preservation, and narration controls; speech output is mocked.
 - `npm run test:menus`: grouped menu spacing, touch targets, keyboard navigation, named next destinations, saved-work preservation, and rendered contrast at six sizes.
 - `npm test`: source-usage audit, offline suites and local static-server checks.
@@ -48,6 +48,7 @@ The browser uses the existing backend at `https://promptcraft-discussion.netlify
 - `npm run test:lab`: Idea Lab browser fixtures.
 - `npm run test:accessibility`: public-page layout, contrast, ARIA, skip-link and dialog keyboard checks at four viewport sizes.
 - `npm run test:screens`: all information topics, story scenes/choices, studio states, dialogs and Idea Lab details at ten viewport sizes, with screenshots and layout/contrast audits. Checks include actual button visibility and separation between content and navigation.
+- `npm run test:consistency`: both entrance menus, animated and reduced-motion journeys, return/cancel focus, simulation continuity, final-check reference paging, feedback focus, and stable stage headers.
 - `npm run test:responsive`: resize an open activity and guide across desktop, phone, landscape and a 200% equivalent viewport; check long content and saved-work preservation.
 - `npm run test:round-two`: answer states, board spacing, automatic rubric refresh, paged comparisons, animated analysis and reduced motion, standalone guide/print layout, restored feedback checkpoints, and confirmed reset.
 
@@ -63,7 +64,7 @@ Prettier is the only development dependency. `npm run format` and `npm run forma
 
 Run `node scripts/review-screens.mjs` for local visual samples at `http://127.0.0.1:3081/review.html?screen=loading`. Change `screen` to `suggested`, `rubric`, or `final` for the four Babbage-related screens. Additional samples are `offline`, `empty-review`, `board-plan`, `board-wrong`, `board-last`, and `guide`. These previews render production components with fixed sample data; they do not call Babbage or change saved projects. They check presentation, not the live service or its response quality.
 
-The same local server provides `/audit.html`: a catalogue of 106 public pages, story states, Studio tasks and dialogs, with desktop, short, tablet and phone viewport choices. Its diagnostics flag horizontal overflow, unnamed controls and duplicate IDs. Inspect the rendered screens and keyboard behavior as well; these diagnostics do not establish accessibility conformance. The public pages use their normal navigation, while Studio samples use temporary sample state.
+The same local server provides `/audit.html`: a catalogue of 108 public pages, entrance menus, story states, Studio tasks and dialogs, with desktop, short, tablet and phone viewport choices. Its diagnostics flag horizontal overflow, unnamed controls and duplicate IDs. Inspect the rendered screens and keyboard behavior as well; these diagnostics do not establish accessibility conformance. The public pages use their normal navigation, while Studio samples use temporary sample state and initialize Build at the selected section.
 
 The November 30–December 1, 2026 visual pass inspected the 106 catalogue states in native Chrome, primarily at 1440 × 780. Selected scenario, Build, Review, loading, dialog and public-page layouts were also inspected at 1440 × 600, 390 × 844 and 320 × 640. The pass included the exported rubric table and reference columns, Help-menu keyboard focus, and Escape returning focus to Help. AI-related screens used fixed sample data; live responses, device speech, screen-reader behavior and accessibility conformance remain outside this pass. This is screen-state coverage, not every content and viewport combination.
 
@@ -72,6 +73,10 @@ The December 2, 2026 regression check used native Chrome on a separate local ori
 Type `good`, `bad`, `joke`, `test`, or `dev` into the subject or starting-directions field to load a development example. This replaces the current route’s activity, retains the previous draft as the earlier version, does not request AI feedback while filling, and does not approve the activity. Subsequent AI actions use the normal connection. `?mockBabbage=1` enables labeled Dev simulation.
 
 ## Maintenance
+
+The [December 21 refactor](docs/refactor-20261221.md) separates painting responsibilities and project-file handling, removes retired journey UI and its CSS, and simplifies the studio renderer interfaces.
+
+The [December 21 screen consistency review](docs/screen-consistency-20261221.md) records the shared Workshop naming, stable studio header, matching entrance returns, keyboard-focus fixes, final-check pager, phone portrait clipping, and repaired screen catalogue.
 
 The [December 12 lifecycle follow-up](docs/request-lifecycle-20261212.md) centralizes active-request and delayed-work cancellation, protects manual rubric edits, and checks cached-page restoration.
 

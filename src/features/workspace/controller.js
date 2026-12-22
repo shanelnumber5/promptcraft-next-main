@@ -22,7 +22,7 @@ import { reviewFingerprint, reviewEligible, emptyReview, shouldOpenMaya } from '
 import { createWorkspaceReviewController } from './review-controller.js';
 import { MAX_WORKSPACE_TEXT, MAX_SAVED_ALTERNATIVES, workspacePanelIds } from './config.js';
 import { workspaceViews } from './views.js';
-import { downloadProjectFile, parseProjectFile, MAX_PROJECT_BYTES } from './project-file.js';
+import { mountProjectFiles } from './project-controller.js';
 import { combineDirections } from './creative.js';
 import { exploreWorkspace } from './exploration-controller.js';
 import { renderClosing } from '../design/closing.js';
@@ -33,7 +33,7 @@ import { renderWorkspace } from './screen.js';
 import { freshWorkspace } from './storage.js';
 import { findIdea } from '../idea-lab/ideas.js';
 import { createDesignController } from '../design/controller.js';
-import { conversationDefaults, assignmentContext } from '../design/babbage-client.js';
+import { assignmentContext } from '../design/babbage-client.js';
 import { finalCheckDefaults, finalCheckContext, finalCheckReady } from '../design/content.js';
 import { serializeDirectionsEditor } from '../../shared/directions-editor.js';
 import { bindDirectionsEditorControls } from '../../shared/directions-editor-controls.js';
@@ -174,6 +174,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
   };
   function focusTask() {
     const target =
+      app.querySelector('.design-page-heading h2') ||
       app.querySelector('#workspace-view-title') ||
       app.querySelector('#design-page-title') ||
       app.querySelector('#review-title') ||
@@ -491,11 +492,6 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       target?.focus({ preventScroll: true });
       if (typeof start === 'number') target?.setSelectionRange(start, end);
     }
-    const useStarting = app.querySelector('[data-action=use-starting]');
-    if (useStarting) {
-      useStarting.hidden = Boolean(state.design.revision.trim());
-      useStarting.disabled = !state.teacher.directions.trim();
-    }
     updateApproval();
     if (
       control.closest('[data-assignment-editor]') &&
@@ -771,53 +767,28 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
     saveSafely();
     render({ focus: true });
   }
-  app.addEventListener('change', async (event) => {
-    if (!event.target.matches('[data-project-file-input]')) return;
-    const input = event.target;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file || ai.pending) return;
-    const notice = app.querySelector('.design-notice');
-    if (file.size > MAX_PROJECT_BYTES) {
-      if (notice) notice.textContent = 'Project file is too large.';
-      return;
-    }
-    let imported;
-    try {
-      imported = parseProjectFile(await file.text());
-      if ((imported.experience === 'scenario') !== scenario)
-        throw Error(
-          'Open this project in its original path: ' +
-            (imported.experience === 'scenario' ? 'Scenario 1.' : 'Creative Workspace.'),
-        );
-    } catch (error) {
-      if (notice) notice.textContent = error.message;
-      return;
-    }
-    if (
-      !window.confirm(
-        'Open this project? It will replace your current browser workspace. Download your current project first if you want to keep it.',
-      )
-    )
-      return;
-    if (!saveWorkspace(imported)) {
-      if (notice) notice.textContent = imported.saveNotice;
-      return;
-    }
-    requests.cancel();
-    state = imported;
-    readError = '';
-    showingWrapUp = false;
-    designPage = state.design.revision.trim() ? 'draft' : 'start';
-    partnerPage = 'work';
-    reviewPage =
-      state.finalCheck.approved || state.creative.review.manualOnly ? 'guide' : 'rationale';
-    ui = workspaceViews();
-    Object.assign(ai, { pending: false, suggestion: null, error: '', context: '' });
-    render({ focus: true });
-    app.querySelector('.design-notice').textContent =
-      'Project opened. Your editable work has been restored.';
-    if (state.designPanel === 'reason' && !requirePerspectives()) void reviews.runAutomatic();
+  const projectFiles = mountProjectFiles(app, {
+    scenario,
+    getState: () => state,
+    isPending: () => ai.pending,
+    isBlocked: () => Boolean(readError),
+    save: saveWorkspace,
+    onImported(imported) {
+      requests.cancel();
+      state = imported;
+      readError = '';
+      showingWrapUp = false;
+      designPage = state.design.revision.trim() ? 'draft' : 'start';
+      partnerPage = 'work';
+      reviewPage =
+        state.finalCheck.approved || state.creative.review.manualOnly ? 'guide' : 'rationale';
+      ui = workspaceViews();
+      Object.assign(ai, { pending: false, suggestion: null, error: '', context: '' });
+      render({ focus: true });
+      app.querySelector('.design-notice').textContent =
+        'Project opened. Your editable work has been restored.';
+      if (state.designPanel === 'reason' && !requirePerspectives()) void reviews.runAutomatic();
+    },
   });
   // Delegated navigation and actions remain bound while render replaces page contents.
   app.addEventListener('click', async (event) => {
@@ -905,7 +876,15 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
     const documentPage = event.target.closest('[data-document-page]');
     if (documentPage) {
       const key = documentPage.dataset.documentKey;
-      if (['yourDraftPage', 'suggestionPage', 'reviewNotesPage', 'reviewDraftPage'].includes(key)) {
+      if (
+        [
+          'yourDraftPage',
+          'suggestionPage',
+          'reviewNotesPage',
+          'reviewDraftPage',
+          'checkActivityPage',
+        ].includes(key)
+      ) {
         ui[key] = Math.max(0, Number(documentPage.dataset.documentPage) || 0);
         render();
         app
@@ -919,6 +898,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       ui.feedbackPage = Number(feedbackPage.dataset.feedbackPage);
       ui.clarifyNow = false;
       render();
+      focusTask();
       return;
     }
     if (event.target.closest('[data-clarify-now]')) {
@@ -1030,16 +1010,8 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       return;
     }
 
-    if (action === 'save-project-file' && !readError) {
-      downloadProjectFile(state);
-      app.querySelector('.design-notice').textContent =
-        'Project download started. Keep the JSON file to reopen this work later.';
-      return;
-    }
-    if (action === 'open-project-file' && !readError) {
-      app.querySelector('[data-project-file-input]')?.click();
-      return;
-    }
+    if (action === 'save-project-file') return projectFiles.download();
+    if (action === 'open-project-file') return projectFiles.open();
     if (action === 'reset-workspace') return reset();
     if (action === 'open-references') return openReferences(event.target.closest('[data-action]'));
     if (readError) return;
@@ -1252,16 +1224,6 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       designPage = 'draft';
       setPanel('revision');
       document.getElementById('revision')?.focus();
-    } else if (action === 'use-starting') {
-      if (state.design.revision.trim() || !state.teacher.directions.trim()) return;
-      state.design.revision = state.teacher.directions;
-      state.design.sourceDirections = state.teacher.directions;
-      syncFinalCheck();
-      controller.syncBabbage();
-      designPage = 'draft';
-      setPanel('revision');
-      document.getElementById('revision')?.focus();
-      if (state.creative.rubric.requested || state.creative.rubric.rows.length) scheduleRubric();
     } else if (action === 'ask-ai') {
       partnerPage = 'work';
       await controller.askBabbage();
@@ -1279,20 +1241,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       state.designPanel = 'babbage';
       await controller.askBabbage('revise');
     } else if (action === 'retry-babbage') await controller.refreshBabbageConnection();
-    else if (action === 'toggle-dev') {
-      if (ai.pending) return;
-      state.babbage = {
-        ...conversationDefaults(),
-        mode: state.babbage.mode === 'dev' ? 'live' : 'dev',
-        context: assignmentContext(state),
-      };
-      ai.suggestion = null;
-      ai.error = '';
-      partnerPage = 'work';
-      saveSafely();
-      render();
-      if (state.babbage.mode === 'live') await controller.refreshBabbageConnection();
-    } else if (action === 'apply-ai') {
+    else if (action === 'apply-ai') {
       if (!ai.suggestion || ai.context !== assignmentContext(state)) return;
       applySuggestedDraft(state, ai.suggestion);
       ai.suggestion = null;
@@ -1351,12 +1300,6 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
         app.querySelector('.design-notice').textContent =
           error.message || 'The guide could not be downloaded. Your work is saved.';
       }
-    } else if (action === 'read-final-directions' || action === 'return-final-checks') {
-      const target = app.querySelector(
-        action === 'read-final-directions' ? '.comparison-card h2' : '.final-check-list h2',
-      );
-      target?.setAttribute('tabindex', '-1');
-      target?.focus();
     }
   });
   const projectTools = document.querySelector('[data-site-project-tools]');

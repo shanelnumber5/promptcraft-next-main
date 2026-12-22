@@ -80,17 +80,17 @@ const pages = {
     "sections": [
       {
         "title": "Encounter",
-        "body": "<p>Start with Professor Pixel’s teaching challenge. Read the dialogue, examine the activity, and choose a response on the board.</p><p>Look for the problem students are experiencing before choosing a solution. Then enter Explore, Build, and Review. These are the same design screens used in Creative Workspace, with a separate scenario save.</p>",
+        "body": "<p>Start with Professor Pixel’s teaching challenge. Read the dialogue, examine the activity, and choose a response on the board.</p><p>Look for the problem students are experiencing before choosing a solution. Then enter Explore, Build, and Review. These are the same design screens used in Workshop, with a separate scenario save.</p>",
         "visual": "pixel"
       },
       {
         "title": "Explore",
-        "body": "<p>In Creative Workspace, bring a discussion or a rough idea; develop the learning goal as your design takes shape. Ask Babbage for three different creative sketches, then choose, combine, reject, or request new possibilities.</p><p>Save promising alternatives for later. Explore and Build are connected spaces: move between them whenever useful, without completing a questionnaire first.</p>",
+        "body": "<p>In Workshop, bring a discussion or a rough idea; develop the learning goal as your design takes shape. Ask Babbage for three different creative sketches, then choose, combine, reject, or request new possibilities.</p><p>Save promising alternatives for later. Explore and Build are connected spaces: move between them whenever useful, without completing a questionnaire first.</p>",
         "visual": "pixelThinking"
       },
       {
         "title": "Evaluate",
-        "body": "<p>Compare each possibility with your learning goal and essential constraints. Question familiar formats and notice the student experience that makes an idea worth developing.</p><p>Maya offers a simulated student’s first read of your draft. In Creative Workspace, her feedback is optional, can be paused, and never blocks your approval.</p>",
+        "body": "<p>Compare each possibility with your learning goal and essential constraints. Question familiar formats and notice the student experience that makes an idea worth developing.</p><p>Maya offers a simulated student’s first read of your draft. In Workshop, her feedback is optional, can be paused, and never blocks your approval.</p>",
         "visual": "engine"
       },
       {
@@ -110,7 +110,7 @@ const pages = {
       },
       {
         "title": "Choose where to begin",
-        "body": "<p>Guided Scenario begins with Pixel’s example, then opens the shared Explore, Build, and Review screens. Creative Workspace opens those design tools directly. Babbage’s Idea Lab offers 12 illustrative discussion starters.</p><p>The current prototype uses discussion boards as spaces for sharing work, peer review, collaboration, direct responses, or discussion. Scenario and workspace saves are separate. Course Guide previews either saved design; Continue your saved work resumes your recent path.</p>",
+        "body": "<p>Guided Scenario begins with Pixel’s example, then opens the shared Explore, Build, and Review screens. Workshop opens those design tools directly. Babbage’s Idea Lab offers 12 illustrative discussion starters.</p><p>The current prototype uses discussion boards as spaces for sharing work, peer review, collaboration, direct responses, or discussion. Scenario and workspace saves are separate. Course Guide previews either saved design; Continue your saved work resumes your recent path.</p>",
         "visual": "pixel"
       }
     ]
@@ -135,7 +135,7 @@ const pages = {
       },
       {
         "title": "Prototype status",
-        "body": "<p>The current prototype includes one guided scenario, Creative Workspace for discussion redesign, and 12 illustrative Idea Lab starters. The workspace supports three creative sketches, combinations, saved alternatives, and an editable creative core.</p><p>Project backup and import are available. Other activity formats are still to come. Playing does not enroll you in research, and effectiveness has not been established.</p>",
+        "body": "<p>The current prototype includes one guided scenario, Workshop for discussion redesign, and 12 illustrative Idea Lab starters. The workspace supports three creative sketches, combinations, saved alternatives, and an editable creative core.</p><p>Project backup and import are available. Other activity formats are still to come. Playing does not enroll you in research, and effectiveness has not been established.</p>",
         "visual": "classroom"
       },
       {
@@ -180,7 +180,7 @@ const pages = {
       },
       {
         "title": "A student’s first read",
-        "body": "<p>Maya reads your current draft as a simulated student. She may express interest, confusion, or practical concerns grounded in the directions. She is neither a grader nor a stand-in for every learner.</p><p>In Creative Workspace, invite her when useful or pause student perspectives. Her reading never blocks approval. Compare her reaction with your course knowledge and feedback from real students.</p>",
+        "body": "<p>Maya reads your current draft as a simulated student. She may express interest, confusion, or practical concerns grounded in the directions. She is neither a grader nor a stand-in for every learner.</p><p>In Workshop, invite her when useful or pause student perspectives. Her reading never blocks approval. Compare her reaction with your course knowledge and feedback from real students.</p>",
         "visual": "mayaSpeaking"
       },
       {
@@ -200,7 +200,7 @@ const pages = {
       },
       {
         "title": "Browser saves",
-        "body": "<p>The scenario and Creative Workspace keep separate current progress in this browser. Workspace saves include sketches, saved alternatives, your creative core, instructor interaction plan, drafts, reasoning, and conversation.</p><p>Course Guide reads the current designs. Download a finished HTML guide to keep a separate copy. Your work does not automatically follow you to another browser or device.</p>",
+        "body": "<p>The scenario and Workshop keep separate current progress in this browser. Workspace saves include sketches, saved alternatives, your creative core, instructor interaction plan, drafts, reasoning, and conversation.</p><p>Course Guide reads the current designs. Download a finished HTML guide to keep a separate copy. Your work does not automatically follow you to another browser or device.</p>",
         "visual": "pixel"
       },
       {

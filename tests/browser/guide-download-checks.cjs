@@ -222,7 +222,7 @@ module.exports = async ({ send, evaluate, waitFor, shot, key, keyboardReach, sce
   await send('Page.navigate', { url: 'http://127.0.0.1:8783/?view=guide' });
   await waitFor('!!document.querySelector(".guide-entry")');
   const index = await evaluate(
-    `Array.from(document.querySelectorAll('.guide-entry')).findIndex(el=>el.textContent.includes(${JSON.stringify(scenarioMode ? 'Guided scenario' : 'Creative Workspace')}))`,
+    `Array.from(document.querySelectorAll('.guide-entry')).findIndex(el=>el.textContent.includes(${JSON.stringify(scenarioMode ? 'Guided scenario' : 'Workshop')}))`,
   );
   assert(index >= 0);
   const saved = await evaluate('JSON.stringify({...localStorage})');

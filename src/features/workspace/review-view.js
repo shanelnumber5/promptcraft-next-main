@@ -14,7 +14,7 @@ import { renderGuideHelp } from '../../shared/guide-help.js';
 import { finalCheckItems, finalCheckReady } from '../design/content.js';
 import { escapeHTML as e } from '../../shared/html.js';
 
-export function renderReview(state, ai, page, preview, ui = {}) {
+export function renderReview(state, ai, page, ui = {}) {
   if (page === 'guide') page = 'checks'; // Preserve existing navigation targets and saved approval flow.
   const ready = finalCheckReady(state);
   const review = state.creative.review;
@@ -60,7 +60,7 @@ export function renderReview(state, ai, page, preview, ui = {}) {
         : `<button type="button" class="primary" data-action="approve-version"${!ready ? ' disabled' : ''}>Save final design</button><button type="button" data-action="preview-guide">Preview guide</button><button type="button" data-action="download-guide"${!state.design.revision.trim() ? ' disabled' : ''}>Download draft guide</button>`;
   } else if (page === 'clarify') {
     title = 'Saved conversation answers';
-    content = renderFeedbackClarifications(state, pending);
+    content = renderFeedbackClarifications(state);
     actions = `<button type="button" class="primary" data-action="revise-from-feedback"${pending || !hasDraft ? ' disabled' : ''}>Revise with my answers</button><button type="button" data-action="edit-draft">Edit activity</button>`;
   } else if (page === 'help') {
     title = 'Using your downloaded guide';

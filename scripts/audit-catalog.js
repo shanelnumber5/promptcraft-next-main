@@ -6,6 +6,8 @@ import { ideas } from '/src/features/idea-lab/ideas.js';
 const fixture = (id, label = id) => ({ label, url: '/review.html?screen=' + id });
 export const screens = [
   { label: 'Home', url: '/index.html?view=home' },
+  { label: 'Guided Scenario · entrance', url: '/scenario-menu.html' },
+  { label: 'Workshop · entrance', url: '/workshop.html' },
   ...infoPages.flatMap(([view, label]) => {
     const result = [];
     let previous;

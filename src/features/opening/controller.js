@@ -248,7 +248,7 @@ export function mountOpening(
           !(await confirmRestart({
             title: 'Restart Scenario 1?',
             description:
-              'This clears Scenario 1 progress and its design. Your Creative Workspace stays saved.',
+              'This clears Scenario 1 progress and its design. Your Workshop stays saved.',
             confirmLabel: 'Restart Scenario',
           }))
         )

@@ -164,7 +164,7 @@ const assert = require('node:assert/strict');
   global.document = previous;
   assert.notEqual(designRoute('scenario').save, designRoute('workspace').save);
   assert.equal(designRoute('scenario').navigation, 'Scenario design stages');
-  assert.equal(designRoute('workspace').heading, 'Creative Workspace');
+  assert.equal(designRoute('workspace').heading, 'Workshop');
   assert.equal(designRoute('unknown'), designRoute('workspace'));
   console.log(
     'PASS: direct story-to-studio handoff, preserved context, no duplicate intake forms, route labels, and blocked-storage handling. Offline only.',

@@ -58,6 +58,15 @@
   min-height: 44px;
   font-size: 20px;
 }
+.rehearsal-copy .return {
+  justify-content: start;
+  padding-inline: 0;
+  margin: 0;
+}
+.rehearsal-copy .return:hover {
+  background: transparent;
+  text-decoration: underline;
+}
 .rehearsal-paper :is(a, button):focus-visible {
   outline-color: #ffdf89;
 }

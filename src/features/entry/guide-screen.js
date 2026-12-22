@@ -32,7 +32,7 @@ export function mountCourseGuide(app, storage = window.localStorage) {
   }
   const workspace = readWorkspace(storage);
   if (workspace.exists)
-    entries.push({ path: 'workspace', title: 'Creative Workspace', state: workspace.state });
+    entries.push({ path: 'workspace', title: 'Workshop', state: workspace.state });
   app.innerHTML = `<section class="entry-shell menu-shell course-guide-shell" aria-labelledby="entry-title"><header class="info-heading"><h1 id="entry-title" tabindex="-1">Course Guide</h1><div class="guide-library-intro"><h2>Your design notebook</h2><p>Revisit your ideas, teaching decisions, and work in progress.</p></div></header><div class="menu-board guide-board guide-library">${
     entries.length
       ? `<div class="guide-list" aria-label="Saved designs">${entries
@@ -55,7 +55,7 @@ export function mountCourseGuide(app, storage = window.localStorage) {
           .join(
             '',
           )}</div><footer class="guide-library-note"><p>Saved in this browser. Download a finished HTML guide from your workspace to keep a separate copy.</p></footer>`
-      : `<div class="guide-empty"><h3>A place for your next idea</h3><p>Choose Home to start Guided Scenario or Creative Workspace. Your saved work will appear here.</p></div>`
+      : `<div class="guide-empty"><h3>A place for your next idea</h3><p>Choose Home to start Guided Scenario or Workshop. Your saved work will appear here.</p></div>`
   }<p role="status" data-guide-notice></p></div></section>`;
   app.querySelector('[data-guide-notice]').textContent = [notice, workspace.error]
     .filter(Boolean)

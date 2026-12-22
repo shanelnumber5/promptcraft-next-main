@@ -96,6 +96,7 @@
       screens.forEach((screen, index) =>
         select.add(new Option(index + 1 + ' / ' + screens.length + ' · ' + screen.label, index)),
       );
+      document.getElementById('jump').max = String(screens.length);
       const params = new URLSearchParams(location.search);
       select.value = params.get('screen') || '0';
       if (params.has('size')) size.value = params.get('size');
