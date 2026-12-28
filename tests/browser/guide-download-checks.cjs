@@ -18,6 +18,10 @@ module.exports = async ({ send, evaluate, waitFor, shot, key, keyboardReach, sce
     deviceScaleFactor: 1,
     mobile: false,
   });
+  // End the previous mounted journey before installing a new saved fixture.
+  // Its debounced rubric refresh must not overwrite this independent project.
+  await send('Page.navigate', { url: 'http://127.0.0.1:8783/?view=home' });
+  await waitFor('document.readyState==="complete" && !!document.querySelector("#water-scene")');
   await evaluate(`(async()=>{
     const {readWorkspace,saveWorkspace}=await import('/src/features/workspace/storage.js');
     const {readScenarioStudio,saveScenarioStudio}=await import('/src/features/workspace/scenario-storage.js');
@@ -30,7 +34,9 @@ module.exports = async ({ send, evaluate, waitFor, shot, key, keyboardReach, sce
   await send('Page.navigate', { url: 'http://127.0.0.1:8783/?view=' + route });
   await waitFor('!!document.querySelector(".workspace-tabs")');
   const click = (selector) =>
-    evaluate(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});const dropdown=el.closest('[data-dropdown]');if(dropdown?.querySelector('.dropdown-panel').hidden)dropdown.querySelector('[data-dropdown-toggle]').click();el.click();})()`);
+    evaluate(
+      `(()=>{const el=document.querySelector(${JSON.stringify(selector)});const dropdown=el.closest('[data-dropdown]');if(dropdown?.querySelector('.dropdown-panel').hidden)dropdown.querySelector('[data-dropdown-toggle]').click();el.click();})()`,
+    );
   const fill = (selector, value) =>
     evaluate(
       `(()=>{const el=document.querySelector(${JSON.stringify(selector)});el.value=${JSON.stringify(value)};el.dispatchEvent(new Event('input',{bubbles:true}));})()`,
@@ -56,8 +62,35 @@ module.exports = async ({ send, evaluate, waitFor, shot, key, keyboardReach, sce
     '[...document.querySelector("#guide-section").options].map(el=>el.textContent)',
   );
   assert.equal(titles.includes('The lemonade example'), scenarioMode);
+  assert.equal(titles.includes('The peer question & revision'), scenarioMode);
   assert.equal(titles.includes('Adapt the teaching moves'), scenarioMode);
   assert(titles.includes('Assessment rubric'));
+  assert.equal(
+    await evaluate('document.querySelectorAll(".guide-preview-index button").length'),
+    titles.length,
+  );
+  assert(
+    await evaluate(`(() => {
+    const next = new DOMParser().parseFromString(document.querySelector('iframe').srcdoc, 'text/html').querySelector('.guide-section');
+    return !!next.dataset.guideLabel && document.querySelector('[data-guide-next]').textContent.startsWith('Next: ');
+  })()`),
+    'Guide navigation has a named next destination',
+  );
+  await evaluate('document.querySelectorAll("[data-guide-section]")[1].click()');
+  await waitFor('!!document.querySelector("iframe[data-ready]")');
+  assert.equal(
+    await evaluate('document.getElementById("guide-section").value'),
+    '1',
+    'Desktop index selects a section',
+  );
+  assert.equal(
+    await evaluate(
+      'document.querySelector(".guide-preview-index [aria-current]").dataset.guideSection',
+    ),
+    '1',
+  );
+  await evaluate('document.querySelectorAll("[data-guide-section]")[0].click()');
+  await waitFor('!!document.querySelector("iframe[data-ready]")');
   await keyboardReach('[data-guide-next]');
   await key('Enter', 'Enter', 13);
   await waitFor('!!document.querySelector("iframe[data-ready]")');
@@ -110,7 +143,7 @@ module.exports = async ({ send, evaluate, waitFor, shot, key, keyboardReach, sce
       `new DOMParser().parseFromString(${JSON.stringify(html)},'text/html').querySelectorAll('.guide-section')[${page}].outerHTML`,
     );
     assert.equal(section, exportedSection, 'Preview/download section parity: ' + titles[page]);
-    if (scenarioMode && page < 2) await shot(route + '-guide-section-' + page);
+    if (scenarioMode && page < 3) await shot(route + '-guide-section-' + page);
   }
   await click('[data-guide-close]');
   await waitFor('!document.querySelector("dialog[open]")');
@@ -126,22 +159,42 @@ module.exports = async ({ send, evaluate, waitFor, shot, key, keyboardReach, sce
   );
   await send('Page.navigate', { url: pathToFileURL(file).href });
   await waitFor('document.readyState==="complete" && !!document.querySelector(".toc")');
+  assert.deepEqual(
+    await evaluate(`Promise.all(['Fraunces', 'Manrope'].map(async family => {
+      const faces = await document.fonts.load('700 24px ' + family);
+      return faces.length > 0 && faces.every(face => face.status === 'loaded');
+    }))`),
+    [true, true],
+    'Both embedded WOFF2 fonts load in the downloaded offline guide',
+  );
   assert(
     await evaluate(
-      'getComputedStyle(document.querySelector("h1")).fontFamily.startsWith("Georgia")',
+      `[...document.querySelectorAll('.guide-section-navigation a')].every(link => !!document.getElementById(link.hash.slice(1)))`,
+    ),
+    'Every standalone navigation link reaches a guide section or contents',
+  );
+  await click('.guide-section-navigation a[href^="#"]:last-child');
+  assert(await evaluate(`location.hash !== ''`), 'Standalone next-section link navigates offline');
+  assert(
+    await evaluate(
+      'getComputedStyle(document.querySelector("h1")).fontFamily.startsWith("Fraunces")',
     ),
   );
   assert(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
-  assert.deepEqual(await evaluate(`(()=>{
+  assert.deepEqual(
+    await evaluate(`(()=>{
     const issues=[];
     const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
     while(walker.nextNode()) {
       const node=walker.currentNode,el=node.parentElement;
       if(!node.textContent.trim() || el.closest('style,script,svg') || !el.getBoundingClientRect().height)continue;
-      if(parseFloat(getComputedStyle(el).fontSize)<16)issues.push(node.textContent.trim());
+      if(parseFloat(getComputedStyle(el).fontSize)<18)issues.push(node.textContent.trim());
     }
     return issues;
-  })()`),[],'Downloaded guide text is at least 12 points');
+  })()`),
+    [],
+    'Downloaded guide text is at least 18px',
+  );
   await shot(route + '-download-offline');
   const csv = await evaluate(
     'decodeURIComponent(document.querySelector(".rubric-download a").href.split(",").slice(1).join(","))',
@@ -169,12 +222,34 @@ module.exports = async ({ send, evaluate, waitFor, shot, key, keyboardReach, sce
   await send('Page.navigate', { url: 'http://127.0.0.1:8783/?view=guide' });
   await waitFor('!!document.querySelector(".guide-entry")');
   const index = await evaluate(
-    `Array.from(document.querySelectorAll('.guide-entry')).findIndex(el=>el.textContent.includes(${JSON.stringify(scenarioMode ? 'Guided scenario' : 'Creative Workspace')}))`,
+    `Array.from(document.querySelectorAll('.guide-entry')).findIndex(el=>el.textContent.includes(${JSON.stringify(scenarioMode ? 'Guided scenario' : 'Workshop')}))`,
   );
   assert(index >= 0);
   const saved = await evaluate('JSON.stringify({...localStorage})');
-  await click(`[data-guide-index="${index}"]`);
+  assert(
+    await evaluate(`(() => {
+    const entry = document.querySelectorAll('.guide-entry')[${index}];
+    return !entry.querySelector('[data-dropdown]')
+      && entry.querySelectorAll('.guide-entry-actions .primary').length === 1
+      && [...entry.querySelectorAll('.guide-entry-actions a,.guide-entry-actions button')].filter(el => getComputedStyle(el).backgroundColor === 'rgb(30, 45, 89)').length === 1
+      && entry.querySelector('.guide-entry-copy').getBoundingClientRect().width >= entry.getBoundingClientRect().width * 0.9
+      && [...entry.querySelectorAll('.guide-entry-actions a,.guide-entry-actions button')].every(el => el.getBoundingClientRect().height >= 44)
+      && document.documentElement.scrollWidth <= innerWidth;
+  })()`),
+    'Saved designs show both actions directly with one primary action and full touch targets',
+  );
+  await keyboardReach(`[data-guide-index="${index}"]`);
+  await shot(route + '-guide-library-phone');
+  await key('Enter', 'Enter', 13);
   await waitFor('!!document.querySelector("iframe[data-ready]")');
+  assert(
+    await evaluate(`(() => {
+    const frame = document.querySelector('.guide-preview iframe').getBoundingClientRect();
+    return frame.height >= innerHeight * 0.4;
+  })()`),
+    'Phone guide keeps most of the dialog available for reading',
+  );
+  await shot(route + '-guide-preview-phone');
   assert.deepEqual(
     await evaluate('[...document.querySelector("#guide-section").options].map(el=>el.textContent)'),
     titles,
@@ -187,7 +262,7 @@ module.exports = async ({ send, evaluate, waitFor, shot, key, keyboardReach, sce
   );
   await click('[data-guide-close]');
   await waitFor('!document.querySelector("dialog[open]")');
-  await evaluate(`(()=>{const entry=document.querySelectorAll('.guide-entry')[${index}];if(entry.querySelector('.dropdown-panel').hidden)entry.querySelector('[data-dropdown-toggle]').click();entry.querySelector('a').click();})()`);
+  await evaluate(`document.querySelectorAll('.guide-entry')[${index}].querySelector('a').click()`);
   await waitFor(
     `new URLSearchParams(location.search).get('view')===${JSON.stringify(route)} && !!document.querySelector('.workspace-tabs')`,
   );

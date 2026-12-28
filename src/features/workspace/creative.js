@@ -1,5 +1,8 @@
-import {emptyRubric,restoreRubric} from './rubric.js';
-import { emptyFeedbackConversation, restoreFeedbackConversation } from '../design/feedback-conversation.js';
+import { emptyRubric, restoreRubric } from './rubric-model.js';
+import {
+  emptyFeedbackConversation,
+  restoreFeedbackConversation,
+} from '../design/feedback-conversation.js';
 import { emptyReview, restoreReview } from './review-ai.js';
 import { postJSON } from '../../shared/json-request.js';
 import {
@@ -121,7 +124,13 @@ export function buildCreativeRefinementRequest(state, candidates) {
 
 export async function requestCreativeDirections(
   state,
-  { fetchImpl = fetch, signal, refine = false, onStage = () => {}, onRefinementFailure = () => {} } = {},
+  {
+    fetchImpl = fetch,
+    signal,
+    refine = false,
+    onStage = () => {},
+    onRefinementFailure = () => {},
+  } = {},
 ) {
   // Freeze the supplied context across both calls; neither pass edits the project.
   const snapshot = structuredClone(state);

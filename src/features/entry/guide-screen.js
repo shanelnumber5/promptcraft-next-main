@@ -1,4 +1,3 @@
-import { renderDropdown } from '../../shared/dropdown.js';
 import { STORAGE_KEY } from '../../app/storage.js';
 import { readScenarioStudio } from '../workspace/scenario-storage.js';
 import { discussionOpening } from '../opening/content.js';
@@ -33,8 +32,8 @@ export function mountCourseGuide(app, storage = window.localStorage) {
   }
   const workspace = readWorkspace(storage);
   if (workspace.exists)
-    entries.push({ path: 'workspace', title: 'Creative Workspace', state: workspace.state });
-  app.innerHTML = `<section class="entry-shell menu-shell course-guide-shell${entries.length ? '' : ' course-guide-shell--empty'}" aria-labelledby="entry-title"><header class="info-heading"><h1 id="entry-title" tabindex="-1">${entries.length ? 'Course Guide' : 'Your design notebook'}</h1></header><div class="menu-board guide-board guide-library">${entries.length ? '<header class="guide-library-intro"><h2>Your design notebook</h2><p>Revisit your ideas, teaching decisions, and work in progress.</p></header>' : ''}${
+    entries.push({ path: 'workspace', title: 'Workshop', state: workspace.state });
+  app.innerHTML = `<section class="entry-shell menu-shell course-guide-shell" aria-labelledby="entry-title"><header class="info-heading"><h1 id="entry-title" tabindex="-1">Course Guide</h1><div class="guide-library-intro"><h2>Your design notebook</h2><p>Revisit your ideas, teaching decisions, and work in progress.</p></div></header><div class="menu-board guide-board guide-library">${
     entries.length
       ? `<div class="guide-list" aria-label="Saved designs">${entries
           .map((entry, index) => {
@@ -48,21 +47,23 @@ export function mountCourseGuide(app, storage = window.localStorage) {
               (entry.path === 'workspace'
                 ? 'Your discussion design and the reasoning behind it.'
                 : 'Your work from Scenario 1 · Give the discussion a job.');
-            const options = `<button type="button" data-guide-index="${index}" aria-label="${approved ? 'Open' : 'Preview'} ${e(entry.title)} guide">${approved ? 'Open guide' : 'Preview draft'}</button><a href="?view=${entry.path}" aria-label="Continue designing in ${e(entry.title)}">Continue designing</a>`;
-            return `<article class="guide-entry" aria-labelledby="guide-entry-${index}"><div class="guide-entry-copy"><h3 id="guide-entry-${index}">${e(title)}</h3><p class="guide-entry-status${approved ? ' is-approved' : ''}">${e(entry.title)} · ${approved ? 'Approved version' : 'In progress'}</p><p>${e(summary.slice(0, 180))}${summary.length > 180 ? '…' : ''}</p></div><div class="guide-entry-actions">${renderDropdown({ id: `guide-options-${index}`, label: 'Guide options', content: options })}</div></article>`;
+            const resume = `<a class="action-link${approved ? '' : ' primary'}" href="?view=${entry.path}" aria-label="Continue designing in ${e(entry.title)}">Continue designing</a>`;
+            const preview = `<button type="button"${approved ? ' class="primary"' : ''} data-guide-index="${index}" aria-label="${approved ? 'Open' : 'Preview'} ${e(entry.title)} guide">${approved ? 'Open guide' : 'Preview draft'}</button>`;
+            const options = approved ? preview + resume : resume + preview;
+            return `<article class="guide-entry" aria-labelledby="guide-entry-${index}"><div class="guide-entry-copy"><h3 id="guide-entry-${index}">${e(title)}</h3><p class="guide-entry-status${approved ? ' is-approved' : ''}">${title === entry.title ? '' : e(entry.title) + ' · '}${approved ? 'Approved version' : 'In progress'}</p><p>${e(summary.slice(0, 180))}${summary.length > 180 ? '…' : ''}</p></div><div class="guide-entry-actions">${options}</div></article>`;
           })
           .join(
             '',
           )}</div><footer class="guide-library-note"><p>Saved in this browser. Download a finished HTML guide from your workspace to keep a separate copy.</p></footer>`
-      : `<div class="guide-empty"><p>Start a Guided Scenario or open Creative Workspace. Your saved work will appear here.</p><nav class="guide-empty-actions" aria-label="Start designing"><a href="?view=play&amp;story=1">Start a Guided Scenario</a><a href="?view=workspace">Open Creative Workspace</a></nav></div>`
+      : `<div class="guide-empty"><h3>A place for your next idea</h3><p>Choose Home to start Guided Scenario or Workshop. Your saved work will appear here.</p></div>`
   }<p role="status" data-guide-notice></p></div></section>`;
   app.querySelector('[data-guide-notice]').textContent = [notice, workspace.error]
     .filter(Boolean)
     .join(' ');
-  app.addEventListener('click', (event) => {
+  app.addEventListener('click', async (event) => {
     const button = event.target.closest('[data-guide-index]');
     if (!button) return;
-    openGuidePreview(entries[Number(button.dataset.guideIndex)].state, app);
+    await openGuidePreview(entries[Number(button.dataset.guideIndex)].state, app);
     document
       .querySelector('.guide-preview')
       ?.addEventListener('close', () => button.focus(), { once: true });

@@ -1,7 +1,6 @@
 import { characterArt } from '../../shared/character-art.js';
 import { renderScene } from '../opening/screen.js';
 import { discussionOpening } from '../opening/content.js';
-import { escapeHTML as e } from '../../shared/html.js';
 
 export function renderClosing(state, stage, page = 0) {
   const workspace = Boolean(state.workspace && state.experience !== 'scenario');
@@ -17,7 +16,7 @@ export function renderClosing(state, stage, page = 0) {
     `You’ve brought your activity, design choices, and reasoning together.${goal ? ' Your learning goal is “' + goalText + '”' + goalEnd : ''}`,
     intention
       ? `Your chosen design intention was: “${brief(intention)}”.`
-      : 'Consider what sharing or feedback adds to the work students actually do.',
+      : 'Keep the activity realistic: match the goal, requirements, and time available. If AI is allowed, students still verify claims and explain decisions.',
     'The setting can give the activity personality; the goal should guide what students practice.',
     'When you try it, look at their work and how they use feedback. That will help you decide what to keep or change. Your guide is ready to take with you.',
   ];
@@ -51,23 +50,16 @@ export function renderClosing(state, stage, page = 0) {
     },
     dialogue: dialogue[page] || dialogue[0],
   };
-  // Reuse the opening's classroom, smartboard, portraits, and speech bubble.
+  // Completion uses the same dialogue and board as the opening.
   const scenario = {
     ...discussionOpening,
     characters: { pixel: discussionOpening.characters.pixel },
     scenes: [scene],
   };
-  const recap =
-    '<div class="closing-board-recap"><section><h3>Keep it realistic</h3><p>Match the goal, requirements, and time available. If AI is allowed, students still verify claims and explain decisions.</p></section><section><h3>Look for evidence</h3><p>Notice how students use a peer’s contribution to examine their decision. Use what you learn to improve the next discussion.</p></section>' +
-    (state.teacher.learningGoal
-      ? '<div class="closing-goal"><strong>Your learning goal</strong><span>' +
-        e(state.teacher.learningGoal) +
-        '</span></div>'
-      : '') +
-    '</div>';
   const lastPage = page >= dialogue.length - 1;
-  const navigation = `<nav class="scene-actions" aria-label="Module navigation"><button type="button" class="nav-button nav-button--back" data-action="${closingDialogue && page > 0 ? 'closing-previous' : 'return-assignment'}"><span>${closingDialogue && page > 0 ? 'Back' : workspace ? 'Course Guide' : 'Your assignment'}</span></button><span class="navigation-hint">${completion} · ${closingDialogue ? `Part ${page + 1} of ${dialogue.length}` : 'Take your learning into your course'}</span><button type="button" class="primary nav-button nav-button--next" data-action="${!closingDialogue ? 'closing-pixel' : !lastPage ? 'closing-next' : 'preview-guide'}"><span>${!closingDialogue ? 'Hear Pixel' : !lastPage ? 'Continue' : 'View guide'}</span></button></nav>`;
+  const navigation = `<nav class="scene-actions" aria-label="Module navigation"><button type="button" class="nav-button nav-button--back" data-action="${closingDialogue && page > 0 ? 'closing-previous' : 'return-assignment'}"><span>${closingDialogue && page > 0 ? 'Back' : workspace ? 'Course Guide' : 'Your assignment'}</span></button><span class="navigation-hint"><strong class="navigation-progress">${completion}${closingDialogue ? ` · ${page + 1} of ${dialogue.length}` : ''}</strong>${!closingDialogue ? '<button type="button" class="story-read" data-action="toggle-narration" aria-pressed="false">Read aloud</button><span class="narration-status sr-only" role="status"></span>' : ''}</span><button type="button" class="primary nav-button nav-button--next" data-action="${!closingDialogue ? 'closing-pixel' : !lastPage ? 'closing-next' : 'preview-guide'}"><span>${!closingDialogue ? 'Hear Pixel' : !lastPage ? 'Continue' : 'View guide'}</span></button></nav>`;
   return renderScene(scenario, scene, state, 0, {
+    closing: true,
     className: 'closing-experience',
     audioTitle: workspace ? 'Activity complete' : 'Guided Scenario · complete',
     audioDescription: 'Pixel’s closing reflection',
@@ -75,7 +67,8 @@ export function renderClosing(state, stage, page = 0) {
     titleId: 'setup-title',
     progressLabel: completion,
     showHandoff: false,
-    boardContent: recap + (workspace ? '' : '<button type="button" class="text-action" data-action="reset-workspace">Restart scenario</button>'),
+    progressIndex: closingDialogue ? page : 0,
+    progressCount: dialogue.length,
     navigation,
     designNotice: true,
   });

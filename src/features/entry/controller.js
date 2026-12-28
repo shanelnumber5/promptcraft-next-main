@@ -1,7 +1,5 @@
-import { mountHomeInteractions } from './home-interactions.js';
-import { renderHome } from './screen.js';
+import { paintingReturnURL } from '../../shared/painting-navigation.js';
 import { infoPages, mountInfoPage } from './info-screen.js';
-import { resumePath } from '../workspace/storage.js';
 import { syncPublicNavigation } from '../../shared/public-navigation.js';
 
 export function mountInformation(app, view) {
@@ -13,10 +11,9 @@ export function mountInformation(app, view) {
     dispose = null;
     document.body.dataset.appView = nextView;
     if (nextView === 'home') {
-      app.innerHTML = renderHome(resumePath());
-      dispose = mountHomeInteractions(app);
-    }
-    else dispose = mountInfoPage(app, nextView);
+      location.assign(paintingReturnURL().href);
+      return true;
+    } else dispose = mountInfoPage(app, nextView);
     syncPublicNavigation(nextView);
     const picker = infoNav.querySelector('.info-nav-select');
     if (picker) picker.value = nextView;

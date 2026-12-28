@@ -1,0 +1,610 @@
+/* Shared layout ownership: studio actions, guide library and preview.
+   Keep these components here instead of adding overrides to feature files. */
+body[data-app-view] {
+  --layout-gap: clamp(12px, 2vw, 24px);
+}
+
+/* Keep each saved design and its actions together as the page grows. */
+body[data-app-view='guide'] #app .course-guide-shell .info-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  height: auto;
+  margin: 0;
+  padding: clamp(24px, 3vw, 48px) var(--editorial-gutter);
+}
+body[data-app-view='guide'] #app .guide-library-intro {
+  padding: 0;
+  margin: 0;
+  max-width: 58ch;
+}
+body[data-app-view='guide'] #app .guide-library-intro h2 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+body[data-app-view='guide'] #app .guide-library-intro p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--reference-muted);
+}
+body[data-app-view='guide'] #app .guide-library {
+  display: block;
+  height: auto;
+  min-height: 0;
+  padding: 0 var(--editorial-gutter) 32px;
+}
+body[data-app-view='guide'] #app .guide-list,
+body[data-app-view='lab'] #app .lab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 36px clamp(32px, 5vw, 80px);
+}
+body[data-app-view='guide'] #app .guide-list {
+  padding: 16px 0 32px;
+}
+body[data-app-view='guide'] #app .guide-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+body[data-app-view='guide'] #app .guide-entry-copy {
+  min-width: 0;
+}
+body[data-app-view='guide'] #app .guide-entry h3 {
+  margin: 0 0 12px;
+  font-size: clamp(28px, 2.5vw, 40px);
+}
+body[data-app-view='guide'] #app .guide-entry-copy p {
+  max-width: 65ch;
+  margin: 0;
+  color: var(--reference-muted);
+  font-size: 18px;
+  line-height: 1.5;
+}
+body[data-app-view='guide'] #app .guide-entry-copy .guide-entry-status {
+  padding: 0;
+  margin-bottom: 8px;
+}
+body[data-app-view='guide'] #app .guide-entry-actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  min-width: 0;
+}
+body[data-app-view='guide'] #app .guide-entry-actions :is(a, button) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 12px;
+  margin: 0;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  color: var(--reference-navy) !important;
+  -webkit-text-fill-color: var(--reference-navy) !important;
+  white-space: normal;
+  text-align: center;
+  font: 700 18px/1.5 var(--reference-body);
+}
+body[data-app-view='guide'] #app .guide-entry-actions .primary {
+  min-width: min(100%, 220px);
+  background: var(--reference-navy) !important;
+  color: white !important;
+  -webkit-text-fill-color: white !important;
+}
+body[data-app-view='guide'] #app .guide-library-note {
+  padding: 16px 0 0;
+  margin: 0;
+}
+body[data-app-view='guide'] #app .guide-library-note p {
+  margin: 0;
+  max-width: 90ch;
+  color: var(--reference-muted);
+  font-size: 18px;
+  line-height: 1.5;
+}
+body[data-app-view='guide'] #app .guide-empty {
+  max-width: 52ch;
+  padding: 16px 0;
+}
+body[data-app-view='guide'] #app .guide-empty h3 {
+  margin: 0 0 12px;
+  font-size: 28px;
+}
+body[data-app-view='guide'] #app .guide-empty p {
+  margin: 0;
+}
+body[data-app-view='guide'] #app [data-guide-notice]:empty {
+  display: none;
+}
+body[data-app-view='guide'] #app [data-guide-notice]:not(:empty) {
+  padding: 12px;
+  font-size: 18px;
+  color: #674412;
+  background: #fff8e8;
+}
+
+/* Idea starters use the same responsive index, with a local Explore action. */
+body[data-app-view='lab'] #app .lab-grid {
+  margin-top: 24px;
+  padding: 0;
+}
+body[data-app-view='lab'] #app .lab-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+  border: 0 !important;
+  background: transparent !important;
+}
+body[data-app-view='lab'] #app .lab-card > div {
+  display: block;
+  min-width: 0;
+}
+body[data-app-view='lab'] #app .lab-card h2 {
+  margin: 0 0 16px;
+  font-size: clamp(28px, 2.5vw, 40px) !important;
+}
+body[data-app-view='lab'] #app .lab-card p {
+  max-width: 65ch;
+  margin: 12px 0 0;
+  font-size: 18px;
+}
+body[data-app-view='lab'] #app .lab-card .lab-button {
+  justify-self: start;
+  align-self: start;
+  min-height: 44px;
+  padding: 8px 0;
+  margin: 0;
+  font-size: 18px;
+}
+body[data-app-view='lab'] #app .lab-card .lab-button:is(:hover, :focus-visible) {
+  background: var(--pc-brand-gold) !important;
+}
+@media (min-width: 1000px) {
+  body[data-app-view='guide'] #app .course-guide-shell .info-heading,
+  body[data-app-view='guide'] #app .guide-list:has(.guide-entry + .guide-entry),
+  body[data-app-view='lab'] #app .lab-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(32px, 5vw, 80px);
+  }
+  body[data-app-view='guide'] #app .course-guide-shell .info-heading {
+    align-items: center;
+  }
+  body[data-app-view='lab'] #app .lab-heading {
+    padding-block: clamp(24px, 3vw, 48px) !important;
+  }
+  body[data-app-view='lab'] #app .lab-heading > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 32px;
+    width: 100%;
+  }
+  body[data-app-view='lab'] #app .lab-heading h1 {
+    margin: 0;
+    font-size: clamp(48px, 5vw, 88px) !important;
+  }
+  body[data-app-view='lab'] #app .lab-listing {
+    display: grid !important;
+    grid-template-columns: minmax(300px, 0.7fr) minmax(0, 1.3fr);
+    align-items: start;
+    gap: 24px clamp(32px, 5vw, 80px);
+    padding-block: 32px 48px;
+  }
+  body[data-app-view='lab'] #app .lab-filters {
+    gap: 12px;
+  }
+  body[data-app-view='lab'] #app .lab-category-filters {
+    margin: 0;
+    gap: 4px 24px;
+  }
+  body[data-app-view='lab'] #app :is(.lab-results, .lab-grid) {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}
+@media (max-width: 600px) {
+  body[data-app-view='guide'] #app .guide-entry-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+body[data-app-view] #app :is(p, dd, li, h1, h2, h3, h4),
+body[data-app-view] dialog :is(p, h2, h3) {
+  overflow-wrap: anywhere;
+}
+
+/* Content and navigation occupy separate grid tracks. The footer's intrinsic
+   height accounts for wrapped labels, save errors, and enlarged text. */
+body[data-app-view='workspace'] #app #workspace-panel .workspace-page {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+body[data-app-view='workspace'] #app .workspace-shell--focused {
+  max-height: var(--workspace-available-height, 100%) !important;
+}
+
+/* Dialog rows size to their actual controls; only the document scrolls. */
+body[data-app-view='workspace'] #app #workspace-panel .workspace-action-bar {
+  grid-row: 3;
+  display: block;
+  position: relative;
+  inset: auto;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  flex: none;
+  margin: 0;
+  padding: 12px var(--editorial-gutter) max(12px, env(safe-area-inset-bottom));
+  border: 0;
+  background: var(--reference-paper);
+}
+body[data-app-view='workspace'] #app #workspace-panel .studio-navigation {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(120px, auto);
+  align-items: center;
+  gap: 12px var(--layout-gap);
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 56px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+.studio-back {
+  grid-column: 1;
+}
+.studio-progress {
+  grid-column: 2;
+  text-align: center;
+}
+.workspace-save-status {
+  grid-column: 3;
+}
+.studio-next {
+  grid-column: 4;
+  justify-self: end;
+}
+.studio-back,
+.studio-next {
+  min-width: 0;
+  max-width: 100%;
+}
+.studio-next:empty {
+  display: none;
+}
+.studio-progress,
+.workspace-save-status {
+  font: 400 18px/1.5 var(--reference-body);
+  color: var(--reference-muted);
+  margin: 0;
+  white-space: normal;
+}
+body[data-app-view='workspace'] #app #workspace-panel .studio-navigation button {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--reference-navy);
+  font: 700 18px/1.5 var(--reference-body);
+  word-break: normal;
+  overflow-wrap: normal;
+  white-space: normal;
+}
+body[data-app-view='workspace'] #app #workspace-panel .studio-back button {
+  padding-inline: 0;
+  min-width: 44px;
+}
+body[data-app-view='workspace'] #app #workspace-panel .studio-navigation button.primary {
+  background: var(--reference-navy);
+  color: white;
+}
+body[data-app-view='workspace'] #app #workspace-panel .studio-navigation button:disabled {
+  opacity: 1;
+  color: #3d4454;
+  background: transparent;
+}
+
+body[data-app-view] dialog.guide-preview {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(1600px, calc(100% - 32px));
+  max-width: calc(100% - 32px);
+  height: calc(100dvh - 32px);
+  max-height: calc(100dvh - 32px);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--reference-paper);
+  overflow: hidden;
+}
+body[data-app-view] dialog.guide-preview:not([open]) {
+  display: none;
+}
+body[data-app-view] .guide-preview-toolbar,
+body[data-app-view] .guide-preview-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 12px 20px;
+  min-width: 0;
+  border: 0;
+}
+body[data-app-view] .guide-preview-actions [data-guide-next] {
+  padding: 8px 12px;
+  background: var(--reference-navy);
+  color: white;
+  -webkit-text-fill-color: white;
+  font-weight: 700;
+}
+body[data-app-view] .guide-preview-toolbar {
+  grid-row: 1;
+  background: var(--reference-navy);
+  color: white;
+}
+body[data-app-view] .guide-preview-toolbar strong {
+  margin-right: auto;
+}
+body[data-app-view] .guide-preview-actions {
+  grid-row: 3;
+  justify-content: space-between;
+  background: var(--reference-paper);
+}
+body[data-app-view] .guide-preview :is(button, select) {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--reference-navy);
+  font: 400 18px/1.5 var(--reference-body);
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+body[data-app-view] .guide-preview-toolbar :is(strong, button) {
+  color: white;
+  -webkit-text-fill-color: white;
+}
+body[data-app-view] .guide-preview-index {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px;
+}
+body[data-app-view] .guide-preview-index button {
+  text-align: left;
+}
+body[data-app-view] .guide-preview-index button[aria-current] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--reference-gold);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+body[data-app-view] .guide-preview-section-picker {
+  display: none;
+}
+body[data-app-view] .guide-preview iframe {
+  grid-column: 2;
+  grid-row: 2;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  border: 0;
+  background: white;
+}
+
+@media (max-width: 900px) {
+  body[data-app-view='workspace'] #app #workspace-panel .studio-navigation {
+    grid-template-columns: auto minmax(0, 1fr) minmax(120px, auto);
+    gap: 8px 16px;
+  }
+  .workspace-save-status {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    text-align: right;
+  }
+  .studio-back,
+  .studio-progress,
+  .studio-next {
+    grid-row: 2;
+  }
+  .studio-next {
+    grid-column: 3;
+  }
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-action-bar {
+    padding-block: 8px max(8px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 700px) {
+  body[data-app-view='workspace'] #app #workspace-panel .studio-navigation {
+    /* Short Back labels stay compact; longer ones wrap before crowding the next action. */
+    grid-template-columns: minmax(44px, min-content) minmax(0, 1fr);
+  }
+  .studio-next {
+    grid-column: 2;
+  }
+  .studio-progress {
+    display: none;
+  }
+  body[data-app-view] dialog.guide-preview {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+  body[data-app-view] .guide-preview-toolbar strong {
+    display: none;
+  }
+  body[data-app-view] .guide-preview-toolbar {
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+  body[data-app-view] .guide-preview-index {
+    display: none;
+  }
+  body[data-app-view] .guide-preview-section-picker {
+    display: flex;
+    grid-row: 2;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 20px;
+    min-width: 0;
+  }
+  body[data-app-view] .guide-preview-section-picker label {
+    flex: none;
+    font-size: 18px;
+  }
+  body[data-app-view] .guide-preview-section-picker select {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 8px;
+    background: white;
+  }
+  body[data-app-view] .guide-preview iframe {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  body[data-app-view] .guide-preview-actions {
+    grid-row: 4;
+    gap: 4px 12px;
+  }
+  body[data-app-view] .guide-preview-actions [data-guide-page] {
+    flex-basis: 100%;
+    order: -1;
+    text-align: center;
+  }
+
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-section-mobile {
+    flex-wrap: nowrap;
+  }
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-section-mobile select {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+:root:root body[data-app-view] #app #workspace-panel .workspace-section-mobile {
+  background: #f6f1e7 !important;
+  padding: 12px var(--editorial-gutter) !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  gap: 12px;
+}
+
+@media (max-height: 500px) {
+  /* Let the field area scroll past the toolbar instead of collapsing the editor. */
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-writing,
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-writing > .setup-field {
+    min-height: 210px !important;
+    height: auto !important;
+    flex: none;
+  }
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-writing #revision {
+    min-height: 120px !important;
+  }
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-writing .field-help,
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-writing #revision-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  body[data-app-view] dialog.guide-preview {
+    height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+  body[data-app-view] .guide-preview-toolbar,
+  body[data-app-view] .guide-preview-actions {
+    padding-block: 4px;
+  }
+  :root:root
+    body[data-app-view='workspace']
+    #app
+    #workspace-panel
+    .workspace-page
+    > .design-page-heading {
+    padding-block: 8px !important;
+  }
+  body[data-app-view='workspace'] #app #workspace-panel .workspace-page > .design-page-heading h2 {
+    font-size: 28px !important;
+  }
+  :root:root body[data-app-view='workspace'] #app #workspace-panel .workspace-section-mobile {
+    flex-wrap: nowrap;
+    padding-block: 4px !important;
+    gap: 8px;
+  }
+  :root:root
+    body[data-app-view='workspace']
+    #app
+    #workspace-panel
+    .workspace-section-mobile
+    select {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  :root:root
+    body[data-app-view='workspace']
+    #app
+    #workspace-panel
+    .workspace-page
+    > .design-page-fields {
+    padding-block: 8px !important;
+  }
+}
+@media (min-width: 600px) and (max-height: 500px) {
+  body[data-app-view='workspace'] #app #workspace-panel .studio-navigation {
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(120px, auto);
+    min-height: 44px;
+  }
+  .studio-back,
+  .studio-next,
+  .studio-progress,
+  .workspace-save-status {
+    grid-row: 1;
+  }
+  .studio-progress {
+    grid-column: 2;
+  }
+  .workspace-save-status {
+    grid-column: 3;
+  }
+  .studio-next {
+    grid-column: 4;
+  }
+}

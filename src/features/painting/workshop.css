@@ -1,0 +1,288 @@
+@font-face {
+  font-family: Instrument Serif;
+  src: url('../../../assets/living-painting/serif.woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: Instrument Sans;
+  src: url('../../../assets/living-painting/sans.woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+:root {
+  --paper: #f8f3e8;
+  --navy: #14234d;
+  --warm: #725127;
+  --focus: #075e85;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sans: 'Instrument Sans', Arial, sans-serif;
+  color-scheme: light;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--navy);
+  font: 400 20px/1.4 var(--sans);
+}
+h1,
+p {
+  margin: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+.skip {
+  position: fixed;
+  left: 16px;
+  top: -100px;
+  z-index: 20;
+  padding: 12px;
+  background: var(--paper);
+}
+.skip:focus {
+  top: 12px;
+}
+.quiet {
+  display: flex;
+  align-items: center;
+  height: 76px;
+  padding: 8px clamp(24px, 4.45vw, 64px);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: italic 32px/1 var(--serif);
+}
+.field-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+  min-height: calc(100svh - 76px);
+}
+.painting {
+  position: relative;
+  min-height: 100%;
+  overflow: hidden;
+}
+.painting img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% center;
+}
+.paper {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 40px clamp(32px, 3.4vw, 48px);
+  background: var(--paper);
+}
+.paper:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -24px;
+  top: 0;
+  bottom: 0;
+  width: 48px;
+  background: url('../../../assets/living-painting/paper-edge.svg') center/100% 100% no-repeat;
+  pointer-events: none;
+}
+.paper:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.55;
+  background: url('../../../assets/living-painting/paper-grain.svg');
+  pointer-events: none;
+}
+.menu-content {
+  width: 100%;
+  max-width: 560px;
+  display: grid;
+  gap: 32px;
+}
+.introduction {
+  display: grid;
+  gap: 16px;
+}
+h1 {
+  font: 400 clamp(58px, 5.2vw, 76px) / 1 var(--serif);
+}
+.lead {
+  max-width: 43ch;
+}
+.entry-choices {
+  display: grid;
+  gap: 24px;
+}
+.choice {
+  display: grid;
+  gap: 10px;
+}
+.choice a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 58px;
+  padding: 14px 20px;
+  text-align: center;
+  font-weight: 500;
+}
+.choice p {
+  font-size: 20px;
+  line-height: 1.4;
+}
+.primary {
+  background: var(--navy);
+  color: var(--paper);
+  box-shadow: 0 3px 8px #14234d16;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.primary:hover {
+  background: #263c67;
+  box-shadow: 0 5px 10px #14234d25;
+}
+.secondary {
+  background: #f2eada;
+  box-shadow: inset 0 0 0 1px #14234d35;
+  transition: background 0.2s;
+}
+.secondary:hover {
+  background: #dfd2b7;
+}
+.return {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 16px;
+  width: 100%;
+  margin-top: 4px;
+}
+.return:hover {
+  background: #e9dfca;
+}
+.save-status {
+  font-size: 20px;
+  line-height: 1.4;
+  color: var(--warm);
+}
+.save-status[hidden] {
+  display: none;
+}
+@media (max-width: 999px) {
+  .quiet {
+    height: 60px;
+    padding: 6px 24px;
+  }
+  .brand {
+    font-size: 28px;
+  }
+  .field-guide {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 120px minmax(0, 1fr);
+    min-height: calc(100svh - 60px);
+  }
+  .painting img {
+    object-position: center 44%;
+  }
+  .paper {
+    padding: 28px 24px 20px;
+    align-items: start;
+  }
+  .paper:before {
+    left: 0;
+    right: 0;
+    top: -23px;
+    bottom: auto;
+    width: 100%;
+    height: 25px;
+    background-image: url('../../../assets/living-painting/paper-edge-mobile.svg');
+  }
+  .menu-content {
+    gap: 28px;
+  }
+  .introduction {
+    gap: 12px;
+  }
+  h1 {
+    font-size: 50px;
+  }
+  .entry-choices {
+    gap: 22px;
+  }
+  .choice {
+    gap: 8px;
+  }
+  .choice a {
+    min-height: 58px;
+    padding: 12px 16px;
+  }
+  .return {
+    min-height: 48px;
+    margin-top: 0;
+  }
+}
+@media (max-width: 999px) and (max-height: 740px) {
+  .field-guide {
+    grid-template-rows: 80px auto;
+  }
+  .paper {
+    padding-top: 24px;
+  }
+  .menu-content {
+    gap: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@font-face {
+  font-family: Instrument Serif;
+  src: url('../../../assets/living-painting/serif-italic.woff2');
+  font-style: italic;
+  font-display: swap;
+}
+.secondary {
+  box-shadow: none;
+  border: 1px solid var(--navy);
+  background: #f2ead6;
+}
+
+.quiet {
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 76px;
+}
+@media (max-width: 999px) {
+  .quiet {
+    min-height: 60px;
+  }
+}

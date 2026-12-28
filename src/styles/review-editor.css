@@ -1,0 +1,101 @@
+:root:root body[data-app-view='workspace'] #app #workspace-panel {
+  &
+    :is(.review-card--rubric, .review-card--rationale)
+    :is(.design-page-heading, .design-page-fields) {
+    width: min(100%, 1500px) !important;
+    margin-inline: auto !important;
+  }
+  & .rubric-introduction {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-bottom: 12px;
+  }
+  & .rubric-introduction p {
+    flex: 1 1 320px;
+    margin: 0;
+  }
+  & .rubric-criterion-nav {
+    background: #e6eaf1;
+    padding: 6px 12px;
+    gap: 8px;
+    text-align: center;
+    margin-bottom: 0;
+  }
+  & .rubric-criterion-nav button,
+  & .rubric-introduction button,
+  & .review-inline-actions button,
+  & .review-comparison .reading-tabs button {
+    border: 1px solid #526581 !important;
+    padding: 8px 14px !important;
+    background: #fffcf5 !important;
+    border-radius: 6px !important;
+    text-decoration: none !important;
+    min-height: 44px;
+  }
+  & .rubric-criterion-nav button:disabled {
+    opacity: 0.55;
+  }
+  & .review-comparison .reading-tabs button[aria-current],
+  & .review-inline-actions button,
+  & .rubric-criterion-nav button:enabled:hover,
+  & .rubric-introduction button:hover {
+    background: #192f55 !important;
+    color: white !important;
+    -webkit-text-fill-color: white !important;
+  }
+  & .rubric-criterion-editor,
+  & .review-comparison > section {
+    background: url('../../assets/living-painting/paper-grain.svg'), #fffdf7;
+    padding: 16px clamp(14px, 1.6vw, 26px);
+  }
+  & .rubric-criterion-editor,
+  & .review-comparison {
+    gap: 24px;
+    align-items: stretch;
+  }
+  & .rubric-criterion-editor label,
+  & .rubric-rating > span {
+    font-weight: 650 !important;
+  }
+  & .rubric-criterion-editor :is(input, textarea) {
+    background: white !important;
+    border: 1px solid #526581 !important;
+    border-radius: 5px !important;
+    padding: 6px 10px !important;
+    font-weight: 400 !important;
+  }
+  & .rubric-criterion-details,
+  & .rubric-criterion-ratings {
+    gap: 10px;
+  }
+  & .review-comparison > section {
+    border-top: 3px solid #c48624;
+  }
+  & .review-comparison > section + section {
+    border-color: #7085a1;
+    background-color: #f1f4f8;
+  }
+  & .review-comparison h3 {
+    margin-bottom: 10px !important;
+    font-size: 28px !important;
+  }
+  & .review-comparison .reading-tabs {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 850px) {
+    & .review-comparison,
+    & .rubric-criterion-editor {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .rubric-criterion-nav {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    & .rubric-criterion-nav strong {
+      order: -1;
+      width: 100%;
+    }
+  }
+}

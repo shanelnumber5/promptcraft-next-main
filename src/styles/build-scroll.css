@@ -1,0 +1,95 @@
+/* One mounted Build section per page, with stationary fields and clear navigation. */
+:root:root body[data-app-view='workspace'] #app #workspace-panel .workspace-build-page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+  background: #f6f1e7 !important;
+  &::before {
+    display: none;
+  }
+  & > .design-page-heading {
+    background: #f6f1e7;
+  }
+  & > .build-page-fields {
+    grid-row: 2 !important;
+    display: block !important;
+    min-height: 0;
+    padding: 20px var(--editorial-gutter) !important;
+    background: #f6f1e7 !important;
+    container-type: size;
+    overflow-y: auto !important;
+    scrollbar-gutter: auto;
+  }
+  & .build-sheet {
+    display: block;
+    width: 100%;
+  }
+  & .build-section {
+    display: block;
+    position: relative;
+    width: 100%;
+    max-width: 1450px;
+    min-height: 0;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    filter: none;
+    background: transparent;
+  }
+  & .build-section::before,
+  & .build-section::after {
+    display: none;
+  }
+  & :is(.build-section, .build-intro)[hidden] {
+    display: none !important;
+  }
+  & .build-section > h3 {
+    margin: 0 0 24px;
+    font:
+      650 clamp(26px, 2vw, 32px) / 1.2 Fraunces,
+      Georgia,
+      serif !important;
+    color: #182b50;
+  }
+  & .build-section .workspace-writing {
+    min-height: 0;
+    flex: 1 1 0;
+  }
+  & .build-section .directions-editor {
+    min-height: 250px;
+    max-height: none;
+    overflow-y: auto !important;
+  }
+  & .build-intro {
+    height: 100%;
+    background: transparent !important;
+  }
+  & .build-intro > .explore-canvas {
+    height: 100% !important;
+  }
+  &:has([data-build-page='explore']) {
+    grid-template-rows: minmax(0, 1fr) auto !important;
+  }
+  &:has([data-build-page='explore']) > .design-page-heading {
+    display: none !important;
+  }
+  & > .build-page-fields[data-build-page='explore'] {
+    grid-row: 1 !important;
+    padding: 0 !important;
+  }
+}
+@media (max-width: 699px) {
+  :root:root
+    body[data-app-view='workspace']
+    #app
+    #workspace-panel
+    .workspace-build-page
+    > .build-page-fields {
+    padding: 12px 16px !important;
+  }
+  :root:root body[data-app-view='workspace'] #app #workspace-panel .build-section > h3 {
+    margin-bottom: 20px;
+    font-size: 26px !important;
+  }
+}

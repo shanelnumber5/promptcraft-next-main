@@ -10,6 +10,7 @@ const assert = require('node:assert/strict');
     renderRubricTable,
     rubricIssue,
     renderAssessmentSetup,
+    renderRubric,
     renderRubricEditor,
   } = await import('../../src/features/workspace/rubric.js');
   const { createProjectFile, parseProjectFile } = await import(
@@ -27,6 +28,12 @@ const assert = require('node:assert/strict');
     criteria: 'Use of evidence\nReasoning\nResponse to feedback',
   });
   let sent;
+  await assert.rejects(
+    generateRubric(state, {
+      fetchImpl: async () => new Response('Upstream unavailable', { status: 503 }),
+    }),
+    (error) => error.status === 503 && error.message === 'Request failed (HTTP 503).',
+  );
   const rows = await generateRubric(state, {
     fetchImpl: async (_, options) => {
       sent = JSON.parse(options.body);
@@ -82,10 +89,17 @@ const assert = require('node:assert/strict');
   assert(guideWithRubric.includes('How PromptCraft uses this:'));
   assert(guideWithRubric.includes('attach the imported rubric to your assignment'));
   state.creative.rubric.requested = true;
-  assert(guideWithRubric.includes('Download rubric for Canvas import (.csv)'));
+  assert(guideWithRubric.includes('Download rubric (.csv)'));
   const encoded = guideWithRubric.match(/href="data:text\/csv;charset=utf-8,([^"]+)"/)[1];
   assert.equal(decodeURIComponent(encoded), rubricCSV(rubricForState(state)));
-  assert(renderRubricEditor(rubricForState(state)).includes('Criterion 1 of'));
+  const editor = renderRubricEditor(rubricForState(state));
+  assert(editor.includes('Criterion 1 of'));
+  assert(editor.includes('Criterion name'));
+  assert(editor.includes('data-rubric-row="0"'));
+  assert(editor.includes('Next criterion'));
+  const rubricView = renderRubric(state);
+  assert(rubricView.includes('Customize criteria'));
+  assert(!rubricView.includes('Regenerate') && !rubricView.includes('rubric-stale'));
   assert(renderRubricTable(rubricForState(state)).includes('rubric-score'));
 
   assert(guideWithRubric.includes('<title>Staffing choices</title>'));
@@ -142,9 +156,9 @@ const assert = require('node:assert/strict');
   );
   rows[0].ratings[0] = '<script>bad</script>\nUse two details, explain relevance.';
   assert(!rubricDocument(state.creative.rubric).includes('<script>'));
-  assert(
-    renderRubricTable(state.creative.rubric, { editable: true }).includes('data-rubric-row="0"'),
-  );
+  assert(renderRubricEditor(state.creative.rubric).includes('data-rubric-row="0"'));
+  assert(!renderRubricEditor(state.creative.rubric).includes('<script>'));
+  assert(!renderRubricTable(state.creative.rubric).includes('<textarea'));
   assert.deepEqual(
     parseProjectFile(createProjectFile(state)).creative.rubric,
     state.creative.rubric,
@@ -176,51 +190,6 @@ const assert = require('node:assert/strict');
     /incomplete/,
   );
 
-  const { mountWorkspacePopup } = await import('../../src/features/workspace/popups.js');
-  const originalDocument = global.document;
-  let mounted,
-    closed = false,
-    opened = false,
-    cancel;
-  global.document = {
-    createElement: () => ({
-      setAttribute() {},
-      addEventListener(name, fn) {
-        if (name === 'cancel') cancel = fn;
-      },
-      showModal() {
-        opened = true;
-      },
-      querySelector() {
-        return { focus() {} };
-      },
-    }),
-  };
-  try {
-    const app = {
-      append(node) {
-        mounted = node;
-      },
-    };
-    mountWorkspacePopup(app, state, { popup: 'rubric' }, () => {
-      closed = true;
-    });
-    assert(opened, 'Rubric opens as a modal');
-    assert(mounted.innerHTML.includes('<table class="assignment-rubric">'));
-    assert(!mounted.innerHTML.includes('<textarea'), 'Rubric is readable before choosing edit');
-    assert(mounted.innerHTML.includes('Edit rubric'));
-    assert(mounted.innerHTML.includes('attach it to your assignment'));
-    cancel({ preventDefault() {} });
-    assert(closed, 'Escape closes popup');
-    mountWorkspacePopup(app, state, { popup: 'rubric', rubricPart: 'edit' }, () => {});
-    assert(mounted.innerHTML.includes('data-rubric-row="0"'));
-    assert(mounted.innerHTML.includes('Done editing'));
-    mountWorkspacePopup(app, state, { popup: 'rubric-choice' }, () => {});
-    assert(mounted.innerHTML.includes('create a rubric automatically'));
-    assert(mounted.innerHTML.includes('Continue without a rubric'));
-  } finally {
-    global.document = originalDocument;
-  }
   console.log(
     'PASS: rubric grounding, exact Canvas template columns, weights, CSV escaping, editable visual, guide inclusion, persistence and malformed responses. Mocked AI.',
   );

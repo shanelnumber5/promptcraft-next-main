@@ -36,6 +36,8 @@ module.exports = async ({
       if (scenes[index].answer) {
         await choose('[data-action=reveal-question]');
         await choose('input[value="' + scenes[index].answer + '"]');
+        await choose('[data-action=next]');
+        await choose('[data-action=next]');
       }
       if (index < scenes.length - 1) await choose('[data-action=next]');
     }
@@ -77,6 +79,7 @@ module.exports = async ({
       url: 'http://127.0.0.1:8783/?view=' + (scenarioMode ? 'scenario' : 'workspace'),
     });
     await waitFor('!!document.querySelector(".workspace-section-sidebar")');
+    if (device === 'desktop') await require('./asset-checks.cjs')(evaluate);
     const sidebar = await evaluate(
       '[...document.querySelectorAll(".workspace-section-sidebar button")].map(el=>el.dataset.designPage)',
     );
@@ -91,18 +94,18 @@ module.exports = async ({
     ]);
     assert(
       await evaluate(
-        `(()=>{const selected=document.querySelector('.workspace-tabs [aria-selected=true]');const secondary=document.querySelector('.workspace-section-sidebar [aria-current=page]');return getComputedStyle(selected).backgroundColor==='rgb(243, 191, 75)' && getComputedStyle(selected).textDecorationLine==='none' && getComputedStyle(secondary).backgroundColor==='rgb(243, 191, 75)' && !document.querySelector('details');})()`,
+        `(()=>{const selected=document.querySelector('.workspace-tabs [aria-selected=true]');const picker=document.querySelector('#workspace-section-picker');return getComputedStyle(selected).textDecorationLine.includes('underline') && getComputedStyle(selected).textDecorationColor==='rgb(217, 143, 6)' && picker.getBoundingClientRect().height>=44 && !document.querySelector('details');})()`,
       ),
-      'One dominant stage system, quiet section navigation, and no accordions',
+      'Underlined current stage and one visible section chooser',
     );
     await keyboardReach('.site-menu > [data-dropdown-toggle]');
     await key('Enter', 'Enter', 13);
-    await keyboardReach('.header-actions a[href="?view=home"]');
+    await keyboardReach('#site-menu-panel [data-action="open-references"]');
     assert(
       await evaluate(
-        `getComputedStyle(document.activeElement).outlineColor==='rgb(30, 45, 89)' && parseFloat(getComputedStyle(document.activeElement).outlineWidth)>=3`,
+        `getComputedStyle(document.activeElement).outlineColor==='rgb(246, 241, 231)' && parseFloat(getComputedStyle(document.activeElement).outlineWidth)>=3`,
       ),
-      'Quiet header controls retain visible keyboard focus',
+      'Help controls have a paper-colored focus ring on their navy background',
     );
     await key('Escape', 'Escape', 27);
     await keyboardReach('[data-workspace-panel=revision]');
@@ -134,6 +137,17 @@ module.exports = async ({
           `${label}: stable gold bar ${property} (${bars[0][property]} vs ${desktopFooter[property]})`,
         );
     };
+    await evaluate(`(() => {
+      window.buildInputs = [document.querySelector('#directions'), document.querySelector('#revision')];
+      document.querySelector('[data-design-page="start"]').click();
+    })()`);
+    await waitFor('document.querySelector("#workspace-section-picker").value === "start"');
+    await choose('[data-design-page="sharing"]');
+    await waitFor('document.querySelector("#workspace-section-picker").value === "sharing"');
+    assert(
+      await evaluate(`document.querySelector('.studio-next button').dataset.designPage === 'intentions' &&
+      document.querySelector('.studio-back button').dataset.designPage === 'ai-use'`),
+    );
     for (const page of sidebar) {
       await choose(`[data-design-page="${page}"]`);
       if (page === 'ai-use')
@@ -150,16 +164,16 @@ module.exports = async ({
           footer:footer.getBoundingClientRect().toJSON(),panel:panel.getBoundingClientRect().toJSON(),
           nav:[...document.querySelectorAll('.workspace-section-sidebar button')].map(el=>({size:parseFloat(getComputedStyle(el).fontSize),height:el.getBoundingClientRect().height})),
           current:document.querySelectorAll('.workspace-section-sidebar [aria-current="page"]').length,
-          fields:[...document.querySelectorAll('.build-page-fields input,.build-page-fields textarea,.build-page-fields select')].map(el=>({id:el.id||el.name,width:el.getBoundingClientRect().width}))};
+          fields:[...document.querySelectorAll('.build-section:not([hidden]) input,.build-section:not([hidden]) textarea,.build-section:not([hidden]) select')].map(el=>({id:el.id||el.name,width:el.getBoundingClientRect().width}))};
       })()`);
       assert(layout.width <= layout.viewport, `${device}/${page}: no document overflow`);
       assert.equal(layout.current, 1);
-      for (const item of width > 700 ? layout.nav : [])
+      for (const item of layout.nav.filter((item) => item.height > 0))
         assert(
           item.size >= 16 && item.height >= 44,
           `${device}/${page}: readable navigation and targets`,
         );
-      if (width <= 700) {
+      {
         assert.equal(
           await evaluate('document.getElementById("workspace-section-picker").value'),
           page,
@@ -187,6 +201,56 @@ module.exports = async ({
         `${device}/${page}: footer at panel bottom ${JSON.stringify({ footer: layout.footer, panel: layout.panel })}`,
       );
       await sameFooter(`${device}/build/${page}`);
+      if (page === 'draft' && width <= 700)
+        assert(
+          await evaluate(`(() => {
+        const editor = document.getElementById('revision').getBoundingClientRect();
+        const footer = document.querySelector('.workspace-action-bar').getBoundingClientRect();
+        return editor.top < footer.top - 44;
+      })()`),
+          'The draft starts visibly above the phone footer without scrolling past help text',
+        );
+      assert(
+        await evaluate(
+          `document.querySelector('.design-page-heading').contains(document.getElementById('workspace-section-picker'))`,
+        ),
+        'Section choice shares the Build heading',
+      );
+      if (width >= 1100) {
+        assert(
+          await evaluate(`(() => {
+          const heading = document.querySelector('.workspace-build-page > .design-page-heading').getBoundingClientRect();
+          const picker = document.getElementById('workspace-section-picker').getBoundingClientRect();
+          const fields = document.querySelector('.build-page-fields').getBoundingClientRect();
+          const footer = document.querySelector('.workspace-action-bar').getBoundingClientRect();
+          return heading.height <= 100 && picker.top >= heading.top && picker.bottom <= heading.bottom
+            && fields.height >= 0.6 * (footer.bottom - heading.top);
+        })()`),
+          `${device}/${page}: compact heading reserves most of the task for fields`,
+        );
+        if (page === 'subject')
+          assert(
+            await evaluate(`(() => {
+          const fields = document.querySelector('.build-page-fields');
+          const boxes = ['subject', 'learnerLevel', 'workTime', 'daysAvailable'].map(id => document.getElementById(id).getBoundingClientRect());
+          return boxes[1].left >= boxes[0].right && boxes[2].top > boxes[0].bottom
+            && boxes[3].bottom <= fields.getBoundingClientRect().bottom + 1;
+        })()`),
+            'All course fields fit without scrolling at a normal desktop size',
+          );
+        if (page === 'draft')
+          assert(
+            await evaluate(`(() => {
+          const fields = document.querySelector('.build-page-fields');
+          const draft = fields.querySelector('[data-build-section="draft"]');
+          const style = getComputedStyle(draft);
+          const editor = document.getElementById('revision').getBoundingClientRect();
+          const availableWidth = draft.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+          return editor.width >= availableWidth - 1 && editor.top < fields.getBoundingClientRect().bottom && editor.height >= 160;
+        })()`),
+            'The draft uses the available width and height without a second scrollbar',
+          );
+      }
       if (page === 'ai-use')
         assert(
           await evaluate(
@@ -208,18 +272,27 @@ module.exports = async ({
             : ['instructor-plan', 'open-questions'];
         assert(
           await evaluate(
-            `(()=>{const first=document.getElementById(${JSON.stringify(ids[0])}).getBoundingClientRect();const second=document.getElementById(${JSON.stringify(ids[1])}).getBoundingClientRect();return second.top>first.bottom&&Math.abs(first.width-second.width)<2;})()`,
+            `(()=>{const first=document.getElementById(${JSON.stringify(ids[0])}).getBoundingClientRect();const second=document.getElementById(${JSON.stringify(ids[1])}).getBoundingClientRect();return (innerWidth>700 ? second.left>=first.right+16 : second.top>first.bottom) && Math.abs(first.width-second.width)<2;})()`,
           ),
-          `${device}/${page}: full-width answers are stacked in order`,
+          `${device}/${page}: related answers use columns when space permits and stack on phones`,
         );
       }
       assert(
         await evaluate(
-          'getComputedStyle(document.getElementById("design-page-title")).fontFamily.startsWith("Georgia")',
+          'getComputedStyle(document.getElementById("design-page-title")).fontFamily.startsWith("Fraunces")',
         ),
-        `${device}/${page}: Georgia task headings`,
+        `${device}/${page}: Fraunces task headings`,
       );
       await accessibleScreen(`${device}/${page}`);
+      assert(
+        await evaluate(`(() => {
+        const fields = document.querySelector('.build-page-fields');
+        const section = fields.querySelector('[data-build-section="${page}"]');
+        return !section.hidden && document.querySelectorAll('[data-build-section]:not([hidden])').length === 1 &&
+          window.buildInputs.every(input => input.isConnected);
+      })()`),
+        device + '/' + page + ': navigation pages the mounted form',
+      );
       await shot(`layout-${device}-build-${page}`);
     }
     if (device === 'desktop') {
@@ -271,30 +344,24 @@ module.exports = async ({
       );
       await require('./editor-controls-checks.cjs')({ evaluate, choose, scenarioMode });
     }
-    await keyboardReach(
-      width <= 700
-        ? '#workspace-section-picker'
-        : '.workspace-section-sidebar [data-design-page="subject"]',
-    );
+    await keyboardReach('#workspace-section-picker');
     const focus = await evaluate(
       '(()=>{const style=getComputedStyle(document.activeElement);return {color:style.outlineColor,width:parseFloat(style.outlineWidth)};})()',
     );
     assert.equal(focus.color, 'rgb(30, 45, 89)');
     assert(focus.width >= 3);
-    if (width <= 700) {
+    {
       await key('Home', 'Home', 36);
       assert.equal(
         await evaluate('document.getElementById("workspace-section-picker").value'),
         'start',
         'Mobile section navigation works from the keyboard',
       );
-    } else await key('Enter', 'Enter', 13);
+    }
     await choose('[data-workspace-panel="reason"]');
     for (const page of ['rationale', 'reasoning', 'rubric', 'checks']) {
       await choose(`[data-review-page="${page}"]`);
-      await evaluate(
-        `document.querySelector('[data-action=close-workspace-popup]')?.click();document.querySelector('[data-guide-close]')?.click();`,
-      );
+      await evaluate(`document.querySelector('[data-guide-close]')?.click();`);
       assert(
         await evaluate('document.documentElement.scrollWidth<=innerWidth'),
         `${device}/${page}: no document overflow`,
@@ -322,7 +389,7 @@ module.exports = async ({
     await sameFooter(`${device}/options`);
     await shot(`layout-${device}-options`);
     console.log(
-      `${device} PASS: seven Build pages, four Review pages, Explore, keyboard focus, footer placement, rendered contrast. Mocked service only.`,
+      `${device} PASS: paged Build form, four Review pages, Explore, keyboard focus, footer placement, rendered contrast. Mocked service only.`,
     );
   }
   await require('./guide-download-checks.cjs')({

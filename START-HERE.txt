@@ -1,0 +1,19 @@
+PROMPTCRAFT | LIVING PAINTING + REFACTORED APPLICATION
+
+Extract this complete repository to a fresh folder.
+On Windows, double-click start-local.cmd and open http://127.0.0.1:3080/.
+With Node 22 or newer, npm start runs the same local server.
+
+The painting is the entrance. Scroll to a title and hover, tap, or focus it.
+Guided Scenario and Workshop travel through the circuit landscape.
+Workshop has two choices: Bring my activity and Find an idea first.
+Idea Lab and Course Guide connect to the cleaned application directly.
+
+This package uses the cleaned December 17 upload as its application base.
+It does not contain the prototype's old duplicate studio or forced simulated AI.
+Saved work remains browser-local. Use project backup/import when changing browsers,
+addresses, or devices. Existing project keys and file formats are unchanged.
+
+For offline checks, run npm ci followed by npm test (32 unit suites + server checks).
+Normal AI actions use the existing configured backend. No API key is in this package.
+See README.md and docs/living-painting-integration-20261217.md for details.

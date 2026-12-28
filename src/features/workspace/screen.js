@@ -1,5 +1,4 @@
 import { designRoute } from './routes.js';
-import { renderAssignmentDirections } from '../../shared/directions.js';
 import { renderPartner } from './partner-view.js';
 import { renderReview } from './review-view.js';
 import { renderUtility } from './views.js';
@@ -7,7 +6,7 @@ import { renderBuildPage } from './build-view.js';
 import { workspaceStages } from './config.js';
 import { escapeHTML as e } from '../../shared/html.js';
 import { renderStudioPage } from './page-frame.js';
-import { renderReadingPages } from '../../shared/reading-pages.js';
+import { renderReadingSections } from '../../shared/reading-sections.js';
 
 export function renderWorkspace(
   state,
@@ -28,18 +27,20 @@ export function renderWorkspace(
     body = renderStudioPage({
       title: workspacePreview(state, designPage).label,
       content: renderWorkspacePreview(state, designPage, ui),
-      back: '<button type="button" data-workspace-view="work">Back</button>',
+      next: '<button type="button" class="primary" data-workspace-view="work">Return to editing</button>',
       actionClass: 'workspace-view-back',
     });
-  if (!body && panel === 'babbage') body = renderPartner(state, ai, partnerPage, '', ui);
-  else if (!body && panel === 'reason') body = renderReview(state, ai, reviewPage, '', ui);
-  else if (!body) body = renderBuildPage(state, ai, designPage);
+  if (!body && panel === 'reason') body = renderReview(state, ai, reviewPage, ui);
+  else if (!body) {
+    const build = (intro) => renderBuildPage(state, ai, designPage, intro);
+    if (panel === 'babbage') body = renderPartner(state, ai, partnerPage, ui, build);
+    else if (!state.design.revision.trim() && !state.workspace.selectedDirection)
+      body = renderPartner(state, ai, 'work', ui, build);
+    else body = build();
+  }
   if (state.saveNotice)
     body = body.replaceAll('Saved in this browser.</span>', 'Not saved in this browser.</span>');
   return `<section class="workspace-shell workspace-shell--focused" aria-labelledby="setup-title"><div class="workspace-tabs" role="tablist" aria-label="${e(route.navigation)}">${tabs.map(([id, label], index) => `<button type="button" role="tab" id="workspace-tab-${id}" aria-controls="workspace-panel" aria-selected="${panel === id}" tabindex="${panel === id ? 0 : -1}" data-workspace-panel="${id}"><span class="studio-stage-number">${index + 1}</span>${label}</button>`).join('')}</div><header class="workspace-heading"><h1 id="setup-title" tabindex="-1">${e(route.heading)}</h1></header><div class="workspace-messages"><p class="design-notice" role="status" aria-live="polite"></p><p class="save-notice" role="status" aria-live="polite">${e(state.saveNotice)}</p></div><div id="workspace-panel" role="tabpanel" aria-labelledby="workspace-tab-${panel}">${body}</div><p class="workspace-privacy">Saved in this browser.</p></section>`;
-}
-export function renderDraftPreview(text, empty = 'Write directions to see them here.') {
-  return text.trim() ? renderAssignmentDirections(text) : `<p>${e(empty)}</p>`;
 }
 export function workspacePreview(state, designPage) {
   const starting =
@@ -72,10 +73,20 @@ export function renderWorkspacePreview(state, designPage, ui = {}) {
     ['Creative direction', state.workspace.creativeCore],
     ['Instructor interaction', state.workspace.instructorPlan],
   ];
-  return `<div class="workspace-draft-overview"><aside class="workspace-draft-context" aria-label="Design context"><h3>Design context</h3><p>These details guide Babbage. They are separate from the student-facing directions.</p><dl>${context
-    .filter(([, text]) => text?.trim())
-    .map(([label, text]) => `<div><dt>${e(label)}</dt><dd>${e(text)}</dd></div>`)
-    .join(
-      '',
-    )}</dl></aside><section class="workspace-draft-document" aria-label="${e(model.label)}"><h3>Activity directions</h3><div class="workspace-reading-preview" data-live-preview>${renderReadingPages(model.text || 'No working draft yet. Return to Build to develop your activity.', { label: 'Activity directions' })}</div></section></div>`;
+  const entries = context.filter(([, text]) => text?.trim());
+  const contextPage = Math.max(
+    0,
+    Math.min(Number(ui.previewContextPage) || 0, Math.ceil(entries.length / 3) - 1),
+  );
+  const showingContext = ui.previewPart === 'context';
+  return `<nav class="preview-parts" aria-label="Preview content"><button type="button" data-preview-part="draft"${!showingContext ? ' aria-current="page"' : ''}>Activity directions</button><button type="button" data-preview-part="context"${showingContext ? ' aria-current="page"' : ''}>Design context</button></nav><div class="workspace-draft-overview">${
+    showingContext
+      ? `<section class="workspace-draft-context" aria-label="Design context"><p>Background for Babbage. These details are not part of the student directions.</p><dl>${entries
+          .slice(contextPage * 3, contextPage * 3 + 3)
+          .map(([label, text]) => `<div><dt>${e(label)}</dt><dd>${e(text)}</dd></div>`)
+          .join(
+            '',
+          )}</dl>${entries.length > 3 ? `<nav class="workspace-reading-nav" aria-label="Context pages"><button type="button" data-preview-context="${contextPage - 1}"${contextPage === 0 ? ' disabled' : ''}>Previous</button><span>${contextPage + 1} of ${Math.ceil(entries.length / 3)}</span><button type="button" data-preview-context="${contextPage + 1}"${(contextPage + 1) * 3 >= entries.length ? ' disabled' : ''}>Next details</button></nav>` : ''}</section>`
+      : `<section class="workspace-draft-document" aria-label="${e(model.label)}"><div class="workspace-reading-preview" data-live-preview>${model.text.trim() ? renderReadingSections(model.text, ui.previewDraftPage, 'previewDraftPage', { label: 'Activity sections', limit: 60 }) : '<p>No working draft yet. Return to Build to write your activity.</p>'}</div></section>`
+  }</div>`;
 }

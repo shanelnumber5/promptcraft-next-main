@@ -11,7 +11,11 @@ function walk(file) {
   for (const m of text.matchAll(/(?:from\s*|import\s*\(?\s*)['"]([^'"]+)['"]/g))
     if (m[1].startsWith('.')) walk(resolveSourceReference(file, m[1]));
 }
-walk(path.join(root, 'src/app/entry.js'));
+for (const entry of ['index.html', 'studio.html', 'workshop.html', 'scenario-menu.html']) {
+  const html = fs.readFileSync(path.join(root, entry), 'utf8');
+  for (const match of html.matchAll(/<script[^>]+src="([^"]+)"/g))
+    walk(path.join(root, match[1].split(/[?#]/)[0]));
+}
 for (const file of files(path.join(root, 'src')).filter((p) => p.endsWith('.js')))
   assert(reached.has(file), `Unreachable app module: ${path.relative(root, file)}`);
 const styles = new Set();

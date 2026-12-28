@@ -3,6 +3,7 @@ import {
   babbageFeedbackPages,
   renderBabbagePresence,
   renderBabbageMessage,
+  parseBabbageFeedback,
 } from '../../shared/babbage-feedback.js';
 import { clarificationLimitReached, renderClarificationPause } from '../design/turn-state.js';
 import { renderWorkspaceDisclosure } from './disclosure.js';
@@ -13,10 +14,9 @@ import { renderQuestion } from '../design/conversation-view.js';
 import { renderLoading } from '../design/loading.js';
 import { renderDesignRationale } from '../../shared/design-evidence.js';
 import { escapeHTML as e } from '../../shared/html.js';
-import { renderDraftComparison } from './draft-comparison.js';
-import { renderReadingPages } from '../../shared/reading-pages.js';
+import { renderReadingSections } from '../../shared/reading-sections.js';
 
-export function renderPartner(state, ai, page, preview, ui = {}) {
+export function renderPartner(state, ai, page, ui = {}, withBuild) {
   const conversation = state.babbage;
   const dev = conversation.mode === 'dev';
   const available = dev || ai.configured === true;
@@ -32,7 +32,6 @@ export function renderPartner(state, ai, page, preview, ui = {}) {
     !state.workspace.selectedDirection &&
     !state.design.revision.trim();
   const utilityPage = page === 'history' || page === 'options';
-  if (ai.suggestion && !ai.pending && !utilityPage && page !== 'rationale') return renderDraftComparison(state, ai.suggestion);
   let content,
     actions = '',
     welcome = false;
@@ -42,7 +41,7 @@ export function renderPartner(state, ai, page, preview, ui = {}) {
       Math.min(ui.historyIndex ?? conversation.history.length - 1, conversation.history.length - 1),
     );
     const turn = conversation.history[index];
-    content = `<h3>Earlier conversation</h3>${turn ? `<p>${turn.role === 'assistant' ? 'Babbage' : 'Your answers'}</p>${renderBabbageMessage(turn.display || turn.content)}<nav class="workspace-reading-nav"><button type="button" data-history-index="${index - 1}"${index === 0 ? ' disabled' : ''}>Earlier message</button><span>${index + 1} / ${conversation.history.length}</span><button type="button" data-history-index="${index + 1}"${index === conversation.history.length - 1 ? ' disabled' : ''}>Later message</button></nav>` : '<p>No earlier messages yet.</p>'}`;
+    content = `<p class="view-purpose">Revisit your exchange. Return to Explore when you are ready to continue.</p>${turn ? `<section class="conversation-message"><h3>${turn.role === 'assistant' ? 'Babbage' : 'Your answers'}</h3>${renderReadingSections(parseBabbageFeedback(turn.display || turn.content).message, ui.historyMessagePage, 'historyMessagePage', { limit: 60 })}</section><nav class="workspace-reading-nav" aria-label="Conversation messages"><button type="button" data-history-index="${index - 1}"${index === 0 ? ' disabled' : ''}>Earlier message</button><span>Message ${index + 1} of ${conversation.history.length}</span><button type="button" data-history-index="${index + 1}"${index === conversation.history.length - 1 ? ' disabled' : ''}>Later message</button></nav>` : '<p>No earlier messages yet.</p>'}`;
     actions = '';
   } else if (page === 'options') {
     content = `<h3>Connection status</h3><p>${offline ? 'The connection is currently unavailable.' : dev ? 'Creative sketches require a live connection.' : ai.configured === true ? 'Babbage is connected.' : 'Checking the connection…'}</p>`;
@@ -51,7 +50,7 @@ export function renderPartner(state, ai, page, preview, ui = {}) {
     content = `<h3>Why this design?</h3>${renderReading(ai.suggestion.reason, renderDesignRationale)}`;
     actions = '<button type="button" data-partner-page="work">Back to the suggestion</button>';
   } else if (page === 'ideas') {
-    content = renderPossibilities(state, ai, '', false);
+    content = renderPossibilities(state, ai, '', false, ui.possibilityIndex);
     actions = renderPossibilityActions(
       state,
       ai,
@@ -60,9 +59,10 @@ export function renderPartner(state, ai, page, preview, ui = {}) {
   } else if (ai.pending) {
     content = renderLoading(ai, dev);
   } else if (ai.suggestion) {
-    content = `${renderBabbageCameo(state, conversation.history.findLast((turn) => turn.role === 'assistant')?.display)}<h3>Babbage’s suggested draft</h3><p>Compare this suggestion with your activity. Select Use this draft to put it in Build, or keep your current draft.</p><div class="partner-suggestion" data-suggestion-preview>${renderReading(ai.suggestion.revision)}</div>`;
+    const original = ui.draftSource === 'original';
+    content = `<p class="view-purpose">Read the suggestion, then use it or keep your current draft.</p><nav class="preview-parts" aria-label="Compare drafts"><button type="button" data-draft-source="suggestion"${!original ? ' aria-current="page"' : ''}>Babbage’s draft</button><button type="button" data-draft-source="original"${original ? ' aria-current="page"' : ''}>Your draft</button></nav><div class="draft-comparison"><section aria-label="${original ? 'Your draft' : 'Babbage draft'}"><div data-suggestion-preview>${renderReadingSections(original ? state.design.revision || state.teacher.directions : ai.suggestion.revision, original ? ui.yourDraftPage : ui.suggestionPage, original ? 'yourDraftPage' : 'suggestionPage', { label: 'Draft sections', limit: 60 })}</div></section></div>`;
     actions =
-      '<button type="button" class="primary" data-action="apply-ai">Use this draft</button><button type="button" data-action="dismiss-ai">Keep my draft</button><button type="button" data-partner-page="rationale">Design reasoning</button>';
+      '<button type="button" class="primary" data-action="apply-ai">Use this draft</button><button type="button" data-action="dismiss-ai">Keep mine</button>';
   } else if (offline) {
     content =
       '<h3>You can keep designing.</h3><p>Babbage is unavailable right now. Continue with your idea in Build, or try the connection again.</p>';
@@ -88,10 +88,10 @@ export function renderPartner(state, ai, page, preview, ui = {}) {
     content = questions.replace(/<div class="question-actions">[\s\S]*?<\/div>/, '');
     actions = (questionActions?.[1] || '') + '';
   } else if (state.workspace.selectedDirection) {
-    content = `<section class="explore-chosen-idea"><p class="eyebrow">Your chosen idea</p><h3>${e(state.workspace.selectedDirection.title)}</h3>${renderReadingPages(state.workspace.creativeCore || state.workspace.selectedDirection.core, { label: 'Chosen idea', limit: typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches ? 240 : 650 })}</section>`;
+    content = `<div class="chosen-idea-layout"><section><h3>Build on your chosen idea</h3><p>Work through your design with Babbage, then decide which changes support your learning goal.</p><div data-chosen-idea-actions></div></section><section aria-label="Your chosen idea"><h3 class="chosen-idea-title">${e(state.workspace.selectedDirection.title)}</h3><p>${e(state.workspace.selectedDirection.description || state.workspace.creativeCore || state.workspace.selectedDirection.core)}</p></section></div>`;
     actions = `<button type="button" class="primary" data-action="consult-babbage"${available ? '' : ' disabled'}>Consult Babbage</button><button type="button" data-partner-page="ideas">Other ideas</button>`;
   } else if ((conversation.ready || hasIdeas) && !dev) {
-    content = renderPossibilities(state, ai, '', false);
+    content = renderPossibilities(state, ai, '', false, ui.possibilityIndex);
     actions = renderPossibilityActions(
       state,
       ai,
@@ -146,7 +146,7 @@ export function renderPartner(state, ai, page, preview, ui = {}) {
     const pages = babbageFeedbackPages(feedbackMessage);
     const index = Math.max(0, Math.min(ui.feedbackPage || 0, pages.length - 1));
     if (!ui.clarifyNow) {
-      feedback = `<section class="babbage-feedback" aria-labelledby="babbage-notes-title"><h3 id="babbage-notes-title">Babbage’s notes</h3>${pages.length > 1 ? `<p class="feedback-page-count">Part ${index + 1} of ${pages.length}</p>` : ''}${renderReadingPages(pages[index], { label: 'Babbage notes', render: renderBabbageMessage })}</section>`;
+      feedback = `<section class="babbage-feedback" aria-label="Babbage feedback"><h3>Babbage’s notes</h3>${pages.length > 1 ? `<p class="feedback-page-count">Part ${index + 1} of ${pages.length}</p>` : ''}${renderBabbageMessage(pages[index])}</section>`;
       content = '';
       actions = `${index ? `<button type="button" data-feedback-page="${index - 1}">Previous notes</button>` : ''}${index < pages.length - 1 ? `<button type="button" class="primary" data-feedback-page="${index + 1}">Next notes</button>` : '<button type="button" class="primary" data-clarify-now>Continue to question</button>'}`;
     } else {
@@ -158,46 +158,80 @@ export function renderPartner(state, ai, page, preview, ui = {}) {
       actions +=
         '<button type="button" data-workspace-panel="reason">Review current draft</button>';
   }
+  const inlineActions = Boolean(state.workspace.selectedDirection || feedbackMessage || offline);
+  if (inlineActions && !ai.pending) {
+    const inline = `<div class="partner-inline-actions">${actions}</div>${renderWorkspaceDisclosure(state)}`;
+    if (content.includes('data-chosen-idea-actions'))
+      content = content.replace('<div data-chosen-idea-actions></div>', inline);
+    else content += inline;
+    actions = '';
+  }
   // These controls are authored interface markup, separate from the scenario's prose.
   const primary =
     actions.match(/<button\b[^>]*class="[^"]*\bprimary\b[^"]*"[^>]*>[\s\S]*?<\/button>/)?.[0] || '';
-  const previous =
-    actions.match(/<button\b[^>]*data-partner-page="work"[^>]*>Back[^<]*<\/button>/)?.[0] || '';
+  const previous = ai.suggestion
+    ? '<button type="button" data-action="dismiss-ai">Keep mine</button>'
+    : actions.match(/<button\b[^>]*data-partner-page="work"[^>]*>Back[^<]*<\/button>/)?.[0] || '';
   actions = actions.replace(primary, '').replace(previous, '');
   const next =
-    primary ||
-    '<button type="button" class="primary" data-workspace-panel="revision">Continue</button>';
-  const notesBack = feedback ? actions.match(/<button\b[^>]*data-feedback-page="[^"]+"[^>]*>[\s\S]*?<\/button>/)?.[0] || '' : '';
-  actions = actions.replace(notesBack, '');
-  const inlineAction = `<div class="studio-content-actions">${notesBack}${next}${!ai.pending ? '<span class="workspace-save-status">Saved in this browser.</span>' : ''}</div>`;
-  const chosen = state.workspace.selectedDirection && !feedback && !utilityPage && !welcome && !ai.pending && !conversation.questions.length;
-  const body = chosen
-    ? `<div class="explore-feature"><div class="explore-intro"><p>Build on the idea you chose. Keep the parts that serve your learning goal.</p>${renderWorkspaceDisclosure(state, { compact: true })}</div><div>${content}${inlineAction}</div></div>`
-    : `${welcome || feedback ? '' : renderWorkspaceDisclosure(state)}${renderBabbageCameo(state, status)}${status ? `<p class="ai-status" role="status" aria-live="polite">${e(status)}</p>` : ''}${feedback}${content}${inlineAction}`;
+    ai.pending ||
+    utilityPage ||
+    page === 'ideas' ||
+    (hasIdeas &&
+      !state.workspace.selectedDirection &&
+      !ai.suggestion &&
+      !conversation.questions.length &&
+      !feedbackMessage)
+      ? ''
+      : primary ||
+        '<button type="button" class="primary" data-workspace-panel="revision">Next: Build your activity</button>';
+  if (welcome && !inlineActions && withBuild) {
+    const intro = `<section class="painted-page partner-card--welcome build-intro" aria-labelledby="ai-title">
+      <div class="explore-canvas"><div class="explore-note">
+        <div class="explore-copy"><h2 id="ai-title" tabindex="-1">What could your activity become?</h2>${content}</div>
+        <div class="explore-start">${next}</div>
+      </div></div>
+    </section>`;
+    return withBuild(intro);
+  }
+  if (withBuild && state.designPanel === 'revision') return withBuild();
   return `<div class="workspace-design workspace-design--focused partner-layout partner-layout--focused${utilityPage ? ' partner-layout--utility' : ''}">${renderStudioPage(
     {
-      title: welcome
-        ? 'What could your activity become?'
-        : page === 'options'
-          ? 'Babbage connection'
-          : ui.task === 'draft'
-            ? 'Develop your activity with Babbage'
-            : 'Explore with Babbage',
+      title: ai.suggestion
+        ? 'Choose your draft'
+        : page === 'history'
+          ? 'Conversation with Babbage'
+          : page === 'ideas'
+            ? 'Choose an idea'
+            : ai.pending
+              ? 'Preparing your ideas'
+              : welcome
+                ? 'What could your activity become?'
+                : page === 'options'
+                  ? 'Babbage connection'
+                  : ui.task === 'draft'
+                    ? 'Develop your activity with Babbage'
+                    : 'Explore with Babbage',
       titleId: 'ai-title',
       titleClass: 'workspace-build-title',
-      className: `workspace-context partner-card ai-panel${welcome || offline ? ' partner-card--welcome' : ''}`,
+      className: `workspace-context partner-card ai-panel${welcome || offline ? ' partner-card--welcome' : ''}${ai.suggestion ? ' partner-card--comparison' : feedbackMessage ? ' partner-card--notes' : state.workspace.selectedDirection ? ' partner-card--chosen' : ''}`,
       headingClass: 'partner-heading ai-panel-heading',
+      paintedPage: welcome && !inlineActions,
       headingExtra:
-        (welcome || offline ? '<figure class="studio-welcome-engine" aria-hidden="true"><img src="assets/people/babbage-engine-repaired.webp" alt=""></figure>' : renderBabbagePresence()) +
+        (welcome && !inlineActions
+          ? ''
+          : welcome || offline
+            ? '<figure class="studio-welcome-engine" aria-hidden="true"><svg viewBox="0 0 480 430"><image href="assets/people/babbage-engine-repaired.webp" x="8" y="-110" width="464" height="657"/></svg></figure>'
+            : renderBabbagePresence()) +
         (dev ? '<p class="partner-mode">Sample simulation · no AI call</p>' : ''),
-      content: body,
+      content: `${renderBabbageCameo(state, status)}<p class="ai-status" role="status" aria-live="polite">${e(status)}</p>${feedback}${content}${welcome || inlineActions || ai.pending ? '' : renderWorkspaceDisclosure(state)}`,
       bodyClass: 'partner-content',
       actions,
-      next: '',
+      next: inlineActions ? '' : next,
       back: previous,
       step: 'Explore · Stage 1 of 3',
       actionClass: 'partner-actions',
-      saveStatus: false,
+      saveStatus: !ai.pending,
     },
   )}</div>`;
 }

@@ -6,7 +6,6 @@ body[data-app-view] {
   background: #fff;
   color: #1e2d59;
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 16px;
   line-height: 1.5;
 }
 body[data-app-view]:not([data-app-view='']) {
@@ -20,10 +19,6 @@ body[data-app-view] .app-footer {
 }
 body[data-app-view='home'] .app-footer {
   background: #15213f !important;
-}
-body[data-app-view] .campus-signature {
-  border-radius: 0 !important;
-  box-shadow: none;
 }
 body[data-app-view] :is(.lab-phases li, .assessment-level-grid article) {
   background: transparent !important;
@@ -45,13 +40,11 @@ body[data-app-view] .maya-dialog :is(.maya-body, .maya-scene-nav) {
 }
 body[data-app-view] #app .focused-scene .smartboard .flow-number {
   background: transparent !important;
-  color: #1e2d59 !important;
   -webkit-text-fill-color: currentColor !important;
 }
 body[data-app-view] #app .focused-scene .smartboard .board-heading {
   background: transparent !important;
   color: #1e2d59;
-  padding: 0;
 }
 body[data-app-view] .focused-scene :is(.dialogue, .scene-actions) {
   background: #f3bf4b !important;
@@ -114,13 +107,11 @@ body[data-app-view] #app .focused-scene .smartboard {
 }
 body[data-app-view] #app .focused-scene .smartboard .board-screen {
   border: 0 !important;
-  border-radius: 0;
 }
 body[data-app-view] #app .focused-scene .smartboard .board-heading h2 {
   background: transparent !important;
   color: #1e2d59 !important;
   border-radius: 0 !important;
-  text-align: left;
   padding: 0;
 }
 body[data-app-view] #app .focused-scene .smartboard .choices .choice {
@@ -185,11 +176,8 @@ body[data-app-view]
   box-shadow: none !important;
 }
 body[data-app-view]:not([data-app-view='']) > header.app-header {
-  min-height: 64px;
   padding: 8px var(--editorial-gutter);
-  border: 0;
   background: #fff !important;
-  box-shadow: none;
 }
 body[data-app-view='home']:not([data-app-view='']) > header.app-header {
   background: #1e2d59 !important;
@@ -206,7 +194,7 @@ body[data-app-view]:not([data-app-view='']) > header.app-header .brand strong {
   font-size: 24px;
 }
 body[data-app-view]:not([data-app-view='']) > header.app-header .brand small {
-  font-size: 16px;
+  font-size: 18px;
 }
 body[data-app-view]:not([data-app-view='']) > header.app-header .brand > img {
   width: 40px;
@@ -221,7 +209,7 @@ body[data-app-view] > .app-footer {
   gap: 24px 48px;
   align-items: center;
   font:
-    400 16px/1.5 Arial,
+    400 18px/1.5 Arial,
     Helvetica,
     sans-serif;
 }
@@ -296,7 +284,7 @@ body[data-app-view] .info-sidebar button {
   border: 0 !important;
   border-radius: 0;
   padding: 12px 0;
-  font-size: 16px;
+  font-size: 18px;
 }
 body[data-app-view] .info-sidebar button[aria-current] {
   font-weight: 700;
@@ -373,8 +361,7 @@ body[data-app-view]
   outline: 3px solid white !important;
   outline-offset: -3px;
 }
-body[data-app-view] .dropdown > button[data-dropdown-toggle],
-body[data-app-view] #app #workspace-panel .studio-secondary-actions .dropdown > button {
+body[data-app-view] .dropdown > button[data-dropdown-toggle] {
   border: 0 !important;
   border-radius: 0;
   background: transparent !important;
@@ -404,13 +391,10 @@ body[data-app-view='workspace'] #app .workspace-shell {
   background: #fff;
 }
 body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs {
-  background: #fff;
   border: 0;
-  padding: 0 var(--editorial-gutter);
   gap: 24px;
 }
 body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs button {
-  justify-content: flex-start;
   background: transparent;
   color: #1e2d59;
   border: 0;
@@ -420,12 +404,10 @@ body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs button {
 body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs button[aria-selected='true'] {
   background: transparent;
   color: #1e2d59;
-  font-weight: 700;
   text-decoration: none;
-  text-underline-offset: 8px;
 }
 body[data-app-view='workspace'] #app .studio-stage-number {
-  font-size: 16px;
+  font-size: 18px;
 }
 body[data-app-view='workspace'] #app #workspace-panel .workspace-section-frame {
   border: 0;
@@ -443,7 +425,6 @@ body[data-app-view='workspace'] #app #workspace-panel .workspace-section-sidebar
 body[data-app-view='workspace'] #app #workspace-panel .workspace-section-sidebar button {
   background: transparent;
   border: 0;
-  padding: 10px 0;
 }
 body[data-app-view='workspace']
   #app
@@ -452,7 +433,6 @@ body[data-app-view='workspace']
   button[aria-current='page'] {
   border: 0;
   text-decoration: none;
-  text-underline-offset: 6px;
 }
 body[data-app-view='workspace'] #app #workspace-panel .workspace-page {
   background: #fff;
@@ -475,23 +455,7 @@ body[data-app-view='workspace'] #app #workspace-panel .design-page-fields {
   padding: 8px var(--editorial-gutter) 24px 24px;
   background: #fff;
 }
-body[data-app-view='workspace'] #app #workspace-panel .workspace-action-bar {
-  border: 0;
-  border-radius: 0;
-  background: #fff;
-}
-body[data-app-view='workspace']
-  #app
-  #workspace-panel
-  :is(.studio-secondary-actions, .studio-navigation) {
-  background: #fff;
-  border: 0;
-  padding-inline: 24px var(--editorial-gutter);
-}
-body[data-app-view='workspace'] #app #workspace-panel .studio-navigation {
-  min-height: 64px;
-  padding-block: 8px;
-}
+
 body[data-app-view='workspace'] #app #workspace-panel .workspace-page button:not(.primary) {
   border: 0 !important;
   border-radius: 0;
@@ -645,7 +609,7 @@ body[data-app-view] .focused-scene .scene-actions button.primary {
   box-shadow: none;
 }
 
-/* Idea and guide indexes are lists, not a grid of cards. */
+/* Idea indexes keep an unboxed reading surface. */
 body[data-app-view='lab'] #app {
   max-width: none;
   padding: 24px var(--editorial-gutter);
@@ -666,24 +630,6 @@ body[data-app-view='lab'] .lab-browser > .lab-heading {
 }
 body[data-app-view='lab'] :is(.lab-menu-layout, .lab-detail, .lab-footer) {
   padding-inline: var(--editorial-gutter);
-}
-body[data-app-view='lab'] .lab-grid {
-  display: block;
-}
-body[data-app-view='lab'] .lab-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 32px;
-  margin: 0;
-  padding: 32px 0;
-  border: 0;
-  border-radius: 0;
-  background: #fff;
-  box-shadow: none;
-}
-body[data-app-view='lab'] .lab-card h2 {
-  font-size: clamp(28px, 3.5vw, 48px);
 }
 body[data-app-view='lab'] .lab-sidebar {
   background: transparent;
@@ -721,30 +667,6 @@ body[data-app-view='lab'] .lab-context {
   border: 0;
   border-radius: 0;
 }
-body[data-app-view='guide'] :is(.guide-library, .guide-entry, .guide-library-intro) {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-body[data-app-view='guide'] .guide-entry {
-  padding: 32px 0;
-}
-body[data-app-view='guide'] .guide-entry h3 {
-  font-size: clamp(28px, 3.5vw, 48px);
-}
-body[data-app-view='guide'] .guide-entry-status {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-  color: #1e2d59;
-}
-body[data-app-view='guide']
-  :is(.guide-library-intro, .guide-list, .guide-empty, .guide-library-note) {
-  padding-inline: var(--editorial-gutter);
-}
-
 body[data-app-view] dialog {
   border: 0;
   border-radius: 0;
@@ -768,7 +690,6 @@ body[data-app-view] ::selection {
   }
   body[data-app-view='workspace'] #app .workspace-shell .workspace-tabs {
     padding: 0 24px;
-    gap: 12px;
   }
   body[data-app-view='workspace'] #app #workspace-panel .design-page-heading,
   body[data-app-view='workspace'] #app #workspace-panel .partner-heading {
@@ -777,12 +698,7 @@ body[data-app-view] ::selection {
   body[data-app-view='workspace'] #app #workspace-panel .design-page-fields {
     padding: 8px 24px 24px;
   }
-  body[data-app-view='workspace']
-    #app
-    #workspace-panel
-    :is(.studio-secondary-actions, .studio-navigation) {
-    padding-inline: 24px;
-  }
+
   body[data-app-view='lab'] .lab-card {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
@@ -859,37 +775,23 @@ body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel {
   height: 100%;
   grid-template-columns: minmax(0, 1.5fr) minmax(180px, 1fr);
   align-items: end;
-  gap: 32px;
 }
 body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel .cast {
-  grid-column: 2;
-  grid-row: 1;
-  width: 100%;
   height: 100%;
   min-height: 0;
   max-height: none;
-  overflow: hidden;
 }
 body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel .character {
-  position: relative;
   inset: auto;
   height: 100%;
-  width: 100%;
 }
 body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel .character img {
-  position: absolute;
   inset: auto 0 0;
-  width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
   max-width: none;
-  transform: none;
   filter: none;
 }
 body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel > .speech-bubble {
-  grid-column: 1;
-  grid-row: 1;
   background: transparent;
   color: #fff;
   max-width: none;
@@ -922,7 +824,6 @@ body[data-app-view] #app .focused-scene .dialogue {
 }
 body[data-app-view] #app .focused-scene .scene-actions {
   padding-inline: 0;
-  width: 100%;
   order: 0;
 }
 body[data-app-view] #app .focused-scene .scene-actions :is(button, button.primary) {
@@ -1017,10 +918,8 @@ body[data-app-view]
   color: #fff;
   background: transparent;
   border: 0;
-  padding: 0;
   margin: 0 0 24px;
   font-size: clamp(18px, 2vw, 28px);
-  line-height: 1.5;
 }
 @media (max-width: 700px) {
   body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel {
@@ -1123,11 +1022,7 @@ body[data-app-view] dialog.maya-dialog {
   border-radius: 0;
   box-shadow: none;
 }
-body[data-app-view] dialog.guide-preview {
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
+
 body[data-app-view] dialog.maya-dialog .maya-stage {
   background: #1e2d59;
 }
@@ -1164,6 +1059,25 @@ body[data-app-view] #app .focused-scene .scene-actions {
   margin: 0;
   box-shadow: none;
 }
+/* A gold menu remains visibly distinct against the navy introduction and story. */
+body[data-app-view]:is([data-app-view='home'], :has(.focused-scene)) #site-menu-panel {
+  background: #f3bf4b !important;
+  color: #1e2d59;
+}
+body[data-app-view]:is([data-app-view='home'], :has(.focused-scene))
+  #site-menu-panel
+  :is(a, button),
+body[data-app-view]:is([data-app-view='home'], :has(.focused-scene))
+  #site-menu-panel
+  a[aria-current='page'] {
+  color: #1e2d59 !important;
+}
+body[data-app-view]:is([data-app-view='home'], :has(.focused-scene))
+  #site-menu-panel
+  :is(a, button):focus-visible {
+  outline-color: #1e2d59 !important;
+}
+
 /* Wide screens must grow their outer page, rather than just enlarging its type. */
 body[data-app-view] #app > :is(.entry-shell, .lab-browser, .workspace-shell) {
   width: 100%;
@@ -1172,7 +1086,7 @@ body[data-app-view] #app > :is(.entry-shell, .lab-browser, .workspace-shell) {
 }
 body[data-app-view] #app :is(h1, h2, h3, h4),
 body[data-app-view]
-  :is(.public-navigation, #site-menu-panel, .workspace-tabs, .workspace-section-sidebar)
+  :is(#site-menu-panel, .workspace-tabs, .workspace-section-sidebar)
   :is(a, button) {
   overflow-wrap: normal;
   word-break: normal;
@@ -1210,18 +1124,6 @@ body[data-app-view][data-info-reader] #entry-title:focus:not(:focus-visible) {
 body[data-app-view][data-info-reader] #entry-title {
   outline: none;
 }
-body[data-app-view='guide'] #app :is(.guide-library-intro, .guide-empty, .guide-library-note) {
-  padding-inline: var(--editorial-gutter);
-  margin-inline: 0;
-  width: 100%;
-  max-width: none;
-  box-sizing: border-box;
-}
-body[data-app-view='guide'] #app .guide-entry {
-  background: transparent !important;
-  margin-inline: 0;
-  padding-inline: 0;
-}
 body[data-app-view='lab'] #app .lab-browser {
   height: auto;
   min-height: 0;
@@ -1243,16 +1145,6 @@ body[data-app-view]:has(.focused-scene) {
 }
 body[data-app-view]:has(.focused-scene) #app {
   background: #1e2d59;
-}
-body[data-app-view='guide'] #app .guide-library {
-  display: block;
-  height: auto;
-  min-height: 0;
-  padding: 0;
-}
-body[data-app-view='guide'] #app :is(.guide-library-intro, .guide-empty, .guide-library-note) {
-  padding-block: 24px;
-  border: 0;
 }
 body[data-app-view]:has(.focused-scene) #app > .focused-scene {
   min-height: calc(100svh - 64px);

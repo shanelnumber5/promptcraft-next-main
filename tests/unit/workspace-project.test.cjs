@@ -125,11 +125,7 @@ const assert = require('node:assert/strict');
       'Approved milestone',
     ])
       assert(!guide.includes(removed), 'Workspace Guide omits redundant sections');
-    for (const text of [
-      '<h1>Your activity</h1>',
-      'Activity directions',
-      result.teacher.learningGoal,
-    ])
+    for (const text of ['Course Guide', 'Activity directions', result.teacher.learningGoal])
       assert(guide.includes(text));
     assert(renderClosing(result).includes('data-action="return-assignment"'));
     assert(renderClosing(result, 'dialogue', 3).includes('data-action="preview-guide"'));
@@ -162,9 +158,9 @@ const assert = require('node:assert/strict');
   };
   assert(!saveWorkspace(state, failingStorage));
   const unsaved = renderWorkspace(state, { pending: false, configured: true }, '', 'draft');
-  assert(unsaved.includes(state.saveNotice), 'Unsaved work exposes its persistent warning even without a footer save label');
+  assert(unsaved.includes('Not saved in this browser.</span>'));
   assert(!unsaved.includes('>Saved in this browser.</span>'));
-  assert(state.saveNotice.includes('download your project from Options'));
+  assert(state.saveNotice.includes('download your project from Project tools'));
   assert.equal(
     parseProjectFile(createProjectFile(state)).design.revision,
     state.design.revision,

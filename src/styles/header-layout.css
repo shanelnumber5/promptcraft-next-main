@@ -1,0 +1,89 @@
+/* One compact header at every size. Navigation lives in Menu. */
+:root:root body[data-app-view] > header.app-header {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px !important;
+  width: 100%;
+  height: 64px !important;
+  min-height: 64px !important;
+  max-height: 64px !important;
+  padding: 6px var(--editorial-gutter) !important;
+  border-bottom: 1px solid #c9c3b5 !important;
+  background: #f6f1e7 !important;
+  color: #1e2d59 !important;
+  box-shadow: none !important;
+  & .brand {
+    order: 0;
+    flex: none;
+    margin: 0 auto 0 0;
+    text-decoration: none;
+  }
+  & .brand :is(img, small) {
+    display: none !important;
+  }
+  & .brand :is(strong, span) {
+    color: #1e2d59 !important;
+    -webkit-text-fill-color: #1e2d59 !important;
+  }
+  & .brand strong {
+    font: 700 22px/1.2 var(--reference-body) !important;
+  }
+  & .header-actions {
+    display: flex !important;
+    flex: none;
+    order: 1;
+    margin: 0 !important;
+  }
+  & :is(.public-page-chooser, [data-header-story-audio]) {
+    display: none !important;
+  }
+  & #site-menu-toggle {
+    display: block !important;
+    min-height: 44px;
+    padding: 8px 16px !important;
+    border: 1px solid #536581 !important;
+    border-radius: 6px;
+    background: transparent !important;
+    color: #1e2d59 !important;
+    -webkit-text-fill-color: #1e2d59 !important;
+    font: 600 18px/1.3 var(--reference-body);
+  }
+  & .brand:focus-visible {
+    outline: 3px solid #1e2d59 !important;
+    outline-offset: 4px;
+  }
+}
+@media (max-width: 699px) {
+  :root:root body[data-app-view] {
+    --editorial-gutter: 16px;
+  }
+  :root:root body[data-app-view] > header.app-header {
+    height: 56px !important;
+    min-height: 56px !important;
+    max-height: 56px !important;
+    padding: 4px 16px !important;
+  }
+  :root:root body[data-app-view] > header.app-header .brand strong {
+    font-size: 20px !important;
+  }
+  :root:root body[data-app-view] #site-menu-panel:not([hidden]) {
+    width: calc(100% - 24px);
+    max-width: calc(100% - 24px);
+    padding: 20px !important;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-height: 500px) {
+  :root:root body[data-app-view] > header.app-header {
+    height: 52px !important;
+    min-height: 52px !important;
+    max-height: 52px !important;
+    padding-block: 4px !important;
+  }
+  :root:root body[data-app-view] #site-menu-panel:not([hidden]) {
+    padding-block: 12px !important;
+  }
+}

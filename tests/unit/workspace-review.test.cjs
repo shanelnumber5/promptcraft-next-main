@@ -15,6 +15,24 @@ const assert = require('node:assert/strict');
     '../../src/features/workspace/project-file.js'
   );
   const { renderPartner } = await import('../../src/features/workspace/partner-view.js');
+  const historyState = freshWorkspace();
+  historyState.babbage.history = [
+    {
+      role: 'assistant',
+      content: JSON.stringify({
+        version: 1,
+        tone: 'serious',
+        aside: '',
+        message: 'Compare the staffing evidence.',
+      }),
+    },
+  ];
+  const historyHTML = renderPartner(historyState, { configured: true, pending: false }, 'history');
+  assert(historyHTML.includes('Compare the staffing evidence.'));
+  assert(
+    !historyHTML.includes('&quot;tone&quot;'),
+    'History pages the feedback message rather than its service envelope',
+  );
   const { clarificationChoices, renderQuestion } = await import(
     '../../src/features/design/conversation-view.js'
   );
@@ -39,15 +57,6 @@ const assert = require('node:assert/strict');
   assert(radioView.includes('Let me clarify'));
   assert(radioView.includes('value="Credit two purposeful replies" checked'));
   assert(radioView.includes('data-clarification-custom="reply" hidden'));
-  const { renderConversationNotes } = await import('../../src/features/design/guide.js');
-  const noteView = renderConversationNotes(
-    'Maya: What if nobody replies?\nEducator: Use the alternative case.\n\nPixel: Who chooses?\nEducator: I do.',
-  );
-  assert.equal((noteView.match(/class="guide-decision"/g) || []).length, 2);
-  assert(noteView.includes('<strong>Your decision</strong>'));
-  assert(
-    !renderConversationNotes('Maya: <script>bad</script>\nEducator: Fine.').includes('<script>'),
-  );
   const { renderLoading } = await import('../../src/features/design/loading.js');
   const waiting = renderLoading({ stage: 'working', intent: 'revise' });
   assert(!waiting.includes('Step 2 of 4'));
@@ -73,7 +82,6 @@ const assert = require('node:assert/strict');
     clarification,
     { pending: false, configured: true, error: '' },
     'work',
-    null,
     { task: 'draft' },
   );
   assert(clarificationView.includes('<strong>Evidence sort.</strong>'));
@@ -99,7 +107,7 @@ const assert = require('node:assert/strict');
   );
   const fs = require('node:fs');
   for (const file of [
-    'index.html',
+    'studio.html',
     'src/features/entry/info-screen.js',
     'src/features/workspace/disclosure.js',
     'src/features/design/conversation-view.js',
@@ -180,16 +188,20 @@ const assert = require('node:assert/strict');
   );
 
   const checks = renderReview(state, { pending: false }, 'checks');
-  assert(checks.includes('data-design-page="draft"') && checks.includes('data-focus-field="learningGoal"') && checks.includes('data-focus-field="mustStay"'));
+  assert(
+    checks.includes(state.design.revision) &&
+      checks.includes('id="check-activity"') &&
+      !checks.includes('href="#check-activity"'),
+  );
   assert(
     checks.includes('data-action="preview-guide"') &&
       checks.includes('data-action="download-guide"'),
   );
   const checkFooter = checks.slice(checks.indexOf('<footer class="workspace-action-bar'));
   assert(
-    !checkFooter.includes('data-action="preview-guide"') &&
-      !checkFooter.includes('data-action="download-guide"'),
-    'Guide controls stay in the visible download group, outside the navigation footer',
+    checkFooter.includes('data-action="preview-guide"') &&
+      checkFooter.includes('data-action="download-guide"'),
+    'Guide controls are in the gold footer',
   );
   assert.equal((checks.match(/data-action="preview-guide"/g) || []).length, 1);
   assert.equal((checks.match(/data-action="download-guide"/g) || []).length, 1);
@@ -214,17 +226,17 @@ const assert = require('node:assert/strict');
   assert(!renderReview(state, { pending: true }, 'rationale').includes('Check My Revision'));
   state.creative.review.status = 'pending';
   html = renderReview(state, { pending: false }, 'rationale');
-  assert(html.includes('Preparing the response'), 'Review-specific pending state is visible');
+  assert(html.includes('Reviewing your activity'), 'Review-specific pending state is visible');
   assert(
-    html.includes('babbage-engine') && html.includes('babbage-progress'),
-    'Review uses the shared loading animation',
+    !html.includes('babbage-engine') && html.includes('babbage-progress'),
+    'Review uses the shared quiet loading status',
   );
   assert(html.includes('aria-busy="true"'));
   assert(!html.includes('data-action="check-workspace-revision"'));
   assert(!html.includes('data-action="continue-to-maya"'), 'Maya waits for the review request');
   assert(!html.includes('Your first review will begin automatically.'));
   assert(html.includes('data-design-page="draft"'), 'Back returns to the working draft');
-  assert(html.indexOf('workspace-ai-disclosure') < html.indexOf('workspace-review-feedback'));
+  assert(html.indexOf('workspace-ai-disclosure') > html.indexOf('workspace-review-feedback'));
   state.babbage.mode = 'dev';
   assert(
     renderReview(state, { pending: false }, 'rationale').includes('No AI analysis or API call.'),
@@ -278,14 +290,11 @@ const assert = require('node:assert/strict');
   state.designPanel = 'reason';
   const buildState = structuredClone(state);
   buildState.designPanel = 'revision';
-  const requirements = renderWorkspace(
-    buildState,
-    { pending: false, configured: true },
-    '',
-    'ai-use',
-  );
+  const build = renderWorkspace(buildState, { pending: false, configured: true }, '', 'ai-use');
+  assert.equal((build.match(/data-build-section=/g) || []).length, 7);
+  const requirements = build.split('data-build-section="ai-use"')[1].split('</section>')[0];
   assert(requirements.includes('workspace-requirements'), 'Requirements span the two-column grid');
-  const course = renderWorkspace(buildState, { pending: false, configured: true }, '', 'subject');
+  const course = build.split('data-build-section="subject"')[1].split('</section>')[0];
   for (const id of ['workTime', 'daysAvailable']) {
     assert(course.includes(`id="${id}"`), `${id} is on Course & learners`);
     assert(!requirements.includes(`id="${id}"`), `${id} is removed from requirements`);
@@ -332,9 +341,9 @@ const assert = require('node:assert/strict');
     'Rubric preference is an inline optional choice',
   );
   assert(
-    renderPartner(buildState, { pending: true, configured: true }, 'work', '', {
+    renderPartner(buildState, { pending: true, configured: true }, 'work', {
       task: 'draft',
-    }).includes('Develop your activity with Babbage'),
+    }).includes('Preparing your ideas'),
   );
   const creative = renderWorkspace(
     buildState,
@@ -342,7 +351,7 @@ const assert = require('node:assert/strict');
     '',
     'intentions',
   );
-  assert(creative.includes('workspace-stacked-fields'));
+  assert(creative.includes('workspace-writing-pair'));
   assert(
     creative.indexOf('id="creative-core"') < creative.indexOf('id="concern"'),
     'Optional improvement follows creative core',
@@ -353,7 +362,7 @@ const assert = require('node:assert/strict');
     '',
     'presence',
   );
-  assert(presence.includes('workspace-stacked-fields'));
+  assert(presence.includes('workspace-writing-pair'));
   assert(presence.indexOf('id="instructor-plan"') < presence.indexOf('id="open-questions"'));
   const explore = renderPartner(state, { pending: false, configured: true }, 'work');
   assert(
@@ -375,13 +384,18 @@ const assert = require('node:assert/strict');
     'Routine navigation is not duplicated',
   );
   assert(!options.includes('<details'), 'Options has no accordion');
+  assert(
+    !options.includes('data-action="open-references"') &&
+      options.includes('data-action="reset-workspace"'),
+    'Project tools own reset while resources stay in Help',
+  );
   const mainOptions = options
     .split('<section class="workspace-welcome-choices"')[1]
     .split('</section>')[0];
   assert.equal(
     (mainOptions.match(/data-action=/g) || []).length,
-    2,
-    'Only download and open project buttons are prominent',
+    3,
+    'Project maintenance groups download, open and reset',
   );
   assert(!options.includes('Save and leave'), 'Home is the single leave action');
   assert(
@@ -434,20 +448,20 @@ const assert = require('node:assert/strict');
   );
   assert(
     questionHtml.indexOf('data-action="send-clarification"') < questionHtml.indexOf('<footer'),
-    'Clarification action stays with its question',
+    'The clarification action stays next to its content',
   );
   assert(
     questionHtml.includes('Clarify your activity') && questionHtml.includes('Question 1 of 1'),
   );
   assert(!questionHtml.includes('You will not need to confirm each question separately'));
   assert(
-    questionHtml.indexOf('workspace-ai-disclosure') < questionHtml.indexOf('Clarify your activity'),
-    'Disclosure precedes Babbage commentary',
+    questionHtml.indexOf('workspace-ai-disclosure') > questionHtml.indexOf('class="ai-status"'),
+    'Disclosure follows the content and actions',
   );
   questioning.design.revision = '';
   delete questioning.workspace.selectedDirection;
   assert(
-    renderPartner(questioning, { pending: false, configured: true }, 'work', '', {
+    renderPartner(questioning, { pending: false, configured: true }, 'work', {
       task: 'draft',
     }).includes('data-action="send-clarification"'),
     'An empty draft must not hide pending questions behind the welcome menu',
@@ -466,7 +480,9 @@ const assert = require('node:assert/strict');
     'work',
   );
   assert(
-    suggested.includes('data-action="apply-ai"') && suggested.includes('data-action="dismiss-ai"') && suggested.includes('Your current draft') && suggested.includes('Babbage’s draft'),
+    suggested.includes('data-action="apply-ai"') &&
+      suggested.includes('draft-comparison') &&
+      suggested.includes('Babbage’s draft'),
   );
   assert.equal(
     chosen.design.revision,
@@ -522,15 +538,15 @@ const assert = require('node:assert/strict');
   chosen.design.revision = 'Use two case facts and revisit the decision.';
   chosen.designPanel = 'reason';
   const preview = renderWorkspacePreview(chosen, 'draft');
-  assert(preview.includes(chosen.design.revision) && preview.includes(chosen.teacher.learningGoal));
+  assert(preview.includes(chosen.design.revision));
   assert(
-    preview.indexOf('workspace-draft-context') < preview.indexOf('workspace-draft-document'),
-    'Context appears before activity directions',
+    !preview.includes(chosen.teacher.learningGoal),
+    'Preview reads one kind of content at a time',
   );
-  assert(
-    preview.includes('Design context') &&
-      preview.includes('separate from the student-facing directions'),
-  );
+  const contextPreview = renderWorkspacePreview(chosen, 'draft', { previewPart: 'context' });
+  assert(contextPreview.includes(chosen.teacher.learningGoal));
+  assert(contextPreview.includes('not part of the student directions'));
+  assert(!contextPreview.includes(chosen.design.revision));
   const { purposefulRedesign } = await import('../../src/shared/purposeful-redesign.js');
   const { buildBabbageRequest } = await import('../../src/features/design/babbage-client.js');
   const guided = structuredClone(chosen);
@@ -652,7 +668,7 @@ const assert = require('node:assert/strict');
   const compactUI = renderReview(notes, { pending: false }, 'rationale');
   assert(!compactUI.includes('toggle-teaching-notes'));
   assert(!compactUI.includes('data-teaching-note-proposal='));
-  const noteUI = renderReview(notes, { pending: false }, 'rationale', '', {
+  const noteUI = renderReview(notes, { pending: false }, 'rationale', {
     showTeachingNotes: true,
   });
   assert(
@@ -705,7 +721,7 @@ const assert = require('node:assert/strict');
   assert(guide.includes('<p>Reply to one classmate with evidence.</p>'));
   const finalUI = renderReview(notes, { pending: false }, 'checks');
   assert(
-    renderWorkspacePreview(notes, 'draft').includes(proposed.instructorPlan) && finalUI.includes('data-design-page="presence"') && finalUI.includes('Edit instructor interaction'),
+    finalUI.includes(proposed.instructorPlan) && finalUI.includes('Edit instructor interaction'),
   );
   assert.equal(
     notes.design.revision,

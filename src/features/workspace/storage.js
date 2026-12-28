@@ -83,7 +83,7 @@ export function saveWorkspace(state, storage = window.localStorage) {
     return true;
   } catch {
     state.saveNotice =
-      'This browser could not save your workspace. Keep this page open and download your project from Options to preserve your editable work.';
+      'This browser could not save your workspace. Keep this page open and download your project from Project tools to preserve your editable work.';
     return false;
   }
 }

@@ -6,14 +6,11 @@
 body[data-app-view] #site-menu-toggle {
   display: inline-flex !important;
   min-height: 44px;
-  padding: 8px 14px;
   border: 2px solid #1e2d59 !important;
-  border-radius: 5px;
   background: #d8edfc !important;
-  color: #1e2d59 !important;
   text-decoration: none !important;
   font:
-    700 16px/1.4 Arial,
+    700 18px/1.4 Arial,
     Helvetica,
     sans-serif;
 }
@@ -60,7 +57,7 @@ body[data-app-view] #site-menu-panel :is(a, button) {
   background: white !important;
   color: #1e2d59 !important;
   font:
-    400 16px/1.4 Arial,
+    400 18px/1.4 Arial,
     Helvetica,
     sans-serif;
   text-align: left;
@@ -80,22 +77,17 @@ body[data-app-view] .dropdown-panel :is(a, button):focus-visible {
   outline: 3px solid #1e2d59 !important;
   outline-offset: -3px;
 }
-body[data-app-view] .dropdown > button[data-dropdown-toggle],
-body[data-app-view] #app #workspace-panel .studio-secondary-actions .dropdown > button {
+body[data-app-view] .dropdown > button[data-dropdown-toggle] {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 8px 14px;
   border: 2px solid #1e2d59 !important;
-  border-radius: 5px;
   background: #d8edfc !important;
-  color: #1e2d59 !important;
   font:
-    700 16px/1.4 Arial,
+    700 18px/1.4 Arial,
     Helvetica,
     sans-serif;
-  text-decoration: none;
 }
 body[data-app-view] .dropdown > button[aria-expanded='true'] {
   background: #ffd579 !important;
@@ -104,13 +96,9 @@ body[data-app-view]:not([data-app-view='']) > header.app-header {
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
-  align-items: center;
   justify-content: space-between;
   height: auto;
-  min-height: 64px;
   padding: 8px 24px;
-  gap: 16px;
-  background: #d8edfc !important;
   border-bottom: 1px solid #1e2d59;
 }
 body[data-app-view]:not([data-app-view='']) > header.app-header .brand {
@@ -123,13 +111,6 @@ body[data-app-view]:not([data-app-view='']) > header.app-header .brand {
 body[data-app-view]:not([data-app-view='']) > header.app-header .brand :is(strong, span, small) {
   color: #1e2d59 !important;
 }
-body[data-app-view]:not([data-app-view='']) > header.app-header .brand > img {
-  width: 36px;
-  height: 36px;
-}
-body[data-app-view]:not([data-app-view='']) > header.app-header .brand strong {
-  font-size: 22px;
-}
 body[data-app-view]:not([data-app-view='']) > header.app-header .header-actions {
   display: flex;
   width: auto;
@@ -141,21 +122,11 @@ body[data-app-view]:not([data-app-view='']) > header.app-header .header-actions 
 body[data-app-view] .app-footer {
   padding: 6px 16px;
   min-height: 32px;
-  font-size: 16px;
+  font-size: 18px;
 }
-.studio-progress {
-  flex: 1;
-  min-width: 0;
-  text-align: center;
-  font:
-    400 16px/1.4 Arial,
-    Helvetica,
-    sans-serif;
-  color: #111;
-}
+
 body[data-app-view][data-app-view='workspace'] #app {
   margin: 12px auto;
-  padding: 0;
   width: calc(100% - 48px);
   max-width: 1400px;
 }
@@ -180,11 +151,6 @@ body[data-app-view] .story-toolbar {
   gap: 8px;
   padding: 8px 16px;
 }
-@media (max-width: 900px) {
-  body[data-app-view] > header.app-header .header-actions .campus-signature {
-    display: none !important;
-  }
-}
 @media (max-height: 650px) {
   #site-menu-panel:not([hidden]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -197,8 +163,6 @@ body[data-app-view] .story-toolbar {
     margin: 8px auto;
   }
   body[data-app-view]:not([data-app-view='']) > header.app-header {
-    min-height: 56px;
-    padding: 4px 12px;
     gap: 8px;
   }
   body[data-app-view]:not([data-app-view='']) > header.app-header .brand small {
@@ -207,7 +171,26 @@ body[data-app-view] .story-toolbar {
   body[data-app-view]:not([data-app-view='']) > header.app-header .brand strong {
     font-size: 20px;
   }
-  .studio-progress {
-    display: none;
+}
+
+/* Site navigation is grouped by purpose rather than auto-flowing as one long list. */
+#site-menu-panel:not([hidden]) {
+  width: min(880px, calc(100vw - 24px));
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  padding: 24px !important;
+}
+.site-menu-group {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  #site-menu-panel:not([hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding: 16px !important;
   }
 }

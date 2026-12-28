@@ -1,0 +1,115 @@
+/* A quiet, indeterminate request status. No simulated percentage. */
+:root:root body[data-app-view] .babbage-loading {
+  display: block !important;
+  width: 100%;
+  max-width: 680px;
+  min-height: 0 !important;
+  margin: 0;
+  padding: 24px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: #182b50 !important;
+  & .babbage-loading-heading {
+    display: block;
+  }
+  & .babbage-loading-heading strong {
+    display: block;
+    margin: 0;
+    color: #182b50 !important;
+    -webkit-text-fill-color: #182b50 !important;
+    font:
+      650 clamp(26px, 2.5vw, 36px) / 1.2 Fraunces,
+      Georgia,
+      serif !important;
+  }
+  & .babbage-loading-note {
+    color: #354762 !important;
+    -webkit-text-fill-color: #354762 !important;
+    font-size: 18px;
+  }
+  & p {
+    margin: 12px 0 0;
+    color: #354762 !important;
+    -webkit-text-fill-color: #354762 !important;
+    font-size: 18px;
+  }
+  & .babbage-progress {
+    height: 6px;
+    margin: 24px 0 16px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #d7d9df !important;
+  }
+  & .babbage-progress span {
+    display: block;
+    height: 100%;
+    width: 35% !important;
+    background: #1e2d59 !important;
+    transform: none;
+    animation: request-pulse 2s ease-in-out infinite alternate !important;
+  }
+  &[data-loading-stage='4'] .babbage-progress span {
+    width: 100% !important;
+    animation: none !important;
+  }
+}
+:root:root body[data-app-view] dialog.ai-waiting-dialog {
+  position: fixed !important;
+  transform: none !important;
+  display: grid;
+  grid-template: auto auto / minmax(0, 1fr);
+  gap: 16px;
+  width: min(600px, calc(100vw - 32px)) !important;
+  height: fit-content !important;
+  min-height: 0 !important;
+  max-height: calc(100dvh - 32px);
+  inset: 0 !important;
+  margin: auto !important;
+  padding: 28px !important;
+  background: #fffaf0 !important;
+  color: #182b50 !important;
+  border: 1px solid #c9c3b5;
+  border-radius: 12px;
+  box-shadow: 0 16px 60px #08193455 !important;
+  &::before {
+    display: none;
+  }
+  &::backdrop {
+    background: #10254b80;
+    backdrop-filter: blur(3px);
+  }
+  & .babbage-loading {
+    padding: 0 !important;
+  }
+  & .babbage-loading .babbage-loading-copy :is(p, span, strong) {
+    color: #182b50 !important;
+    -webkit-text-fill-color: #182b50 !important;
+  }
+  & > button {
+    justify-self: end;
+    min-height: 44px;
+    padding: 10px 20px !important;
+    border-radius: 6px;
+    background: #1e2d59 !important;
+    color: #fff !important;
+    text-decoration: none !important;
+  }
+}
+@keyframes request-pulse {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root body[data-app-view] .babbage-loading .babbage-progress span {
+    animation: none !important;
+    width: 35% !important;
+    opacity: 1;
+    transform: none;
+  }
+}

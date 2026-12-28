@@ -104,11 +104,9 @@ const assert = require('node:assert/strict');
   );
   assert.ok(
     !renderLoading({ stage: 'waiting', intent: 'revise' }, false).includes('aria-valuenow'),
-    'Pending work is indeterminate rather than claiming a measured percentage',
+    'Analysis is indeterminate rather than displaying an invented percentage',
   );
-  assert.ok(
-    renderLoading({ stage: 'complete', intent: 'revise' }, false).includes('aria-valuenow="100"'),
-  );
+  assert.ok(renderLoading({ stage: 'complete', intent: 'revise' }, false).includes('Ready'));
   const attributes = new Map(),
     note = {},
     heading = {},
@@ -129,7 +127,7 @@ const assert = require('node:assert/strict');
   assert.equal(attributes.has('aria-valuenow'), false);
   assert.match(note.textContent, /Response received/);
   updateLoadingStage(root, 'complete');
-  assert.equal(attributes.get('aria-valuenow'), '100');
+  assert.equal(attributes.has('aria-valuenow'), false);
   assert.equal(note.textContent, 'Ready');
   const state = initialState(scenario);
   state.teacher.directions = 'Choose a recommendation; keep the rubric.';

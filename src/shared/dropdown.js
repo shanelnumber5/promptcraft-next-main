@@ -1,10 +1,4 @@
-import { escapeHTML as e } from './html.js';
-
-// Disclosure menus use native links/buttons and ordinary Tab order, never accordions.
-export function renderDropdown({ id, label, content, className = '' }) {
-  return `<div class="dropdown ${e(className)}" data-dropdown><button type="button" data-dropdown-toggle aria-expanded="false" aria-controls="${e(id)}">${e(label)}</button><div id="${e(id)}" class="dropdown-panel" popover="manual" hidden>${content}</div></div>`;
-}
-
+// Disclosure menus use native links/buttons and ordinary Tab order.
 export function mountDropdowns(root = document) {
   const suspended = new Map();
   const restorePage = () => {
@@ -29,11 +23,29 @@ export function mountDropdowns(root = document) {
       panel = menu.querySelector('.dropdown-panel');
     if (!panel.hidden) return;
     if (panel.id === 'site-menu-panel') {
-      const navigation = root.querySelector('.public-navigation');
-      panel.querySelector('.site-menu-journeys').hidden =
-        navigation && getComputedStyle(navigation).display !== 'none';
       panel.querySelector('[data-current-activity-tools]')?.remove();
-      const actions = [...root.querySelectorAll('#app [data-activity-tools] button, #app [data-activity-tools] a')];
+      const command = (element) =>
+        [...element.attributes]
+          .filter(({ name }) => name === 'href' || name.startsWith('data-'))
+          .map(({ name, value }) => name + '=' + value)
+          .sort()
+          .join('|') || element.textContent.trim();
+      const visibleCommands = new Set(
+        [...root.querySelectorAll('#app button, #app a')]
+          .filter(
+            (element) =>
+              element.getClientRects().length && !element.closest('[data-activity-tools]'),
+          )
+          .map(command),
+      );
+      const actions = [
+        ...root.querySelectorAll('#app [data-activity-tools] button, #app [data-activity-tools] a'),
+      ].filter((action) => {
+        const key = command(action);
+        if (action.disabled || visibleCommands.has(key)) return false;
+        visibleCommands.add(key);
+        return true;
+      });
       if (actions.length) {
         const group = panel.ownerDocument.createElement('div');
         group.className = 'site-menu-group site-menu-activity';
@@ -41,7 +53,7 @@ export function mountDropdowns(root = document) {
         group.setAttribute('role', 'group');
         group.setAttribute('aria-label', 'Activity tools');
         const heading = panel.ownerDocument.createElement('strong');
-        heading.textContent = 'Activity tools';
+        heading.textContent = 'On this page';
         group.append(heading);
         for (const action of actions) {
           const proxy = action.cloneNode(true);
@@ -51,14 +63,21 @@ export function mountDropdowns(root = document) {
             event.stopPropagation();
             close(menu);
             action.click();
-            root.querySelector('dialog[open]')?.addEventListener('close', () => {
-              toggle.focus({ preventScroll: true });
-            }, { once: true });
+            root.querySelector('dialog[open]')?.addEventListener(
+              'close',
+              () => {
+                toggle.focus({ preventScroll: true });
+              },
+              { once: true },
+            );
           });
           group.append(proxy);
         }
-        panel.append(group);
+        panel.querySelector('.site-menu-work').prepend(group);
       }
+      panel.querySelector('.site-menu-work').hidden = ![
+        ...panel.querySelectorAll('.site-menu-work a, .site-menu-work button'),
+      ].some((action) => !action.hidden);
     }
     toggle.setAttribute('aria-expanded', 'true');
     if (toggle.dataset.openLabel) toggle.textContent = toggle.dataset.openLabel;
@@ -68,10 +87,14 @@ export function mountDropdowns(root = document) {
     if (panel.id === 'site-menu-panel') {
       const header = toggle.closest('.app-header');
       const top = Math.max(0, header.getBoundingClientRect().bottom);
-      panel.style.left = '0px';
+      panel.style.left =
+        Math.max(
+          0,
+          innerWidth - panel.getBoundingClientRect().width - (innerWidth > 700 ? 16 : 0),
+        ) + 'px';
       panel.style.top = top + 'px';
-      panel.style.height = Math.max(0, innerHeight - top) + 'px';
-      panel.style.maxHeight = panel.style.height;
+      panel.style.height = 'auto';
+      panel.style.maxHeight = Math.max(0, innerHeight - top - 16) + 'px';
       for (const element of [...document.body.children, ...header.children]) {
         if (element === header || element.contains(toggle)) continue;
         suspended.set(element, element.inert);
@@ -79,7 +102,8 @@ export function mountDropdowns(root = document) {
       }
       document.body.classList.add('site-menu-open');
       [...panel.querySelectorAll('a,button')]
-        .find((el) => !el.disabled && el.getClientRects().length)?.focus();
+        .find((el) => !el.disabled && el.getClientRects().length)
+        ?.focus();
       return;
     }
     const r = toggle.getBoundingClientRect();
@@ -98,15 +122,21 @@ export function mountDropdowns(root = document) {
     if (event.target.closest('dialog')) return;
     // Header actions may open a modal in their own handlers before bubbling here.
     if (root.querySelector('dialog[open]')) {
-      menus().filter((menu) => {
-        const panel = menu.querySelector('.dropdown-panel');
-        return panel.id === 'site-menu-panel' && !panel.hidden;
-      }).forEach((menu) => {
-        root.querySelector('dialog[open]').addEventListener('close', () => {
-          menu.querySelector('[data-dropdown-toggle]').focus({ preventScroll: true });
-        }, { once: true });
-        close(menu);
-      });
+      menus()
+        .filter((menu) => {
+          const panel = menu.querySelector('.dropdown-panel');
+          return panel.id === 'site-menu-panel' && !panel.hidden;
+        })
+        .forEach((menu) => {
+          root.querySelector('dialog[open]').addEventListener(
+            'close',
+            () => {
+              menu.querySelector('[data-dropdown-toggle]').focus({ preventScroll: true });
+            },
+            { once: true },
+          );
+          close(menu);
+        });
       return;
     }
     const toggle = event.target.closest('[data-dropdown-toggle]');
@@ -132,9 +162,11 @@ export function mountDropdowns(root = document) {
     const toggle = menu.querySelector('[data-dropdown-toggle]');
     const panel = menu.querySelector('.dropdown-panel');
     if (event.key === 'Tab' && panel.id === 'site-menu-panel' && !panel.hidden) {
-      const targets = [toggle, ...panel.querySelectorAll('a,button')]
-        .filter((el) => !el.disabled && el.getClientRects().length);
-      const first = targets[0], last = targets.at(-1);
+      const targets = [toggle, ...panel.querySelectorAll('a,button')].filter(
+        (el) => !el.disabled && el.getClientRects().length,
+      );
+      const first = targets[0],
+        last = targets.at(-1);
       if (event.shiftKey && event.target === first) {
         event.preventDefault();
         last.focus();

@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
  const old=global.document;
  let created=0,cancelled=0;
  const dialogs=[];
- global.document={querySelector(){return null;},body:{children:[],classList:{add(){},remove(){}},append(){}},createElement(){
+ global.document={body:{append(){}},createElement(){
   created++;
   const button={focus(){},addEventListener(name,fn){this[name]=fn;}};
   const content={innerHTML:''};

@@ -3,6 +3,8 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const tests = [
   'json-request',
+  'painting-navigation',
+  'download',
   'chatmt-worker',
   'chatmt-profile',
   'design',
@@ -17,16 +19,22 @@ const tests = [
   'workspace-review',
   'rubric',
   'workspace-project',
+  'project-controller',
   'workspace-workflow',
   'babbage-cameo',
   'shared-controller',
   'ai-waiting',
   'feedback-conversation',
   'conversation-revision',
+  'conversation-controller',
+  'workspace-editing',
+  'request-lifecycle',
   'architecture',
   'scenario-studio',
   'opening-route',
   'narration',
+  'viewport-layout',
+  'round-two',
 ];
 for (const name of tests) {
   const result = spawnSync(

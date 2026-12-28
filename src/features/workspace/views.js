@@ -4,7 +4,6 @@ export { buildPages } from './build-view.js';
 import { escapeHTML as e } from '../../shared/html.js';
 import { renderAssignmentDirections } from '../../shared/directions.js';
 import { renderStudioPage } from './page-frame.js';
-import { designRoute } from './routes.js';
 
 export const workspaceViews = () => ({ screen: 'work', index: 0, saved: false, part: 'overview' });
 export function renderReading(text, renderer = renderAssignmentDirections) {
@@ -16,30 +15,30 @@ export function renderUtility(state, ai, ui) {
     title = 'Project tools';
     const connectionDescription =
       ai.configured === true
-        ? 'Babbage is connected. View details or retry the connection.'
+        ? 'Babbage is connected.'
         : ai.configured === false
-          ? 'Babbage is unavailable. View details and retry the connection.'
-          : 'Check the connection status or retry Babbage.';
+          ? 'Babbage is unavailable. Check your connection.'
+          : 'Checking the connection to Babbage…';
     body = `
-      <div class="workspace-welcome-board workspace-project-menu">
+      <div class="workspace-project-menu">
         <section class="workspace-welcome-choices" aria-labelledby="workspace-backup-title">
-          <h3 id="workspace-backup-title">Keep your work</h3>
-          <p>Your work saves in this browser. Download an editable backup to move it or keep a copy.</p>
+          <h3 id="workspace-backup-title">Project files</h3>
+          <p>Download an editable backup or open a saved project.</p>
           <div class="workspace-welcome-actions">
             <button type="button" data-action="save-project-file">Download project</button>
             <button type="button" data-action="open-project-file"${ai.pending ? ' disabled' : ''}>Open project</button>
           </div>
+          <div class="project-reset">
+            <button type="button" data-action="reset-workspace">${state.experience === 'scenario' ? 'Restart Scenario' : 'Reset workspace'}</button>
+          </div>
         </section>
-        <section class="workspace-welcome-intro" aria-labelledby="workspace-tools-title">
-          <h3 id="workspace-tools-title">Additional tools</h3>
+          <section class="project-support" aria-labelledby="workspace-tools-title">
+            <h3 id="workspace-tools-title">${state.experience === 'scenario' ? 'Story &amp; Babbage' : 'Babbage'}</h3>
           <p>${connectionDescription}</p>
-          <nav class="workspace-project-actions" aria-label="Additional tools">
+            <nav class="workspace-project-actions" aria-label="Conversation and connection">
             ${state.experience === 'scenario' ? '<a class="action-link" href="?view=play&amp;story=1">Revisit Pixel &amp; Maya’s story</a>' : ''}
             <button type="button" data-partner-page="history">Earlier conversation</button>
-            ${state.creative.alternatives.length ? '<button type="button" data-workspace-view="saved">Saved ideas</button>' : ''}
             <button type="button" data-partner-page="options">AI connection</button>
-            <button type="button" data-action="open-references">Sources &amp; samples</button>
-            <button type="button" data-action="reset-workspace">${e(designRoute(state.experience).restartLabel)}</button>
           </nav>
         </section>
       </div>
@@ -98,6 +97,7 @@ export function renderUtility(state, ai, ui) {
   } else return null;
   return renderStudioPage({
     title,
+    paintedPage: ui.screen === 'options',
     className: ui.screen === 'idea' ? 'workspace-page--idea' : '',
     content: body,
     back: '<button type="button" data-workspace-view="work">Back</button>',

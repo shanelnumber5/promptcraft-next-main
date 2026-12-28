@@ -12,7 +12,7 @@ const mime = {
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
-  '.ttf': 'font/ttf',
+  '.woff2': 'font/woff2',
 };
 
 class HttpError extends Error {
@@ -39,7 +39,14 @@ export function createAppServer({ root = projectRoot } = {}) {
       }
       const pathname = decodeURIComponent(url.pathname);
       if (
-        !['/', '/index.html', '/favicon.ico'].includes(pathname) &&
+        ![
+          '/',
+          '/index.html',
+          '/studio.html',
+          '/workshop.html',
+          '/scenario-menu.html',
+          '/favicon.ico',
+        ].includes(pathname) &&
         !/^\/(src|assets)\//.test(pathname)
       ) {
         throw new HttpError('File not found.', 404);

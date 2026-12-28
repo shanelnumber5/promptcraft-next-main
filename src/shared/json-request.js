@@ -19,7 +19,13 @@ function waitForPoll(signal) {
 export async function postJSON(
   url,
   body,
-  { fetchImpl = fetch, signal, httpError, unreadableMessage, onProgress = () => {} },
+  {
+    fetchImpl = fetch,
+    signal,
+    httpError = (status) => Object.assign(Error(`Request failed (HTTP ${status}).`), { status }),
+    unreadableMessage = 'The response could not be read.',
+    onProgress = () => {},
+  } = {},
 ) {
   let pollUrl = '';
   const started = Date.now();
@@ -31,7 +37,7 @@ export async function postJSON(
       body: JSON.stringify(body),
       signal,
     });
-    if(response.status===202) onProgress('working');
+    if (response.status === 202) onProgress('working');
     while (response.status === 202) {
       let pending;
       try {
@@ -57,7 +63,7 @@ export async function postJSON(
     }
     try {
       onProgress('received');
-      const data=await response.json();
+      const data = await response.json();
       onProgress('complete');
       return data;
     } catch {

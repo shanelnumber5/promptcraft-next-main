@@ -6,9 +6,9 @@ import { readScenarioStudio, saveScenarioStudio, resetScenarioStudio } from './s
 const routes = {
   workspace: {
     id: 'workspace',
-    heading: 'Creative Workspace',
+    heading: 'Workshop',
     navigation: 'Activity design stages',
-    options: 'Project options',
+    options: 'Project tools',
     restartLabel: 'Reset workspace',
     read: readWorkspace,
     save: saveWorkspace,
@@ -16,7 +16,7 @@ const routes = {
     resetDialog: {
       title: 'Reset this activity workspace?',
       description:
-        'This clears the Creative Workspace design and conversation. Scenario 1 progress stays saved.',
+        'This clears the Workshop design and conversation. Scenario 1 progress stays saved.',
       confirmLabel: 'Reset workspace',
     },
   },
@@ -25,7 +25,7 @@ const routes = {
     guideSections: scenarioGuideSections,
     heading: 'Scenario 1 · Design your activity',
     navigation: 'Scenario design stages',
-    options: 'Scenario options',
+    options: 'Project tools',
     restartLabel: 'Restart scenario',
     read: readScenarioStudio,
     save: saveScenarioStudio,
@@ -33,7 +33,7 @@ const routes = {
     resetDialog: {
       title: 'Restart Scenario 1?',
       description:
-        'This clears Scenario 1 progress and its design. Your Creative Workspace stays saved. Download your project first to keep a copy.',
+        'This clears Scenario 1 progress and its design. Your Workshop stays saved. Download your project first to keep a copy.',
       confirmLabel: 'Restart scenario',
     },
   },
