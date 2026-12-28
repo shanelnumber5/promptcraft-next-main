@@ -28,6 +28,18 @@ module.exports = async ({ send, evaluate, shot, key, accessibleScreen }) => {
       if (!navigationChanged(error)) throw error;
     }
   };
+  const pointerClick = async (selector) => {
+    const point = await evaluate(`(() => {
+      const el = document.querySelector(${JSON.stringify(selector)});
+      const rect = el.getBoundingClientRect();
+      const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+      return el.contains(document.elementFromPoint(x,y)) ? {x,y} : null;
+    })()`);
+    assert(point, 'Pointer can reach ' + selector);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point });
+    for (const type of ['mousePressed', 'mouseReleased'])
+      await send('Input.dispatchMouseEvent', { type, ...point, button: 'left', clickCount: 1 });
+  };
   for (const [device, width, height] of [
     ['desktop', 1440, 900],
     ['phone', 390, 844],
@@ -43,6 +55,23 @@ module.exports = async ({ send, evaluate, shot, key, accessibleScreen }) => {
     await send('Emulation.setEmulatedMedia', {
       features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
     });
+    await go('index.html', '#about .paper-title');
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 45, y: 120 });
+    await waitFor(`getComputedStyle(document.querySelector('header')).visibility === 'visible'`);
+    await pointerClick('.utility');
+    await waitFor(`!!document.querySelector('.info-dialog[open]')`);
+    await pointerClick('#info-tab-play');
+    await waitFor(
+      `document.querySelector('#info-tab-play').getAttribute('aria-selected') === 'true'`,
+    );
+    await key('Escape', 'Escape', 27);
+    await waitFor(`!document.querySelector('dialog').open`);
+    await evaluate(`document.querySelector('#lab').scrollIntoView({behavior:'instant'})`);
+    await waitFor(`!document.querySelector('.section-controls').hidden`);
+    if (await evaluate(`!!document.querySelector('.nav-toggle').offsetWidth`))
+      await pointerClick('.nav-toggle');
+    await pointerClick('#sticky-links a[href="#about"]');
+    await waitFor(`!!document.querySelector('.info-dialog[open]')`);
     for (const [section, menu] of [
       ['scenario', 'scenario-menu.html'],
       ['workspace', 'workshop.html'],
@@ -308,7 +337,7 @@ module.exports = async ({ send, evaluate, shot, key, accessibleScreen }) => {
   for (const section of ['workspace', 'lab', 'guide', 'about']) {
     await go('index.html?mockBabbage=1', '#' + section + ' .paper-title');
     await click('#' + section + ' .paper-title');
-    await click('[data-open="' + section + '"]');
+    if (section !== 'about') await click('[data-open="' + section + '"]');
     await waitFor(`document.activeElement.matches('.flight-menu .scenario-start')`);
     const distance = await evaluate('Number(document.querySelector(".flight").dataset.travel)');
     await waitFor(`Number(document.querySelector(".flight").dataset.travel) > ${distance + 5}`);

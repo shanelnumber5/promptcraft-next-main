@@ -1,4 +1,4 @@
-export function mountPaintingSections() {
+export function mountPaintingSections(openInfo) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const sectionControls = document.querySelector('.section-controls'),
     pageSections = [...document.querySelectorAll('main>.section')];
@@ -88,6 +88,11 @@ export function mountPaintingSections() {
     const link = event.target.closest('a[href^="#"]');
     if (link) {
       event.preventDefault();
+      if (link.hash === '#about') {
+        if (navToggle.getAttribute('aria-expanded') === 'true') setSectionList(false, true);
+        openInfo();
+        return;
+      }
       jump(link.getAttribute('href').slice(1));
     }
   });
