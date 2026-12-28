@@ -1056,7 +1056,7 @@ export function mountPaintingJourney(menuBackground = null) {
       if (returnProgress >= 1) {
         if (scenarioUrl) {
           active = false;
-          location.assign(scenarioUrl);
+          location.assign(scenarioUrl + '#arrival-light');
           return;
         }
         returnRevealing = true;

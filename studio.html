@@ -5,6 +5,28 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>PromptCraft | Give the discussion a job</title>
     <link rel="icon" href="favicon.ico" />
+    <script>
+      if (location.hash === '#arrival-light') {
+        document.documentElement.style.backgroundColor = '#fff8ed';
+        document.documentElement.dataset.arrival = 'light';
+        setTimeout(() => {
+          delete document.documentElement.dataset.arrival;
+          document.documentElement.style.removeProperty('background-color');
+        }, 8000);
+        history.replaceState(history.state, '', location.pathname + location.search);
+      }
+    </script>
+    <style>
+      html[data-arrival]::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        background: #fff8ed;
+        opacity: var(--arrival-opacity, 1);
+        pointer-events: none;
+      }
+    </style>
     <link rel="stylesheet" href="src/styles/styles.css?v=20261202-keyword-1" />
   </head>
   <body>

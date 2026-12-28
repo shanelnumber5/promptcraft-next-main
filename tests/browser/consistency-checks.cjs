@@ -266,6 +266,12 @@ module.exports = async ({ send, evaluate, shot, key, accessibleScreen }) => {
   );
   await shot('scenario-light');
   await waitFor(`!!document.querySelector('.guided-speech')`);
+  await waitFor(`(() => {
+    const opacity = Number(getComputedStyle(document.documentElement, '::after').opacity);
+    return opacity > 0.1 && opacity < 0.9;
+  })()`);
+  await shot('classroom-reveal');
+  await waitFor(`!document.documentElement.dataset.arrival`);
   await go('index.html?mockBabbage=1', '#scenario .paper-title');
   await click('#scenario .paper-title');
   await click('[data-open="scenario"]');
