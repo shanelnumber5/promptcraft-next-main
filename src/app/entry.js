@@ -79,3 +79,35 @@ const pageHeading = app.querySelector('h1');
 if (pageHeading) document.title = `PromptCraft | ${pageHeading.textContent.trim()}`;
 
 mountPaintingNavigation();
+
+// Continue the final light frame until the classroom can be painted underneath.
+const root = document.documentElement;
+if (root.dataset.arrival === 'light') {
+  const reveal = async () => {
+    const background = new Image();
+    background.src = 'assets/backgrounds/classroom.webp';
+    const portraits = [...app.querySelectorAll('img')];
+    await Promise.race([
+      Promise.allSettled([
+        document.fonts.ready,
+        background.decode(),
+        ...portraits.map((img) => img.decode()),
+      ]),
+      new Promise((resolve) => setTimeout(resolve, 1500)),
+    ]);
+    let begin;
+    function fade(now) {
+      begin ??= now;
+      const t = Math.min(1, (now - begin) / 700);
+      root.style.setProperty('--arrival-opacity', String(1 - t * t * (3 - 2 * t)));
+      if (t < 1) requestAnimationFrame(fade);
+      else {
+        delete root.dataset.arrival;
+        root.style.removeProperty('--arrival-opacity');
+        root.style.removeProperty('background-color');
+      }
+    }
+    requestAnimationFrame(fade);
+  };
+  reveal();
+}
