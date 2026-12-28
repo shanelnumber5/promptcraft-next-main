@@ -44,7 +44,10 @@ module.exports = async ({
     ['phone', 390, 844],
     ['small-phone', 320, 568],
     ['landscape', 844, 390],
-  ]) {
+  ].filter(
+    ([name]) =>
+      !process.env.PC_BROWSER_DEVICE || process.env.PC_BROWSER_DEVICE.split(',').includes(name),
+  )) {
     await send('Emulation.setDeviceMetricsOverride', {
       width,
       height,
@@ -100,9 +103,9 @@ module.exports = async ({
             const box = document.querySelector('.guided-speech');
             const button = box.querySelector('.story-read').getBoundingClientRect();
             const bounds = box.getBoundingClientRect();
-            return Math.abs(bounds.right - button.right) <= 34 &&
-              Math.abs(bounds.bottom - button.bottom) <= 15 &&
-              box.querySelector('.guided-board-content').getBoundingClientRect().bottom <= button.top + 1;
+            const copy=box.querySelector('.guided-board-content').getBoundingClientRect();
+            return button.left>=bounds.left && button.right<=bounds.right && button.top>=bounds.top && button.bottom<=bounds.bottom &&
+              (copy.right<=button.left+1 || copy.bottom<=button.top+1);
           })()`)) &&
           geometry.toolbar.top >= 0 &&
           geometry.toolbar.bottom <= height &&
@@ -112,7 +115,7 @@ module.exports = async ({
       assert(await evaluate('location.search.includes("story=1")'));
       assert(
         await evaluate(
-          'document.querySelector(".story-identity").textContent.includes("saved design is preserved")',
+          'document.querySelector(".focused-scene").textContent.includes("saved design is preserved")',
         ),
       );
       assert.equal(await evaluate('window.__spoken.length'), 0);
@@ -125,7 +128,7 @@ module.exports = async ({
       );
       assert(
         await evaluate(
-          `getComputedStyle(document.querySelector('.story-read[aria-pressed=true]')).backgroundColor==='rgb(21, 57, 101)'`,
+          `getComputedStyle(document.querySelector('.story-read[aria-pressed=true]')).backgroundColor==='rgb(244, 194, 90)'`,
         ),
         'Active narration displays a filled button',
       );
@@ -136,27 +139,13 @@ module.exports = async ({
         window.storyPortrait = document.querySelector('.guided-portrait');
         const cast = document.querySelector('.guided-cast');
         const backdrop = cast.querySelector('.guided-backdrop[inert][aria-hidden=true]');
-        const idle = getComputedStyle(backdrop);
         window.boardText = backdrop.textContent;
-        if (!window.boardText) return false;
-        if (innerWidth < 1000 || innerHeight < 551) {
-          const face = document.querySelector('.guided-speech .guided-face');
-          return idle.filter === 'none' && window.storyPortrait.offsetWidth === 0 &&
-            face.offsetWidth >= 44 && cast.clientWidth >= innerWidth * 0.48 &&
-            cast.scrollWidth <= cast.clientWidth + 1 && cast.clientHeight > 60;
-        }
-        if (!idle.filter.includes('blur')) return false;
-        const room = cast.getBoundingClientRect();
-        window.idleBoard = {
-          top: room.top + parseFloat(idle.top),
-          width: parseFloat(idle.width),
-          height: parseFloat(idle.height),
-        };
-        const portrait = window.storyPortrait.getBoundingClientRect();
+        const visible = [...cast.querySelectorAll('.guided-portrait')].filter(el=>getComputedStyle(el).display!=='none');
         const dialogue = document.querySelector('.guided-speech').getBoundingClientRect();
-          return document.querySelectorAll('.guided-portrait').length === 2 && portrait.top < dialogue.top;
+        return window.boardText && visible.length===(innerWidth>=700 && innerHeight>550 ? 2 : 1) && visible[0].getBoundingClientRect().height>60 &&
+          dialogue.left>=0 && dialogue.right<=innerWidth+1;
       })()`),
-        'Compact screens show a clear board and speaker icon, desktops show the full cast',
+        'Dialogue restores the cast and keeps a readable response below it',
       );
       await keyboardReach('[data-action=reveal-board]');
       await key('Enter', 'Enter', 13);
@@ -166,15 +155,6 @@ module.exports = async ({
           document.querySelector('.guided-board:not(.guided-speech)').textContent.includes(window.boardText)`),
         'The board layout keeps the same speaker mounted',
       );
-      if (width >= 1000 && height >= 551) {
-        assert(
-          await evaluate(`(() => {
-            const board = document.querySelector('.guided-board').getBoundingClientRect();
-            return ['top', 'width', 'height'].every(key => Math.abs(board[key] - window.idleBoard[key]) < 2);
-          })()`),
-          'The activity occupies the same space as the screensaver',
-        );
-      }
       assert(
         await evaluate(
           'window.__spoken.at(-1).text.includes(document.querySelector(".guided-board-heading h2").textContent)',
@@ -234,9 +214,9 @@ module.exports = async ({
       } else {
         assert.deepEqual(
           await evaluate(
-            `[...document.querySelectorAll('.story-actions button')].filter(item => item.offsetWidth).map(item => item.dataset.action)`,
+            `[...document.querySelectorAll('.header-actions button')].filter(item => item.offsetWidth).map(item => item.id)`,
           ),
-          ['restart-module', 'open-references'],
+          ['site-menu-toggle'],
         );
         await send('Page.navigate', { url: 'http://127.0.0.1:8783/studio.html?view=scenario' });
       }
@@ -257,6 +237,6 @@ module.exports = async ({
     }
   }
   console.log(
-    'PASS: keyboard menu entry, all seven story steps, completed-story replay, unchanged saves, opt-in/repeat/stop and closing narration at desktop, two phone widths and landscape. Speech output mocked; no listening verification.',
+    'PASS: keyboard menu entry, all seven story steps, completed-story replay, unchanged saves, opt-in/repeat/stop and closing narration at the selected screen sizes. Speech output mocked; no listening verification.',
   );
 };

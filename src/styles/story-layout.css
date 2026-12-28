@@ -1,1215 +1,678 @@
-/* Guided Scenario keeps the board and speaker in fixed areas of the room. */
-body[data-app-view] #app .focused-scene:has(> .guided-classroom) {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-body[data-app-view] #app .guided-classroom {
-  --guided-ink: #182b50;
-  --guided-muted: #405372;
-  --guided-accent: #244c7d;
-  --guided-line: #cbd7e8;
-  grid-area: 1 / 1;
-  width: 100%;
-  min-width: 0;
+/* A single classroom frame owns the board, dialogue and navigation. */
+:root:root body[data-app-view]:has(.focused-scene) {
+  height: 100dvh;
   min-height: 0;
-  overflow: auto;
-  scrollbar-gutter: stable both-edges;
-  background:
-    linear-gradient(#182e5270, #11243db5),
-    url('../../assets/backgrounds/classroom.webp') center / cover;
-  color: var(--guided-ink);
-  font-family: var(--reference-body);
-}
-
-.guided-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(220px, 28vw, 420px);
-  grid-template-areas: 'board cast';
-  align-items: start;
-  gap: clamp(16px, 2.4vw, 38px);
-  width: min(100%, 1450px);
-  margin-inline: auto;
-  padding: clamp(18px, 4vh, 48px) clamp(14px, 3vw, 42px);
-}
-
-.guided-cast {
-  grid-area: cast;
-  position: sticky;
-  top: 16px;
-  padding: 12px;
-  border-radius: 12px;
-  background: #182e52ed;
-  color: #f7faff;
-}
-
-.guided-cast > .guided-listener {
-  display: none;
-}
-
-.guided-portrait {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  min-width: 0;
-  margin: 0;
-  text-align: center;
-}
-
-.guided-portrait-art {
-  height: clamp(230px, 54vh, 550px);
-}
-
-.guided-portrait img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
-}
-
-.guided-portrait figcaption {
-  margin-top: 8px;
-  padding: 5px 2px;
-  border-radius: 5px;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.guided-portrait.is-speaking figcaption {
-  background: #d0e4ff;
-  color: #182b50;
-}
-
-@media (min-width: 721px) {
-  .guided-cast {
-    padding: clamp(48px, 10vh, 100px) 0 0;
-    background: transparent;
-  }
-
-  .guided-portrait-art {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-  }
-
-  .guided-portrait-art::before {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(ellipse 6% 1.35% at 42% 94%, #12130ee0, transparent),
-      radial-gradient(ellipse 6% 1.45% at 61% 96%, #12130ee0, transparent),
-      radial-gradient(ellipse 24% 3% at 51% 96%, #15171088, transparent);
-    content: '';
-  }
-
-  .guided-portrait img {
-    position: relative;
-    transform: translateY(2%);
-  }
-
-  .guided-portrait figcaption {
-    justify-self: center;
-    padding-inline: 12px;
-    background: #182e52;
-  }
-
-  .guided-portrait.is-speaking figcaption {
-    display: none;
-  }
-}
-
-.guided-board {
-  grid-area: board;
-  min-width: 0;
-  padding: 8px 8px 13px;
-  border-radius: 12px;
-  background: #2d466a;
-  box-shadow: 0 12px 32px #10243e50;
-}
-
-.guided-board-content {
-  min-height: clamp(240px, 43vh, 425px);
-  padding: clamp(18px, 3.6vw, 52px);
-  border-radius: 5px;
-  background: #f8fbff;
-  color: var(--guided-ink);
-  font-size: clamp(18px, 1.32vw, 21px);
-  line-height: 1.55;
-}
-
-.guided-board-heading {
-  margin-bottom: clamp(18px, 3vw, 36px);
-  padding-bottom: 14px;
-  border-bottom: 2px solid var(--guided-line);
-}
-
-.guided-board-heading p {
-  margin: 0 0 6px;
-  color: var(--guided-accent);
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: 0.075em;
-  text-transform: uppercase;
-}
-
-body[data-app-view] #app .guided-board-heading h2 {
-  margin: 0;
-  color: var(--guided-ink);
-  font: 800 clamp(25px, 3vw, 43px) / 1.14 var(--reference-body);
-  font-family: var(--reference-body) !important;
-  text-wrap: balance;
-}
-
-.focus--question .guided-board-content {
-  padding-block: clamp(18px, 2.5vw, 34px);
-}
-
-.guided-speech .guided-board-content > p,
-.guided-board-material .board-quote {
-  max-width: 60ch;
-  margin: 0 0 12px;
+  overflow: hidden;
   padding: 0;
-  color: var(--guided-ink);
-  font: 500 clamp(19px, 1.9vw, 28px) / 1.5 var(--reference-body);
-  text-align: left;
 }
-
-.guided-board-material.has-stand {
-  display: grid;
-  grid-template-columns: minmax(85px, 0.45fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(12px, 2.5vw, 32px);
-}
-
-.guided-board-material .board-stand-visual {
-  justify-self: center;
-  width: min(100%, 220px);
-}
-
-.guided-board-material .lemonade-visual {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.guided-board-material .facts {
-  display: grid;
-  gap: 8px;
-  padding-inline-start: 1.35em;
-  margin: 0;
-  list-style: disc;
-}
-
-.guided-board-material .service-flow {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.guided-board-material .service-flow li {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-  min-width: 0;
-  padding: 12px;
-  border-radius: 6px;
-  background: #e7eef9;
-}
-
-.guided-board-material .service-flow .lemonade-visual {
-  width: min(100%, 135px);
-  height: 80px;
-}
-
-.guided-board-material .flow-number {
-  position: static;
-  width: auto;
-  height: auto;
-  padding: 0;
-  color: var(--guided-accent);
-  background: none;
-  margin-bottom: 6px;
-  text-align: left;
-  font-weight: 800;
-}
-
-.guided-board-content .board-note {
-  margin: 18px 0 0;
-  color: var(--guided-muted);
-  font-size: 18px;
-}
-
-.guided-board-content .handoff p {
-  color: var(--guided-ink);
-}
-
-body[data-app-view] #app .guided-board .choices {
-  min-width: 0;
-  border: 0;
-  color: var(--guided-ink);
-}
-
-body[data-app-view] #app .guided-board .choices legend {
-  margin: 0 0 8px;
-  color: var(--guided-ink) !important;
-  font: 800 clamp(18px, 1.7vw, 24px) / 1.35 var(--reference-body);
-  font-size: clamp(19px, 1.6vw, 23px) !important;
-}
-
-body[data-app-view] #app .guided-board .answer-rule {
-  margin: 0 0 14px;
-  color: var(--guided-muted);
-  font-size: 18px;
-}
-
-body[data-app-view] #app .guided-board .answer-rule a {
-  color: var(--guided-accent);
-  font-weight: 800;
-  text-decoration: underline;
-}
-
-body[data-app-view] #app .guided-board .choices .choice {
+:root:root body[data-app-view]:has(.focused-scene) #app {
   display: flex;
-  align-items: start;
-  gap: 10px;
-  min-height: 44px;
-  margin: 0;
-  padding: 10px 12px !important;
-  border: 1px solid #adbed6 !important;
-  border-radius: 8px;
-  background: #fbfdff !important;
-  color: var(--guided-ink) !important;
-  box-shadow: none !important;
-  font: 500 clamp(18px, 1.2vw, 19px) / 1.45 var(--reference-body);
-}
-
-body[data-app-view] #app .guided-board .choices .choice.is-selected {
-  border-color: var(--guided-accent) !important;
-  background: #e1ecff !important;
-}
-
-body[data-app-view] #app .guided-board .choice:focus-within {
-  outline: 2px solid var(--guided-accent) !important;
-  outline-offset: 2px;
-}
-
-.guided-board .choice input {
-  accent-color: var(--guided-accent);
-}
-
-body[data-app-view] #app .guided-board .feedback.has-feedback {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  margin: 18px 0 0;
-  padding: 0;
-  border: 0;
-  background: none !important;
-}
-
-.guided-board .feedback[aria-hidden='true'] {
-  display: none;
-}
-
-body[data-app-view] #app .guided-board .feedback .answer-result {
-  margin: 0;
-  padding: 8px 12px;
-  border-radius: 6px;
-  background: #e6eefb;
-}
-
-body[data-app-view] #app .guided-board .feedback-turn {
-  display: block;
+  flex: 1 1 0;
   min-height: 0;
-  margin: 0;
-  padding: 10px 12px !important;
-  border: 0 !important;
-  background: #edf2f8 !important;
-}
-
-body[data-app-view] #app .guided-board .feedback-turn--pixel {
-  background: #e3edff !important;
-}
-
-body[data-app-view] #app .guided-board .feedback :is(p, strong) {
-  color: var(--guided-ink) !important;
-  font-size: clamp(18px, 1.2vw, 19px) !important;
-  line-height: 1.45;
-}
-
-body[data-app-view] #app .guided-board .feedback-turn p {
-  margin: 3px 0 0 !important;
-}
-
-@media (max-width: 720px) {
-  .guided-stage {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'cast' 'board';
-    gap: 12px;
-    padding-block: 12px;
-  }
-
-  .guided-cast {
-    position: static;
-    justify-self: start;
-    width: fit-content;
-    padding: 8px;
-  }
-
-  .guided-portrait {
-    grid-template: auto / 48px minmax(0, 1fr);
-    align-items: center;
-    gap: 8px;
-    text-align: left;
-  }
-
-  .guided-portrait-art {
-    height: 48px;
-    overflow: hidden;
-    border-radius: 50%;
-    background: #29456b;
-  }
-
-  .guided-portrait img {
-    object-fit: cover;
-    object-position: center 9%;
-    transform: scale(2.1);
-    transform-origin: center top;
-  }
-
-  .guided-portrait figcaption {
-    margin: 0;
-  }
-}
-
-@media (min-width: 721px) and (max-height: 550px) {
-  .guided-stage {
-    padding-block: 12px;
-  }
-
-  .guided-cast {
-    padding-top: 22px;
-  }
-
-  .guided-portrait-art {
-    height: 135px;
-  }
-
-  .guided-board-content {
-    padding: 18px 24px;
-  }
-}
-
-@media (max-width: 540px) {
-  .guided-board-material .service-flow {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 360px) {
-  .guided-board .choices:not(.choices--answered) .answer-rule {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
-
-/* Speaking scenes use a close portrait and a dialogue box at the bottom of the room. */
-.focus--dialogue .guided-stage {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(clamp(175px, 35vh, 420px), 1fr) auto;
-  grid-template-areas: 'cast' 'board';
-  align-items: stretch;
-  gap: 0;
-  min-height: 100%;
-  padding-block: 0 clamp(12px, 2vh, 24px);
-}
-
-.focus--dialogue .guided-cast {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 1fr);
-  isolation: isolate;
-  position: relative;
-  top: auto;
   width: 100%;
+  max-width: none;
+  margin: 0;
   padding: 0;
-  background: none;
-}
-
-.focus--dialogue .guided-backdrop {
-  position: absolute;
-  z-index: -1;
-  inset: 13% 19% 28%;
-  box-sizing: border-box;
   overflow: hidden;
-  padding: clamp(12px, 2.5vw, 38px);
-  border: clamp(5px, 0.65vw, 10px) solid #2d466a;
-  border-radius: 8px;
-  background: #f8fbff;
-  color: #182e52;
-  text-align: left;
-  box-shadow: 0 6px 0 #2d466a;
-  opacity: 0.88;
-  filter: blur(2px);
-  pointer-events: none;
 }
-
-.focus--dialogue .guided-portrait {
-  --portrait-position: 62%;
-  display: block;
-  position: relative;
-  grid-row: 1;
-  grid-column: 2;
+:root:root body[data-app-view] #app .focused-scene {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
   height: 100%;
-}
-
-.focus--dialogue .guided-portrait:has([data-character='maya']) {
-  --portrait-position: 38%;
-  grid-column: 1;
-}
-
-.focus--dialogue .guided-listener img {
-  filter: brightness(0.88);
-}
-
-.focus--dialogue .guided-portrait-art {
-  position: absolute;
-  inset: 0;
-  height: auto;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  gap: 0;
   overflow: hidden;
-  border-radius: 0;
-  background: none;
-}
-
-.focus--dialogue .guided-portrait-art::before,
-.focus--dialogue .guided-portrait figcaption,
-.guided-speech .guided-board-heading p {
-  display: none;
-}
-
-.focus--dialogue .guided-portrait img {
-  position: absolute;
-  top: clamp(-58px, -4.5vh, -22px);
-  left: var(--portrait-position);
-  width: auto;
-  height: clamp(480px, 104vh, 1050px);
-  max-width: none;
-  object-fit: contain;
-  transform: translateX(-50%);
-}
-
-.guided-speech {
-  --speech-height: 168px;
-  z-index: 1;
-  justify-self: center;
-  width: min(100%, 1140px);
-  margin-top: -12px;
-  padding: 0;
-  border: 1px solid #829cbd;
-  border-radius: 12px;
-  background: #142746;
-  box-shadow: 0 12px 24px #14274655;
-}
-
-.guided-speech .guided-board-content {
-  box-sizing: border-box;
-  height: var(--speech-height);
-  min-height: 0;
-  overflow: auto;
-  padding: clamp(16px, 3vw, 36px);
-  background: none;
-  color: #f7faff;
-}
-
-.guided-speech .guided-board-heading {
-  margin: 0 0 10px;
-  padding: 0;
-  border: 0;
-}
-
-body[data-app-view] #app .guided-speech .guided-board-heading h2 {
-  color: #c6deff;
-  font-size: clamp(20px, 2.1vw, 28px);
-}
-
-body[data-app-view] #app .guided-speech .guided-board-content > p {
-  max-width: none;
-  margin: 0;
-  color: #f7faff;
-  font-size: clamp(18px, 1.8vw, 25px);
-}
-
-.guided-speech .guided-board-content > p + p {
-  margin-top: 8px;
-}
-
-@media (min-width: 721px) and (min-height: 551px) {
-  .guided-board:not(.guided-speech) .guided-board-content {
-    min-height: clamp(290px, 52vh, 510px);
-  }
-
-  .focus--dialogue .guided-stage {
-    grid-template-rows: minmax(175px, 1fr) auto clamp(26px, 4.5vh, 48px);
-    grid-template-areas: 'cast' 'board' 'floor';
-    padding-bottom: 0;
-  }
-
-  .focus--dialogue .guided-cast {
-    grid-area: 1 / 1 / -1 / 2;
-  }
-
-  .focus--dialogue .guided-backdrop {
-    bottom: 32%;
-  }
-
-  .focus--dialogue .guided-portrait img {
-    top: clamp(8px, 1.6vh, 18px);
-  }
-}
-
-@media (min-width: 900px) {
-  .focus--dialogue .guided-portrait {
-    --portrait-position: 72%;
-  }
-
-  .focus--dialogue .guided-portrait:has([data-character='maya']) {
-    --portrait-position: 28%;
-  }
-}
-
-@media (min-width: 1451px) {
-  .focus--dialogue .guided-stage {
-    width: min(100%, 1740px);
-  }
-
-  .focus--dialogue .guided-backdrop {
-    inset-inline: 0;
-    width: min(62%, 860px);
-    margin-inline: auto;
-  }
-}
-
-@media (max-width: 720px) {
-  .focus--dialogue .guided-portrait {
-    --portrait-position: 54%;
-  }
-
-  .focus--dialogue .guided-portrait:has([data-character='maya']) {
-    --portrait-position: 46%;
-  }
-
-  .guided-speech {
-    --speech-height: 182px;
-  }
-
-  .focus--dialogue .guided-portrait img {
-    top: 0;
-    height: clamp(430px, 82vh, 620px);
-  }
-}
-
-@media (max-height: 550px) {
-  .guided-speech {
-    --speech-height: 146px;
-  }
-
-  .focus--dialogue .guided-stage {
-    grid-template-rows: minmax(115px, 1fr) auto;
-  }
-
-  .focus--dialogue .guided-portrait img {
-    top: 0;
-    height: clamp(440px, 95vh, 560px);
-  }
-}
-
-/* On wide displays the idle screen and activity share one wall position. */
-@media (min-width: 1000px) and (min-height: 551px) {
-  .focused-scene .guided-stage {
-    --wall-screen-top: clamp(32px, 7vh, 82px);
-    --wall-screen-width: min(62%, 880px);
-    --wall-screen-height: clamp(310px, 58vh, 690px);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(175px, 1fr) auto clamp(26px, 4.5vh, 48px);
-    grid-template-areas: 'cast' 'board' 'floor';
-    align-items: stretch;
-    gap: 0;
-    width: min(100%, 1740px);
-    height: 100%;
-    padding-block: 0;
-  }
-
-  .focused-scene .guided-cast {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: minmax(0, 1fr);
-    grid-area: 1 / 1 / -1 / 2;
-    position: relative;
-    top: auto;
-    padding: 0;
-    background: none;
-  }
-
-  .focus--dialogue .guided-backdrop {
-    inset: var(--wall-screen-top) 0 auto;
-    box-sizing: border-box;
-    width: var(--wall-screen-width);
-    height: var(--wall-screen-height);
-    margin-inline: auto;
-  }
-
-  .focused-scene .guided-portrait {
-    --portrait-position: 75%;
-    display: block;
-    position: relative;
-    grid-area: 1 / 2;
-    height: 100%;
-  }
-
-  .focused-scene .guided-portrait:has([data-character='maya']) {
-    --portrait-position: 25%;
-    grid-area: 1 / 1;
-  }
-
-  .focused-scene .guided-portrait-art {
-    position: absolute;
-    inset: 0;
-    height: auto;
-    overflow: hidden;
-  }
-
-  .focused-scene .guided-portrait img {
-    position: absolute;
-    top: clamp(8px, 1.6vh, 18px);
-    left: var(--portrait-position);
-    width: auto;
-    height: clamp(480px, 104vh, 1050px);
-    max-width: none;
-    transform: translateX(-50%);
-  }
-
-  .focused-scene .guided-portrait-art::before,
-  .focused-scene .guided-portrait figcaption {
-    display: none;
-  }
-
-  .focused-scene .guided-board:not(.guided-speech) {
-    grid-area: 1 / 1 / -1 / 2;
-    align-self: start;
-    justify-self: center;
-    z-index: 1;
-    width: var(--wall-screen-width);
-    height: var(--wall-screen-height);
-    margin-top: var(--wall-screen-top);
-  }
-
-  .focused-scene .guided-board:not(.guided-speech) .guided-board-content {
-    height: 100%;
-    min-height: 0;
-    overflow: auto;
-    padding: clamp(18px, 2.5vw, 38px);
-  }
-}
-
-.guided-face {
-  display: none;
-}
-
-/* Give the board the whole stage on phones, tablets and short windows. */
-@media (width < 1000px), (height < 551px) {
-  body[data-app-view] #app .guided-classroom {
-    scrollbar-gutter: auto;
-  }
-
-  .focused-scene .guided-stage {
-    grid-template: auto / minmax(0, 1fr);
-    grid-template-areas: 'board';
-    padding: 8px;
-    gap: 8px;
-  }
-
-  .focused-scene .guided-cast,
-  .focused-scene .guided-portrait {
-    display: none;
-  }
-
-  .focus--dialogue .guided-stage {
-    height: 100%;
-    grid-template-rows: minmax(0, 1fr) auto;
-    grid-template-areas: 'cast' 'board';
-  }
-
-  .focus--dialogue .guided-cast {
-    display: block;
-    grid-area: cast;
-    position: static;
-    width: 100%;
-    min-height: 0;
-    overflow: auto;
-    background: #f8fbff;
-    border: 4px solid #2d466a;
-    border-radius: 8px;
-  }
-
-  .focus--dialogue .guided-backdrop {
-    position: static;
-    width: auto;
-    border: 0;
-    box-shadow: none;
-    opacity: 1;
-    filter: none;
-    font-size: 18px;
-    line-height: 1.45;
-  }
-
-  .focused-scene .guided-board:not(.guided-speech) {
-    padding: 4px;
-  }
-
-  .focused-scene .guided-board-content,
-  .focus--dialogue .guided-backdrop {
-    padding: clamp(12px, 2.5vw, 24px);
-  }
-
-  .guided-speech {
-    margin: 0;
-  }
-
-  .guided-speech .guided-board-content {
-    height: auto;
-    max-height: 36dvh;
-  }
-
-  .guided-speech .guided-board-heading {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 6px;
-  }
-
-  .guided-face {
-    display: block;
-    position: relative;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    overflow: hidden;
-    background: #d0e4ff;
-  }
-
-  .guided-face img {
-    position: absolute;
-    width: 350%;
-    max-width: none;
-    height: auto;
-    left: -105%;
-    top: -22%;
-  }
-}
-
-@media (height < 551px) and (min-width: 620px) {
-  .focus--dialogue .guided-stage {
-    grid-template: 'cast board' minmax(0, 1fr) / minmax(0, 1.3fr) minmax(0, 1fr);
-  }
-
-  .guided-speech .guided-board-content {
-    max-height: 100%;
-  }
-
-  .guided-speech {
-    min-height: 0;
-  }
-}
-
-/* Completion classroom. */
-:root:root body[data-app-view] #app .focused-scene > .classroom {
-  container-type: size !important;
-  --scene-character-height: 85cqh;
-  --scene-floor: 16px;
-  padding: 0 !important;
-  overflow: hidden !important;
-}
-:root:root body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 30%);
-  gap: 0;
-  height: 100% !important;
-  width: 100%;
-  max-width: none;
-  padding: 0 var(--editorial-gutter);
-  align-items: center;
-}
-:root:root body[data-app-view] #app .focused-scene .speaker-panel > .cast {
-  grid-column: 2;
-  grid-row: 1;
-  position: relative;
-  height: 100% !important;
-  min-height: 0 !important;
-  width: 100%;
-  overflow: visible !important;
-}
-:root:root body[data-app-view] #app .focused-scene .speaker-panel > .speech-bubble {
-  grid-column: 1;
-  grid-row: 1;
-  justify-self: end;
-  align-self: center;
-  width: min(100%, 50vw);
-  max-width: none;
-  margin: 0 !important;
-  padding: 0 !important;
-  background: transparent !important;
-  border: 0 !important;
-}
-:root:root body[data-app-view] #app .focused-scene .speech-bubble h2 {
-  margin: 0 0 16px;
-  font-size: 22px !important;
-}
-:root:root body[data-app-view] #app .focused-scene .speech-bubble p {
-  margin: 0 0 16px !important;
-  max-width: none;
-  font-size: clamp(28px, 2.2vw, 32px) !important;
-  line-height: 1.5;
-  text-align: left;
-}
-:root:root body[data-app-view] #app .focused-scene.camera--left .speaker-panel {
-  grid-template-columns: minmax(260px, 30%) minmax(0, 1fr);
-}
-:root:root body[data-app-view] #app .focused-scene.camera--left .speaker-panel > .cast {
-  grid-column: 1;
-}
-:root:root body[data-app-view] #app .focused-scene.camera--left .speaker-panel > .speech-bubble {
-  grid-column: 2;
-  justify-self: start;
-}
-:root:root body[data-app-view] #app .focused-scene.focus--dialogue.camera--left > .classroom {
-  background:
-    linear-gradient(270deg, #102647da 0%, #1026479c 60%, #10264726 100%),
-    url('../../assets/backgrounds/classroom.webp') center/cover no-repeat !important;
-}
-:root:root
-  body[data-app-view]
-  #app
-  .focused-scene
-  :is(.speaker-panel .character, .smartboard-cast .character) {
-  position: absolute !important;
-  inset: auto !important;
-  left: 50% !important;
-  bottom: var(--scene-floor) !important;
-  height: var(--scene-character-height) !important;
-  width: calc(var(--scene-character-height) * 0.707) !important;
-  max-width: none !important;
-  margin: 0 !important;
-  transform: translateX(-50%) !important;
-}
-:root:root body[data-app-view] #app .focused-scene .character img {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  object-fit: contain !important;
-  object-position: center bottom !important;
-  transform: none !important;
-}
-:root:root body[data-app-view] #app .focused-scene .character figcaption {
-  display: none;
-}
-:root:root body[data-app-view] #app .focused-scene .smartboard-stage,
-:root:root
-  body[data-app-view]
-  #app
-  .focused-scene
-  .smartboard-stage:has(.choices, .smartboard--reading) {
-  display: grid !important;
-  grid-template-columns: minmax(0, 12%) minmax(0, 76%) minmax(0, 12%);
-  align-items: stretch;
-  gap: 0;
-  width: 100% !important;
-  max-width: none;
-  height: 100% !important;
-  min-height: 0 !important;
-  margin: 0;
-}
-:root:root body[data-app-view] #app .focused-scene .smartboard-stage .smartboard-cast,
-:root:root
-  body[data-app-view]
-  #app
-  .focused-scene
-  .smartboard-stage:has(.choices, .smartboard--reading)
-  .smartboard-cast {
-  display: block !important;
-  position: relative !important;
-  height: 100% !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  overflow: hidden !important;
-}
-:root:root body[data-app-view] #app .focused-scene .smartboard-stage-board {
-  height: calc(100% - 32px) !important;
-  max-height: none !important;
-  min-height: 0;
-  align-self: center;
-  overflow: visible !important;
-}
-:root:root body[data-app-view] #app .focused-scene .smartboard {
-  height: 100% !important;
-  padding: 0;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-:root:root body[data-app-view] #app .focused-scene .smartboard .board-screen {
-  display: flex !important;
-  flex-direction: column;
-  justify-content: center;
-  height: 100% !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  padding: 24px !important;
-  overflow: visible !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  background: #f6f1e7 !important;
-  color: #1e2d59 !important;
-}
-:root:root body[data-app-view] #app .focused-scene .smartboard .board-heading {
-  display: block !important;
-  width: 100%;
-  max-width: none !important;
-  margin: 0 0 20px !important;
-  flex: none;
-}
-:root:root body[data-app-view] #app .focused-scene .smartboard .board-heading > div {
-  width: 100%;
-  max-width: none;
-}
-:root:root body[data-app-view] #app .focused-scene .smartboard .board-heading h2 {
-  margin: 0 !important;
-  max-width: none;
-  font: 700 36px/1.15 var(--reference-display) !important;
-  color: #1e2d59 !important;
-  text-align: center !important;
-}
-:root:root
-  body[data-app-view]
-  #app
-  .focused-scene
-  .smartboard
-  :is(.board-text, .board-note, .board-quote, .reference-comparison, .handoff) {
-  padding: 0 !important;
-  margin: 16px 0 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  font-size: 20px !important;
-  line-height: 1.5;
-}
-:root:root body[data-app-view] #app .focused-scene .smartboard--reading .board-screen {
-  text-align: center;
-}
-:root:root body[data-app-view] #app .focused-scene .smartboard--reading .board-quote {
-  font: 400 clamp(36px, 3vw, 44px) / 1.35 var(--reference-display) !important;
-  text-align: center !important;
-  max-width: 35ch;
-  margin: 20px auto 0 !important;
-}
-:root:root body[data-app-view] #app .focused-scene .smartboard .service-flow {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  align-items: start;
-  margin: 20px 0;
-  padding: 0;
-}
-:root:root body[data-app-view] #app .focused-scene .smartboard .service-flow li {
-  display: grid;
-  grid-template-rows: 140px 64px minmax(52px, auto) auto;
-  align-items: start;
-  justify-items: start;
-  gap: 12px;
-  padding: 0 !important;
-  margin: 0;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-:root:root body[data-app-view] #app .focused-scene .smartboard .service-flow .lemonade-visual {
-  width: 180px !important;
-  max-width: 100%;
-  height: 140px !important;
-  margin: 0;
-}
-:root:root body[data-app-view] #app .focused-scene .smartboard .service-flow .flow-number {
-  position: static !important;
-  display: block;
-  font: 700 52px/1 var(--reference-display) !important;
-  color: #704600 !important;
-  height: 52px;
-  margin: 0 0 12px !important;
-  padding: 0;
-  background: transparent !important;
-  border: 0;
-}
-:root:root
-  body[data-app-view]
-  #app
-  .focused-scene
-  .smartboard
-  .service-flow
-  :is(strong, li > span:last-child) {
-  font-size: 20px !important;
-  line-height: 1.5;
-}
-:root:root body[data-app-view] #app .focused-scene .smartboard .service-flow strong {
-  margin: 0;
-}
-:root:root body[data-app-view] #app .closing-experience .service-flow li {
-  grid-template-rows: 64px minmax(52px, auto) auto;
-}
-:root:root body[data-app-view] #app .closing-experience .scene-actions {
-  position: relative;
-}
-:root:root body[data-app-view] #app .closing-experience .navigation-hint {
-  display: flex !important;
-  flex-direction: column;
-  align-items: center;
-  padding-bottom: 0;
-}
-:root:root body[data-app-view] #app .closing-experience .closing-restart {
-  position: static;
-  transform: none;
-  min-height: 44px;
-  padding: 4px 12px;
-  border: 0;
-  background: transparent;
-  font-size: 18px;
-  text-decoration: underline;
-  color: #1e2d59 !important;
-  -webkit-text-fill-color: #1e2d59 !important;
-}
-@media (max-width: 700px) {
-  :root:root body[data-app-view]:has(.closing-experience) {
-    --task-footer-height: 160px;
-  }
-  :root:root body[data-app-view] #app .closing-experience .scene-actions {
-    height: 156px !important;
-    min-height: 156px !important;
-    max-height: 156px !important;
-    flex-basis: 156px;
-    grid-template-rows: 72px 56px;
-    gap: 8px 12px;
-  }
-}
-@media (max-width: 1000px), (max-height: 650px) {
-  :root:root body[data-app-view] #app .focused-scene:not(.focus--dialogue) > .classroom {
-    container-type: normal !important;
-    overflow: auto !important;
-    display: block !important;
-  }
-  :root:root body[data-app-view] #app .focused-scene .smartboard-stage,
-  :root:root
-    body[data-app-view]
-    #app
-    .focused-scene
-    .smartboard-stage:has(.choices, .smartboard--reading) {
-    display: block !important;
-    height: auto !important;
-    min-height: 100% !important;
-    padding: 16px var(--editorial-gutter);
-  }
-  :root:root body[data-app-view] #app .focused-scene .smartboard-stage .smartboard-cast,
-  :root:root
-    body[data-app-view]
-    #app
-    .focused-scene
-    .smartboard-stage:has(.choices, .smartboard--reading)
-    .smartboard-cast {
+  & > :is(.story-toolbar, .chapter-line, .save-notice:empty, .design-notice:empty) {
     display: none !important;
   }
-  :root:root body[data-app-view] #app .focused-scene .smartboard-stage-board,
-  :root:root body[data-app-view] #app .focused-scene .smartboard,
-  :root:root body[data-app-view] #app .focused-scene .smartboard .board-screen {
-    height: auto !important;
-    min-height: 100% !important;
-    max-height: none !important;
-  }
-}
-@media (max-width: 700px) {
-  :root:root body[data-app-view] #app .focused-scene.focus--dialogue > .classroom {
-    container-type: normal !important;
-    overflow: auto !important;
-    display: block !important;
-    --scene-character-height: min(55vh, 360px);
-  }
-  :root:root body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel {
-    height: auto !important;
-    min-height: 100%;
-    padding-block: 20px;
-  }
-  :root:root body[data-app-view] #app .focused-scene .speaker-panel > .speech-bubble {
+  & .guided-classroom {
+    grid-area: 1 / 1;
+    min-height: 0;
     width: 100%;
+    overflow: auto;
+    scrollbar-gutter: auto;
+    background:
+      linear-gradient(#182e5233, #11243d88),
+      url('../../assets/backgrounds/classroom.webp') center/cover;
+    color: #182b50;
   }
-  :root:root body[data-app-view] #app .focused-scene .smartboard .service-flow {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-  :root:root body[data-app-view] #app .focused-scene .smartboard .service-flow li {
-    grid-template-rows: 140px 64px auto auto;
-  }
-  :root:root body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel,
-  :root:root body[data-app-view] #app .focused-scene.focus--dialogue.camera--left .speaker-panel {
-    grid-template-columns: minmax(0, 1fr) !important;
-    grid-template-rows: auto 160px;
-    min-width: 0;
-    max-width: 100%;
-    gap: 12px;
-    --scene-character-height: 160px;
-  }
-  :root:root body[data-app-view] #app .focused-scene .speaker-panel > .cast,
-  :root:root body[data-app-view] #app .focused-scene.camera--left .speaker-panel > .cast {
-    grid-column: 1 !important;
-    grid-row: 2;
-    min-width: 0;
+  & .guided-stage {
+    display: grid;
+    position: relative;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     width: 100%;
-    height: 160px !important;
-    overflow: hidden !important;
+    height: 100%;
+    min-height: 0;
+    max-width: 1800px;
+    margin: auto;
+    padding: clamp(20px, 3vh, 40px) clamp(24px, 12vw, 240px);
+    gap: 0;
   }
-  :root:root body[data-app-view] #app .focused-scene .speaker-panel > .speech-bubble,
-  :root:root body[data-app-view] #app .focused-scene.camera--left .speaker-panel > .speech-bubble {
-    grid-column: 1 !important;
+  & .guided-cast {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 0;
+    padding: 0;
+    background: none;
+    pointer-events: none;
+  }
+  & .guided-backdrop {
+    display: none;
+  }
+  & .guided-portrait {
+    display: block;
+    grid-column: 2;
     grid-row: 1;
-    min-width: 0;
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+    &.guided-listener {
+      display: block;
+    }
+    &:has([data-character='maya']) {
+      grid-column: 1;
+    }
+    & figcaption {
+      display: none;
+    }
+  }
+  & .guided-portrait-art {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    overflow: hidden;
+    &::before {
+      display: none;
+    }
+    & img {
+      position: absolute;
+      top: 2%;
+      left: 84%;
+      width: auto;
+      height: 112%;
+      max-width: none;
+      transform: translateX(-50%);
+    }
+  }
+  & .guided-portrait:has([data-character='maya']) img {
+    left: 16%;
+  }
+  & .guided-board {
+    grid-area: 1 / 1;
+    position: relative;
+    z-index: 1;
+    display: block;
     width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    border: 1px solid #dfd5c2;
+    border-radius: 16px;
+    background: #fffaf0;
+    box-shadow: 0 8px 24px #0c1f3933;
+    overflow: auto;
   }
-  :root:root body[data-app-view] #app .focused-scene .speech-bubble p {
-    font-size: 28px !important;
+  & .guided-board-content {
+    display: grid;
+    align-content: safe center;
+    gap: 20px;
+    min-height: 100%;
+    height: auto;
+    max-height: none;
+    padding: clamp(24px, 3vw, 56px);
+    border: 0;
+    background: none;
+    color: #182b50;
+    overflow: visible;
+    font-size: clamp(20px, 1.5vw, 28px);
+    line-height: 1.5;
   }
-  :root:root body[data-app-view] #app .focused-scene .smartboard .board-heading h2 {
-    font-size: 30px !important;
+  & .guided-board-heading {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    & p {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: #354762;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    & h2 {
+      margin: 0;
+      color: #182b50;
+      font:
+        650 clamp(28px, 2.5vw, 46px) / 1.15 Fraunces,
+        Georgia,
+        serif !important;
+    }
   }
-  :root:root body[data-app-view] #app .focused-scene .smartboard--reading .board-quote {
-    font-size: 36px !important;
+  & :is(.board-text, .board-quote, .board-note, .handoff) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #182b50;
+    font-size: clamp(20px, 1.5vw, 28px) !important;
+    line-height: 1.5;
+  }
+  & .handoff p {
+    color: #182b50 !important;
+  }
+  & .board-note {
+    margin-top: 20px;
+    color: #354762;
+  }
+  & .guided-board-material.has-stand {
+    display: grid;
+    grid-template-columns: minmax(140px, 28%) 1fr;
+    align-items: center;
+    gap: 32px;
+  }
+  & .board-stand-visual {
+    width: 100%;
+    max-width: 300px;
+    margin: 0;
+  }
+  & .facts {
+    display: grid;
+    gap: 20px;
+    margin: 0;
+    padding-left: 24px;
+  }
+  & .service-flow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 3vw, 44px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    & li {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: 14px;
+      padding: 0;
+      margin: 0;
+      background: none;
+      border: 0;
+      box-shadow: none;
+    }
+    & li::before {
+      display: none;
+    }
+    & strong {
+      font:
+        650 clamp(24px, 1.8vw, 32px) / 1.2 Fraunces,
+        Georgia,
+        serif !important;
+      color: #182b50;
+    }
+    & li > span:last-child {
+      font-size: clamp(20px, 1.4vw, 26px) !important;
+      line-height: 1.45;
+    }
+    & .flow-number {
+      position: static;
+      height: auto;
+      padding: 0;
+      margin: 0;
+      font:
+        650 42px/1 Fraunces,
+        Georgia,
+        serif;
+      background: none;
+      color: #87600a;
+    }
+    & .lemonade-visual {
+      order: -1;
+      width: 100%;
+      height: clamp(110px, 17vh, 200px);
+      margin: 0;
+    }
+  }
+  & .choices {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    & legend {
+      float: none;
+      width: 100%;
+      margin: 0 0 12px;
+      padding: 0;
+      font:
+        650 clamp(26px, 2.1vw, 38px) / 1.2 Fraunces,
+        Georgia,
+        serif !important;
+    }
+    & .answer-rule {
+      margin: 0 0 20px;
+      font-size: 18px;
+    }
+    & .choice-list {
+      display: grid;
+      gap: 14px;
+    }
+    & .choice {
+      display: flex;
+      align-items: start;
+      gap: 14px;
+      margin: 0;
+      padding: 16px 20px !important;
+      border: 1px solid #aebac8 !important;
+      border-radius: 8px !important;
+      background: #fffdf8 !important;
+    }
+    & .choice.is-selected {
+      border-color: #244c7d !important;
+      background: #e4eef5 !important;
+      box-shadow: inset 0 0 0 1px #244c7d;
+    }
+    & input {
+      flex: none;
+      margin: 5px 0 0;
+    }
+    & .choice-copy {
+      font-size: clamp(19px, 1.3vw, 25px) !important;
+      line-height: 1.4;
+    }
+    & .choice-result {
+      display: inline;
+      margin-right: 8px;
+    }
+    & .answer-result {
+      margin: 16px 0 0;
+      font-size: 20px;
+      color: #182b50 !important;
+      -webkit-text-fill-color: #182b50 !important;
+    }
+    & .answer-result strong {
+      color: #182b50 !important;
+      -webkit-text-fill-color: #182b50 !important;
+    }
+  }
+  & > .dialogue {
+    grid-area: 2 / 1;
+    position: static;
+    display: grid;
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 0 var(--editorial-gutter) 12px !important;
+    margin: 0;
+    background: #f6f1e7 !important;
+    border: 0;
+  }
+  & .scene-actions {
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(100px, 1fr) minmax(0, 2fr) minmax(100px, 1fr);
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: auto !important;
+    min-height: 68px !important;
+    max-height: none !important;
+    margin: 0;
+    padding: 8px 0 !important;
+    background: transparent !important;
+  }
+  & .scene-actions .navigation-hint {
+    display: flex !important;
+    flex-flow: row wrap !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 18px;
+    padding: 0;
+  }
+  & .navigation-progress {
+    font: 600 18px/1.3 var(--reference-body);
+  }
+  & .nav-button {
+    width: auto;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 44px;
+    padding: 10px 16px;
+    line-height: 1.3;
+    white-space: normal;
+  }
+  & .nav-button--back {
+    justify-self: start;
+  }
+  & .nav-button--next {
+    justify-self: end;
+  }
+  & .scene-progress {
+    position: static;
+    display: block !important;
+    width: 100%;
+    height: 5px !important;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #c6cbd4;
+    overflow: hidden;
+  }
+  & .scene-progress-fill {
+    display: block;
+    height: 100%;
+    width: var(--story-progress);
+    background: #b47700;
+  }
+  & .story-read {
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #536581;
+    background: #fffaf0 !important;
+    color: #182b50 !important;
+    -webkit-text-fill-color: #182b50 !important;
+    border-radius: 5px;
+  }
+  & .guided-face {
+    display: none;
+  }
+  & .story-read[aria-pressed='true'] {
+    background: #f4c25a !important;
+    color: #182b50 !important;
+    -webkit-text-fill-color: #182b50 !important;
+    border-color: #182b50;
   }
 }
-@media (min-width: 701px) and (max-height: 650px) {
-  :root:root body[data-app-view] #app .focused-scene.focus--dialogue > .classroom {
-    container-type: normal !important;
-    overflow: auto !important;
-    display: block !important;
-    --scene-character-height: 240px;
+:root:root body[data-app-view] #app .focus--dialogue {
+  & .guided-stage {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    padding: 20px 32px;
+    gap: 16px;
   }
-  :root:root body[data-app-view] #app .focused-scene.focus--dialogue .speaker-panel {
-    height: auto !important;
-    min-height: 280px;
-    padding-block: 20px;
+  & .guided-cast {
+    position: relative;
+    grid-area: 1 / 1;
+    display: grid;
+    min-height: 0;
+  }
+  & .guided-portrait {
+    grid-column: 2;
+    height: 100%;
+  }
+  & .guided-portrait:has([data-character='maya']) {
+    grid-column: 1;
+  }
+  & .guided-portrait.guided-listener {
+    display: block !important;
+    filter: brightness(0.9);
+  }
+  & .guided-portrait-art {
+    inset: 0;
+    height: 100%;
+    overflow: visible;
+  }
+  & .guided-portrait-art img,
+  & .guided-portrait:has([data-character='maya']) img {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    transform: none;
+    object-fit: contain;
+    object-position: center bottom;
+  }
+  & .guided-speech {
+    grid-area: 2 / 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    width: min(100%, 1140px);
+    height: auto;
+    max-height: none;
+    margin: 0 auto;
+    padding: 20px 28px;
+    gap: 12px;
+    border: 1px solid #829cbd;
+    border-radius: 12px;
+    background: #142746;
+    color: #f7faff;
+  }
+  & .guided-speech .guided-board-content {
+    display: block;
+    min-height: 0;
+    height: auto;
+    padding: 0;
+    color: #f7faff;
+  }
+  & .guided-speech .guided-board-heading {
+    margin: 0 0 10px;
+  }
+  & .guided-speech .guided-board-heading h2 {
+    color: #c6deff;
+    font: 650 clamp(20px, 2.1vw, 28px) / 1.2 var(--reference-body) !important;
+  }
+  & .guided-speech .guided-board-heading p {
+    display: none;
+  }
+  & .guided-speech .guided-board-content > p {
+    margin: 0;
+    font-size: clamp(20px, 1.8vw, 25px) !important;
+    line-height: 1.45;
+    color: #f7faff;
+  }
+  & .guided-speech .story-read {
+    grid-row: 2;
+    justify-self: end;
+    margin: 0;
+    color: #182b50;
+    background: #fffaf0;
+  }
+}
+@media (max-width: 699px) {
+  :root:root body[data-app-view] #app .focused-scene {
+    & .guided-stage {
+      padding: 12px;
+    }
+    & .guided-cast {
+      display: none;
+    }
+    & .guided-board {
+      border-radius: 10px;
+    }
+    & .guided-board-content {
+      align-content: start;
+      min-height: 100%;
+      padding: 20px;
+      gap: 18px;
+      font-size: 18px;
+    }
+    & .guided-board-heading h2 {
+      font-size: 28px !important;
+    }
+    & .guided-board-heading p {
+      font-size: 18px;
+    }
+    & :is(.board-text, .board-quote, .board-note) {
+      font-size: 19px !important;
+    }
+    & .service-flow {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    & .service-flow li {
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      align-items: center;
+      gap: 4px 12px;
+    }
+    & .service-flow strong {
+      font-size: 21px !important;
+    }
+    & .service-flow .lemonade-visual {
+      grid-area: 1 / 1 / 3 / 2;
+      width: 54px;
+      height: 64px;
+    }
+    & .service-flow li > span:last-child {
+      grid-column: 2;
+      font-size: 18px !important;
+    }
+    & .service-flow .flow-number {
+      grid-area: 1 / 1 / 3 / 2;
+      font-size: 32px;
+    }
+    & .guided-board-material.has-stand {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    & .board-stand-visual {
+      max-width: 160px;
+      justify-self: center;
+    }
+    & .choices legend {
+      font-size: 24px !important;
+    }
+    & .choices .answer-rule {
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+    & .choices .choice-list {
+      gap: 10px;
+    }
+    & .choices .choice {
+      padding: 12px !important;
+      gap: 10px;
+    }
+    & .choices .choice-copy {
+      font-size: 18px !important;
+    }
+    & .choices .answer-result {
+      font-size: 18px;
+      margin-top: 12px;
+    }
+    & > .dialogue {
+      padding: 0 12px 10px !important;
+    }
+    & .scene-actions {
+      grid-template-columns: minmax(60px, 1fr) minmax(0, 2fr);
+      grid-template-rows: auto auto;
+      gap: 4px 12px;
+    }
+    & .scene-actions .navigation-hint {
+      grid-area: 1 / 1 / 2 / -1;
+      flex-wrap: nowrap !important;
+      justify-content: space-between;
+    }
+    & .nav-button--back {
+      grid-area: 2 / 1;
+    }
+    & .nav-button--next {
+      grid-area: 2 / 2;
+    }
+    & .navigation-progress {
+      font-size: 18px;
+    }
+  }
+  :root:root body[data-app-view] #app .focused-scene:not(.focus--dialogue) {
+    & .guided-classroom {
+      background: #fffaf0;
+    }
+    & .guided-stage {
+      height: auto;
+      min-height: 100%;
+      padding: 0;
+    }
+    & .guided-board {
+      height: auto;
+      min-height: 100%;
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    & .guided-board-content {
+      padding: 20px;
+    }
+  }
+  :root:root body[data-app-view] #app .focus--dialogue {
+    & .guided-stage {
+      padding: 0 12px 12px;
+    }
+    & .guided-cast {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .guided-portrait.guided-listener {
+      display: none !important;
+    }
+    & .guided-portrait,
+    & .guided-portrait:has([data-character='maya']) {
+      grid-column: 1;
+    }
+    & .guided-speech {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      width: 100%;
+      margin: 0;
+      padding: 20px;
+    }
+    & .guided-speech .guided-board-content {
+      padding: 0;
+    }
+    & .guided-speech .guided-board-heading h2 {
+      font-size: 20px !important;
+    }
+    & .guided-speech .guided-board-content > p {
+      font-size: 20px !important;
+    }
+    & .guided-speech .story-read {
+      justify-self: end;
+    }
+  }
+}
+@media (max-height: 550px) and (min-width: 700px) {
+  :root:root body[data-app-view] #app .focus--dialogue {
+    & .guided-stage {
+      grid-template: minmax(0, 1fr) / 32% minmax(0, 1fr);
+      padding: 12px;
+      gap: 16px;
+    }
+    & .guided-cast {
+      grid-area: 1 / 1;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .guided-portrait,
+    & .guided-portrait:has([data-character='maya']) {
+      grid-column: 1;
+    }
+    & .guided-portrait.guided-listener {
+      display: none !important;
+    }
+    & .guided-speech {
+      grid-area: 1 / 2;
+      width: 100%;
+      margin: 0;
+      padding: 16px;
+      align-self: center;
+    }
+    & .guided-speech .guided-board-content > p {
+      font-size: 20px !important;
+    }
+  }
+}
+@media (max-width: 699px) and (max-height: 650px) {
+  :root:root body[data-app-view] #app .focus--dialogue .guided-stage {
+    height: auto;
+    min-height: 100%;
+    grid-template-rows: 180px auto;
   }
 }

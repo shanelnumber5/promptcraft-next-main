@@ -15,6 +15,24 @@ const assert = require('node:assert/strict');
     '../../src/features/workspace/project-file.js'
   );
   const { renderPartner } = await import('../../src/features/workspace/partner-view.js');
+  const historyState = freshWorkspace();
+  historyState.babbage.history = [
+    {
+      role: 'assistant',
+      content: JSON.stringify({
+        version: 1,
+        tone: 'serious',
+        aside: '',
+        message: 'Compare the staffing evidence.',
+      }),
+    },
+  ];
+  const historyHTML = renderPartner(historyState, { configured: true, pending: false }, 'history');
+  assert(historyHTML.includes('Compare the staffing evidence.'));
+  assert(
+    !historyHTML.includes('&quot;tone&quot;'),
+    'History pages the feedback message rather than its service envelope',
+  );
   const { clarificationChoices, renderQuestion } = await import(
     '../../src/features/design/conversation-view.js'
   );
@@ -208,10 +226,10 @@ const assert = require('node:assert/strict');
   assert(!renderReview(state, { pending: true }, 'rationale').includes('Check My Revision'));
   state.creative.review.status = 'pending';
   html = renderReview(state, { pending: false }, 'rationale');
-  assert(html.includes('Babbage is working'), 'Review-specific pending state is visible');
+  assert(html.includes('Reviewing your activity'), 'Review-specific pending state is visible');
   assert(
-    html.includes('babbage-engine') && html.includes('babbage-progress'),
-    'Review uses the shared loading animation',
+    !html.includes('babbage-engine') && html.includes('babbage-progress'),
+    'Review uses the shared quiet loading status',
   );
   assert(html.includes('aria-busy="true"'));
   assert(!html.includes('data-action="check-workspace-revision"'));
@@ -325,7 +343,7 @@ const assert = require('node:assert/strict');
   assert(
     renderPartner(buildState, { pending: true, configured: true }, 'work', {
       task: 'draft',
-    }).includes('Develop your activity with Babbage'),
+    }).includes('Preparing your ideas'),
   );
   const creative = renderWorkspace(
     buildState,
@@ -520,15 +538,15 @@ const assert = require('node:assert/strict');
   chosen.design.revision = 'Use two case facts and revisit the decision.';
   chosen.designPanel = 'reason';
   const preview = renderWorkspacePreview(chosen, 'draft');
-  assert(preview.includes(chosen.design.revision) && preview.includes(chosen.teacher.learningGoal));
+  assert(preview.includes(chosen.design.revision));
   assert(
-    preview.indexOf('workspace-draft-context') < preview.indexOf('workspace-draft-document'),
-    'Context appears before activity directions',
+    !preview.includes(chosen.teacher.learningGoal),
+    'Preview reads one kind of content at a time',
   );
-  assert(
-    preview.includes('Design context') &&
-      preview.includes('separate from the student-facing directions'),
-  );
+  const contextPreview = renderWorkspacePreview(chosen, 'draft', { previewPart: 'context' });
+  assert(contextPreview.includes(chosen.teacher.learningGoal));
+  assert(contextPreview.includes('not part of the student directions'));
+  assert(!contextPreview.includes(chosen.design.revision));
   const { purposefulRedesign } = await import('../../src/shared/purposeful-redesign.js');
   const { buildBabbageRequest } = await import('../../src/features/design/babbage-client.js');
   const guided = structuredClone(chosen);

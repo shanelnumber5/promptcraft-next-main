@@ -380,7 +380,11 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     await send('Page.addScriptToEvaluateOnNewDocument', {
       source: `(()=>{const original=window.fetch.bind(window);window.fetch=(url,options)=>original(String(url).startsWith('https://promptcraft-discussion.netlify.app/.netlify/functions/babbage')?'/api/babbage':url,options);})()`,
     });
-    if (process.env.PC_BROWSER_FEATURE === 'consistency') {
+    if (process.env.PC_BROWSER_FEATURE === 'scenario-view') {
+      await require('./scenario-view-checks.cjs')({ send, evaluate, waitFor, shot });
+    } else if (process.env.PC_BROWSER_FEATURE === 'presentation') {
+      await require('./presentation-checks.cjs')({ send, evaluate, waitFor, shot, key });
+    } else if (process.env.PC_BROWSER_FEATURE === 'consistency') {
       await require('./consistency-checks.cjs')({
         send,
         evaluate,

@@ -7,9 +7,23 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
     await evaluate('document.fonts.ready');
   };
   const navigationIssues = [];
+  const smartboardIssues = [];
   const capture = async (label) => {
     await evaluate('window.scrollTo(0,0)');
     await evaluate('Promise.all([...document.images].map(image=>image.decode().catch(()=>{})))');
+    assert(
+      await evaluate(
+        `(()=>{return [...document.querySelectorAll('dialog[open]')].every(dialog=>{const r=dialog.getBoundingClientRect();return r.left>=-1 && r.top>=-1 && r.right<=innerWidth+1 && r.bottom<=innerHeight+1;});})()`,
+      ),
+      label + ': the complete dialog fits the viewport',
+    );
+    if (await evaluate('innerWidth===1920 && innerHeight===1080')) {
+      const overflow = await evaluate(`(()=>{
+        const selectors = 'main,.guided-classroom,.guided-board,.guided-board-content,.design-page-fields,.lab-menu-layout,.lab-detail,.maya-dialogue,.maya-state';
+        return [...document.querySelectorAll(selectors)].filter(el=>el.getBoundingClientRect().height && !el.closest('[hidden]')).filter(el=>el.scrollHeight>el.clientHeight+2 || el.scrollWidth>el.clientWidth+2).map(el=>({element:el.id || el.className,extraHeight:el.scrollHeight-el.clientHeight,extraWidth:el.scrollWidth-el.clientWidth}));
+      })()`);
+      if (overflow.length) smartboardIssues.push({ screen: label, overflow });
+    }
     if (label.includes('-public-') || label.endsWith('-guide-empty')) {
       assert(
         await evaluate(
@@ -18,7 +32,7 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
         label + ': public navigation does not overlap the brand or chooser',
       );
     }
-    if (label.includes('-story-') || label.includes('-closing-')) {
+    if (/-(?:story-\d+-|closing-(?:board|dialogue)-)/.test(label)) {
       assert(
         await evaluate(
           `(()=>{const toolbar=document.querySelector('[data-header-story-audio]:not([hidden])') || document.querySelector('.story-toolbar');if(!toolbar||!toolbar.getBoundingClientRect().height)return true;const bounds=toolbar.getBoundingClientRect();return [...toolbar.querySelectorAll('button')].filter(el=>el.getClientRects().length).every(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>=44&&r.left>=bounds.left&&r.right<=bounds.right+1&&r.top>=bounds.top&&r.bottom<=bounds.bottom+1;});})()`,
@@ -63,7 +77,7 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
     }
     if (
       label.startsWith('landscape-') &&
-      (label.includes('-story-') || label.includes('-closing-'))
+      /-(?:story-\d+-|closing-(?:board|dialogue)-)/.test(label)
     ) {
       const landscape = await evaluate(
         `(()=>{const nav=document.querySelector('.scene-actions').getBoundingClientRect(),audio=(document.querySelector('[data-header-story-audio]:not([hidden])') || document.querySelector('.story-read') || document.querySelector('.story-toolbar')).getBoundingClientRect();return {visible:audio.height>0 && audio.top>=0 && audio.bottom<=innerHeight+1 && nav.top>=0 && nav.bottom<=innerHeight+1,nav:nav.toJSON(),audio:audio.toJSON(),height:innerHeight};})()`,
@@ -319,6 +333,13 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
       await evaluate(`window.renderScreenReview(${JSON.stringify(options)})`);
       await capture(`${device}-studio-${name}`);
     }
+    await evaluate(`(async()=>{
+      const {createAiWaiting}=await import('/src/features/design/ai-waiting.js');
+      window.screenWaiting=createAiWaiting({onCancel(){window.screenWaiting({pending:false});}});
+      window.screenWaiting({pending:true,stage:'working',intent:'explore'});
+    })()`);
+    await capture(`${device}-dialog-waiting`);
+    await evaluate('window.screenWaiting({pending:false})');
     await evaluate('window.renderScreenReview({panel:"reason",review:"checks"})');
     for (const stage of ['board', 'dialogue']) {
       for (const page of stage === 'board' ? [0] : [0, 1, 2, 3]) {
@@ -397,10 +418,19 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
     for (const id of ids) {
       await go('lab&idea=' + id);
       await capture(`${device}-lab-${id}`);
+      for (const part of ['steps', 'teaching']) {
+        await go('lab&idea=' + id + '&part=' + part);
+        await capture(`${device}-lab-${id}-${part}`);
+      }
     }
     console.log(
       `${device} captured: public topics, all story stages and choices, studio utilities, AI states, closing, dialogs and all Idea Lab details.`,
     );
   }
   assert.deepEqual(navigationIssues, [], 'Dialogue navigation stays inside every dialog');
+  require('node:fs').writeFileSync(
+    require('node:path').join(process.env.PC_BROWSER_OUTPUT, 'smartboard-fit.json'),
+    JSON.stringify(smartboardIssues, null, 2),
+  );
+  assert.deepEqual(smartboardIssues, [], 'Every 1920×1080 teaching screen fits without scrolling');
 };

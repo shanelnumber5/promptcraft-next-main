@@ -8,7 +8,7 @@ mountDropdowns();
 mountPublicNavigation();
 const references = document.querySelector('.header-actions [data-action="open-references"]');
 references.addEventListener('click', () =>
-  openReferences(view === 'play' ? references : document.getElementById('site-menu-toggle')),
+  openReferences(document.getElementById('site-menu-toggle')),
 );
 const params = new URLSearchParams(window.location.search);
 const requested = params.get('view');
@@ -49,10 +49,6 @@ document
         : '#entry-title',
   );
 if (view === 'play') {
-  const actions = document.querySelector('.header-actions');
-  actions.classList.add('story-actions');
-  actions.replaceChildren(restart, references);
-  references.innerHTML = 'Sources<span> &amp; samples</span>';
   rememberPath('play');
   const { readScenarioStudio } = await import('../features/workspace/scenario-storage.js');
   const scenarioState = readScenarioStudio();

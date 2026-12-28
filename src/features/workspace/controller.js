@@ -72,8 +72,10 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
     {
       speaker: 'pixel',
       text:
-        (app.querySelector('.speech-bubble') || app.querySelector('.board-screen'))?.innerText ||
-        '',
+        (
+          app.querySelector('.guided-speech .guided-board-content') ||
+          app.querySelector('.guided-board-content')
+        )?.innerText || '',
     },
   ];
   let closingStage = scenario ? 'board' : 'dialogue';
@@ -852,6 +854,19 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       focusTask();
       return;
     }
+    const previewPart = event.target.closest('[data-preview-part]');
+    const previewContext = event.target.closest('[data-preview-context]');
+    const draftSource = event.target.closest('[data-draft-source]');
+    const possibility = event.target.closest('[data-possibility-index]');
+    if (previewPart || previewContext || draftSource || possibility) {
+      if (previewPart) ui.previewPart = previewPart.dataset.previewPart;
+      if (previewContext) ui.previewContextPage = Number(previewContext.dataset.previewContext);
+      if (draftSource) ui.draftSource = draftSource.dataset.draftSource;
+      if (possibility) ui.possibilityIndex = Number(possibility.dataset.possibilityIndex);
+      render();
+      focusTask();
+      return;
+    }
     const part = event.target.closest('[data-idea-part]');
     if (part) {
       ui.part = part.dataset.ideaPart;
@@ -869,6 +884,7 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
     const history = event.target.closest('[data-history-index]');
     if (history) {
       ui.historyIndex = Number(history.dataset.historyIndex);
+      ui.historyMessagePage = 0;
       render();
       focusTask();
       return;
@@ -879,6 +895,8 @@ export function mountWorkspace(app, params, { scenario = false } = {}) {
       if (
         [
           'yourDraftPage',
+          'previewDraftPage',
+          'historyMessagePage',
           'suggestionPage',
           'reviewNotesPage',
           'reviewDraftPage',

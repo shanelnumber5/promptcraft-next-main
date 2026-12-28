@@ -1,72 +1,115 @@
-/* Keep the activity visible behind the request status. */
-:root:root body[data-app-view] dialog.ai-waiting-dialog {
-  --space: clamp(20px, 4vw, 40px);
-  width: min(590px, 92vw) !important;
-  height: auto !important;
-  max-height: 92dvh;
-  margin: auto;
-  padding: 0 var(--space) var(--space) !important;
-  background: url('../../assets/living-painting/paper-grain.svg'), #fcf8ef !important;
-  color: #14264d !important;
-  box-shadow: 0 20px 65px #08193455 !important;
-  gap: 24px;
-  align-content: start;
-  grid-template-columns: minmax(0, 1fr);
-}
-:root:root body[data-app-view] dialog.ai-waiting-dialog::backdrop {
-  background: #10254b88;
-  backdrop-filter: blur(5px);
-}
-:root:root body[data-app-view] dialog.ai-waiting-dialog::before {
-  content: '';
-  margin-inline: calc(-1 * var(--space));
-  height: clamp(64px, 15vh, 130px);
-  background: url('../../assets/living-painting/painting.webp') center 20% / cover;
-}
-:root:root body[data-app-view] dialog.ai-waiting-dialog {
-  & .babbage-loading {
-    display: block !important;
-  }
-  & .babbage-loading-copy :is(p, span, strong) {
-    color: #14264d !important;
-    -webkit-text-fill-color: currentColor !important;
-    font-size: 18px;
+/* A quiet, indeterminate request status. No simulated percentage. */
+:root:root body[data-app-view] .babbage-loading {
+  display: block !important;
+  width: 100%;
+  max-width: 680px;
+  min-height: 0 !important;
+  margin: 0;
+  padding: 24px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: #182b50 !important;
+  & .babbage-loading-heading {
+    display: block;
   }
   & .babbage-loading-heading strong {
-    font: 600 clamp(26px, 4vw, 36px)/1.15 var(--reference-display) !important;
+    display: block;
+    margin: 0;
+    color: #182b50 !important;
+    -webkit-text-fill-color: #182b50 !important;
+    font:
+      650 clamp(26px, 2.5vw, 36px) / 1.2 Fraunces,
+      Georgia,
+      serif !important;
   }
-  & .babbage-loading-copy p {
-    margin: 10px 0 0;
+  & .babbage-loading-note {
+    color: #354762 !important;
+    -webkit-text-fill-color: #354762 !important;
+    font-size: 18px;
+  }
+  & p {
+    margin: 12px 0 0;
+    color: #354762 !important;
+    -webkit-text-fill-color: #354762 !important;
+    font-size: 18px;
   }
   & .babbage-progress {
-    height: 5px;
-    margin: 22px 0 16px;
-    background: #dcd5c6 !important;
+    height: 6px;
+    margin: 24px 0 16px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #d7d9df !important;
   }
   & .babbage-progress span {
-    background: linear-gradient(90deg, transparent, #ac6706, transparent) !important;
-    animation: waiting-light 3s ease-in-out infinite alternate !important;
+    display: block;
+    height: 100%;
+    width: 35% !important;
+    background: #1e2d59 !important;
+    transform: none;
+    animation: request-pulse 2s ease-in-out infinite alternate !important;
+  }
+  &[data-loading-stage='4'] .babbage-progress span {
+    width: 100% !important;
+    animation: none !important;
+  }
+}
+:root:root body[data-app-view] dialog.ai-waiting-dialog {
+  position: fixed !important;
+  transform: none !important;
+  display: grid;
+  grid-template: auto auto / minmax(0, 1fr);
+  gap: 16px;
+  width: min(600px, calc(100vw - 32px)) !important;
+  height: fit-content !important;
+  min-height: 0 !important;
+  max-height: calc(100dvh - 32px);
+  inset: 0 !important;
+  margin: auto !important;
+  padding: 28px !important;
+  background: #fffaf0 !important;
+  color: #182b50 !important;
+  border: 1px solid #c9c3b5;
+  border-radius: 12px;
+  box-shadow: 0 16px 60px #08193455 !important;
+  &::before {
+    display: none;
+  }
+  &::backdrop {
+    background: #10254b80;
+    backdrop-filter: blur(3px);
+  }
+  & .babbage-loading {
+    padding: 0 !important;
+  }
+  & .babbage-loading .babbage-loading-copy :is(p, span, strong) {
+    color: #182b50 !important;
+    -webkit-text-fill-color: #182b50 !important;
   }
   & > button {
     justify-self: end;
-    background: #14264d !important;
-    padding: 10px 24px !important;
-    text-decoration: none !important;
-  }
-  & > button:focus-visible {
-    outline: 2px solid #14264d !important;
-    outline-offset: 3px;
+    min-height: 44px;
+    padding: 10px 20px !important;
+    border-radius: 6px;
+    background: #1e2d59 !important;
+    color: #fff !important;
     text-decoration: none !important;
   }
 }
-@keyframes waiting-light {
-  from { transform: translateX(-25%); }
-  to { transform: translateX(188%); }
+@keyframes request-pulse {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root:root body[data-app-view] dialog.ai-waiting-dialog .babbage-progress span {
+  :root:root body[data-app-view] .babbage-loading .babbage-progress span {
     animation: none !important;
-    width: 100% !important;
+    width: 35% !important;
+    opacity: 1;
     transform: none;
   }
 }

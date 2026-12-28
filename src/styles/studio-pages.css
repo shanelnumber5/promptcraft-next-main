@@ -375,85 +375,6 @@
   background: transparent !important;
 }
 
-/* Keep the loading text inside the dialog and its progress genuinely busy. */
-:root:root body[data-app-view] .ai-waiting-dialog .babbage-loading {
-  grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.2fr);
-  gap: 40px;
-}
-:root:root body[data-app-view] .babbage-loading-copy {
-  min-width: 0;
-  max-width: 100%;
-}
-:root:root body[data-app-view] .babbage-loading-heading strong {
-  display: block;
-  white-space: normal !important;
-  overflow-wrap: anywhere;
-  max-width: 100%;
-  font-size: clamp(32px, 3.2vw, 48px) !important;
-  line-height: 1.2;
-}
-:root:root body[data-app-view] .ai-waiting-dialog .babbage-engine {
-  min-width: 0;
-  max-width: 100%;
-}
-:root:root body[data-app-view] .babbage-engine--production {
-  --engine-cycle: 4.8s;
-}
-:root:root body[data-app-view] .babbage-engine--production :is(.engine-gear, .engine-rocker) {
-  transform-box: view-box;
-  transform-origin: 0 0;
-}
-:root:root body[data-app-view] .babbage-engine--production .engine-gear {
-  animation: engine-turn var(--engine-cycle) linear infinite;
-}
-:root:root body[data-app-view] .babbage-engine--production .engine-gear--meshed {
-  animation-direction: reverse;
-}
-:root:root body[data-app-view] .babbage-engine--production .engine-index {
-  animation: engine-index var(--engine-cycle) steps(6, end) infinite;
-}
-:root:root body[data-app-view] .babbage-engine--production .engine-index--alternate {
-  animation-delay: calc(var(--engine-cycle) / -2);
-}
-:root:root body[data-app-view] .babbage-engine--production .engine-rocker {
-  animation: engine-rock var(--engine-cycle) ease-in-out infinite;
-}
-@keyframes engine-index {
-  0%,
-  32% {
-    transform: translateX(0);
-  }
-  58%,
-  100% {
-    transform: translateX(var(--index-travel));
-  }
-}
-@keyframes engine-rock {
-  0%,
-  50%,
-  100% {
-    transform: rotate(0deg);
-  }
-  25% {
-    transform: rotate(-2deg);
-  }
-  75% {
-    transform: rotate(2deg);
-  }
-}
-:root:root body[data-app-view] .babbage-progress {
-  overflow: hidden;
-}
-:root:root body[data-app-view] .babbage-progress span {
-  width: 38% !important;
-  animation: analysis-progress 1.6s ease-in-out infinite !important;
-  transform: translateX(-110%);
-}
-@keyframes analysis-progress {
-  to {
-    transform: translateX(370%);
-  }
-}
 @media (max-width: 760px) {
   :root:root
     body[data-app-view='workspace']
@@ -556,5 +477,228 @@
     animation: none !important;
     transform: none;
     width: 100% !important;
+  }
+}
+
+/* Focused reading and a visible decision replace stacked comparison panels. */
+:root:root body[data-app-view] #app #workspace-panel {
+  & .preview-parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 20px;
+  }
+  & .preview-parts button {
+    min-height: 44px;
+    padding: 8px 16px !important;
+    border: 1px solid #536581 !important;
+    border-radius: 6px;
+    color: #1e2d59 !important;
+    background: #fffaf0 !important;
+    text-decoration: none !important;
+  }
+  & .preview-parts button[aria-current] {
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    background: #1e2d59 !important;
+    border-color: #1e2d59 !important;
+  }
+  & :is(.draft-comparison, .workspace-draft-overview) {
+    display: block !important;
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 1040px);
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+  & :is(.workspace-draft-document, .workspace-draft-context, .workspace-reading-preview) {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+  }
+  & .workspace-draft-context dl {
+    display: grid;
+    gap: 20px;
+  }
+  & .workspace-draft-context :is(dt, dd) {
+    margin: 0;
+  }
+  & .workspace-draft-context dt {
+    font-weight: 700;
+  }
+  & .view-purpose {
+    margin: 0 0 20px;
+    max-width: 65ch;
+    color: #354762;
+  }
+  & .workspace-ai-disclosure {
+    display: block;
+    margin-top: 24px;
+    padding: 0;
+    max-width: 72ch;
+    background: transparent;
+    border: 0;
+    font-size: 18px;
+  }
+  & .workspace-ai-disclosure summary {
+    display: list-item;
+    min-height: 44px;
+    padding: 10px 0;
+    cursor: pointer;
+    color: #354762;
+  }
+  & .workspace-ai-disclosure p {
+    margin-top: 8px;
+    font-size: 18px;
+  }
+  & .creative-possibilities {
+    max-width: 840px;
+  }
+  & .creative-possibilities > h3 {
+    margin: 0 0 16px;
+  }
+  & .creative-sketch {
+    display: block;
+    padding: 20px 0;
+    border: 0;
+    background: transparent;
+  }
+  & .creative-sketch h4 {
+    margin: 0 0 16px;
+    font:
+      650 clamp(28px, 2.8vw, 40px) / 1.2 Fraunces,
+      Georgia,
+      serif !important;
+  }
+  & .creative-sketch p {
+    margin: 0 0 24px;
+    max-width: 60ch;
+  }
+  & .creative-sketch button {
+    padding: 10px 20px !important;
+    border: 1px solid #1e2d59 !important;
+    border-radius: 6px;
+    background: #1e2d59 !important;
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    text-decoration: none !important;
+  }
+  & .workspace-reading-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: start;
+    gap: 12px 24px;
+  }
+  & .workspace-reading-nav button {
+    min-height: 44px;
+  }
+  & .conversation-message {
+    max-width: 70ch;
+  }
+  & .conversation-message > h3 {
+    color: #1e2d59;
+  }
+}
+:root:root body[data-app-view] dialog.maya-dialog[data-state='idle'] {
+  width: min(760px, calc(100vw - 32px)) !important;
+  height: fit-content !important;
+  min-height: 0 !important;
+  max-height: calc(100dvh - 32px);
+  inset: 0 !important;
+  margin: auto !important;
+  padding: 0 !important;
+  grid-template: auto auto auto / minmax(0, 1fr);
+  background: #fffaf0 !important;
+  color: #182b50 !important;
+  border: 1px solid #a8b4c3;
+  border-radius: 12px;
+  overflow: auto;
+  & > header {
+    padding: 16px 24px;
+    background: #fffaf0 !important;
+    color: #182b50 !important;
+    border-bottom: 1px solid #d8d2c6;
+  }
+  & > header h2 {
+    color: #182b50 !important;
+  }
+  & > header button {
+    color: #182b50 !important;
+    background: transparent !important;
+    border: 1px solid #536581;
+    border-radius: 6px;
+  }
+  & .maya-stage {
+    flex: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 28px 24px;
+    background: #fffaf0 !important;
+    display: block !important;
+  }
+  & .maya-state {
+    width: 100%;
+    max-width: 55ch;
+    padding: 0;
+    background: transparent !important;
+  }
+  & .maya-state :is(h3, p) {
+    color: #182b50 !important;
+    -webkit-text-fill-color: #182b50 !important;
+  }
+  & .maya-state h3 {
+    margin: 0 0 16px;
+    font:
+      650 30px/1.2 Fraunces,
+      Georgia,
+      serif;
+  }
+  & .maya-body {
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 24px 24px !important;
+    background: #fffaf0 !important;
+  }
+  & .maya-actions {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: end;
+  }
+  & [data-maya-ask] {
+    margin: 0;
+    padding: 10px 20px;
+    border-radius: 6px;
+    background: #1e2d59 !important;
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+  }
+}
+@media (max-width: 699px) {
+  :root:root body[data-app-view] #app #workspace-panel {
+    & .workspace-page > .design-page-heading {
+      padding-block: 20px 12px !important;
+    }
+    & .workspace-page > .design-page-heading h2 {
+      font-size: 28px !important;
+      line-height: 1.15;
+    }
+    & .design-page-fields {
+      padding-top: 8px !important;
+    }
+    & .workspace-ai-disclosure {
+      margin-top: 16px;
+    }
+    & .creative-sketch h4 {
+      font-size: 28px !important;
+    }
   }
 }

@@ -83,14 +83,14 @@ module.exports = async ({
     await go('lab&page=1');
     assert.equal(
       await evaluate('document.querySelectorAll(".lab-card").length'),
-      12,
-      'Legacy page URLs also show all twelve ideas',
+      width < 700 ? 1 : 2,
+      'Page URLs preserve a bounded set of ideas',
     );
     assert(
       await evaluate(
-        `['.lab-browser', '.lab-listing', '.lab-grid'].every(selector => getComputedStyle(document.querySelector(selector)).overflowY === 'visible')`,
+        `(()=>{const footer=document.querySelector('.lab-footer').getBoundingClientRect();return footer.top>=0 && footer.bottom<=innerHeight+1;})()`,
       ),
-      'Idea Lab uses page scrolling',
+      'Idea Lab keeps paging controls visible',
     );
     assert(
       await evaluate(`(() => {
@@ -108,9 +108,9 @@ module.exports = async ({
           const action = el.querySelector('.lab-button').getBoundingClientRect();
           return Math.abs(action.left - copy.left) < 1 && action.top >= copy.bottom
             && action.top - copy.bottom <= 20 && action.height >= 44;
-        }) && (innerWidth >= 1000
+        }) && (innerWidth >= 700
           ? Math.abs(rects[0].top - rects[1].top) < 1 && rects[1].left > rects[0].right
-          : rects[1].top > rects[0].bottom)
+          : rects.length===1)
           && document.documentElement.scrollWidth <= innerWidth;
       })()`),
       'Idea starters use available columns and keep Explore next to each description',
@@ -118,9 +118,9 @@ module.exports = async ({
     if (width === 1920) {
       assert(
         await evaluate(
-          `([...document.querySelectorAll('.lab-card .lab-button')].filter(el => el.getBoundingClientRect().bottom <= innerHeight).length >= 4)`,
+          `([...document.querySelectorAll('.lab-card .lab-button')].filter(el => el.getBoundingClientRect().bottom <= innerHeight).length === 2)`,
         ),
-        'Full-screen Idea Lab shows at least four complete idea actions',
+        'Full-screen Idea Lab shows both complete idea actions',
       );
     }
     await shot(device + '-lab-hero');
@@ -225,15 +225,15 @@ module.exports = async ({
       const brand = document.querySelector('.brand').getBoundingClientRect();
       const fields = document.querySelector('.build-page-fields');
       const fieldBounds = fields.getBoundingClientRect();
-      const papers = [...fields.querySelectorAll('.build-section')].map(el => el.getBoundingClientRect());
+      const papers = [...fields.querySelectorAll('.build-section:not([hidden])')].map(el => el.getBoundingClientRect());
       return Math.abs(header.right - innerWidth) < 1 && Math.abs(document.getElementById('app').getBoundingClientRect().right - innerWidth) < 1
         && Math.abs(brand.left - gutter) < 1 && Math.abs(tabs[0].left - gutter) < 1
-        && papers.length === 7 && papers.every(paper => paper.left > fieldBounds.left && paper.right < fieldBounds.right)
+        && papers.length === 1 && papers.every(paper => paper.left >= fieldBounds.left && paper.right <= fieldBounds.right)
         && fields.scrollWidth <= fields.clientWidth + 1
         && tabs[1].left - tabs[0].right >= 12
         && Math.abs((tabs[1].left - tabs[0].right) - (tabs[2].left - tabs[1].right)) < 1;
     })()`),
-      'Studio fills the viewport, aligns navigation, and keeps all seven paper sections inside the scrolling Build area',
+      'Studio fills the viewport, aligns navigation, and keeps the current Build section inside the available area',
     );
     assert(
       await evaluate('!document.querySelector(".workspace-action-bar [data-dropdown-toggle]")'),
@@ -286,7 +286,7 @@ module.exports = async ({
       ),
       'Help preview opens the actual working draft',
     );
-    await follow('.studio-back [data-workspace-view=work]');
+    await follow('.studio-next [data-workspace-view=work]');
     await waitFor('!!document.querySelector("#revision")');
     assert.equal(
       await evaluate('localStorage.getItem("promptcraft_assignment_workspace_v1")'),
@@ -336,8 +336,7 @@ module.exports = async ({
       'Next: Course & learners',
       'Next action names its destination',
     );
-    // Tabbing through the continuous form scrolls into later sections. Test the
-    // current section's footer action without changing that section first.
+    // The footer advances the currently visible section.
     await evaluate('document.querySelector(".studio-next button").focus({preventScroll:true})');
     await key('Enter', 'Enter', 13);
     await waitFor('document.querySelector("#workspace-section-picker").value === "subject"');
@@ -383,17 +382,17 @@ module.exports = async ({
       await evaluate(`(() => {
       const back = document.querySelector('.nav-button--back');
       return back.disabled && getComputedStyle(back).opacity === '1'
-        && getComputedStyle(document.querySelector('.story-identity strong')).fontFamily.includes('Fraunces');
+        && document.querySelector('.scene-progress').getAttribute('aria-valuenow') === '1';
     })()`),
-      'Story title uses the shared display face and disabled Back stays readable',
+      'Current story step is marked and disabled Back stays readable',
     );
     await follow('[data-action=reveal-board]');
     await follow('[data-action=next]');
     assert(
       await evaluate(
-        `getComputedStyle(document.querySelector('.scene-progress .is-complete')).backgroundColor === 'rgb(217, 143, 6)'`,
+        `document.querySelector('.scene-progress').getAttribute('aria-valuenow') === '2' && getComputedStyle(document.querySelector('.scene-progress-fill')).width !== '0px'`,
       ),
-      'Completed story steps are gold',
+      'The quiet progress line advances to the second step',
     );
     await shot(device + '-story-progress');
     console.log(

@@ -138,16 +138,11 @@ module.exports = async ({
         );
     };
     await evaluate(`(() => {
-      const fields = document.querySelector('.build-page-fields');
       window.buildInputs = [document.querySelector('#directions'), document.querySelector('#revision')];
-      fields.scrollTop = 0;
+      document.querySelector('[data-design-page="start"]').click();
     })()`);
     await waitFor('document.querySelector("#workspace-section-picker").value === "start"');
-    await evaluate(`(() => {
-      const fields = document.querySelector('.build-page-fields');
-      const middle = fields.querySelector('[data-build-section=sharing]');
-      fields.scrollTop += middle.getBoundingClientRect().top - fields.getBoundingClientRect().top;
-    })()`);
+    await choose('[data-design-page="sharing"]');
     await waitFor('document.querySelector("#workspace-section-picker").value === "sharing"');
     assert(
       await evaluate(`document.querySelector('.studio-next button').dataset.designPage === 'intentions' &&
@@ -169,7 +164,7 @@ module.exports = async ({
           footer:footer.getBoundingClientRect().toJSON(),panel:panel.getBoundingClientRect().toJSON(),
           nav:[...document.querySelectorAll('.workspace-section-sidebar button')].map(el=>({size:parseFloat(getComputedStyle(el).fontSize),height:el.getBoundingClientRect().height})),
           current:document.querySelectorAll('.workspace-section-sidebar [aria-current="page"]').length,
-          fields:[...document.querySelectorAll('.build-page-fields input,.build-page-fields textarea,.build-page-fields select')].map(el=>({id:el.id||el.name,width:el.getBoundingClientRect().width}))};
+          fields:[...document.querySelectorAll('.build-section:not([hidden]) input,.build-section:not([hidden]) textarea,.build-section:not([hidden]) select')].map(el=>({id:el.id||el.name,width:el.getBoundingClientRect().width}))};
       })()`);
       assert(layout.width <= layout.viewport, `${device}/${page}: no document overflow`);
       assert.equal(layout.current, 1);
@@ -293,10 +288,10 @@ module.exports = async ({
         await evaluate(`(() => {
         const fields = document.querySelector('.build-page-fields');
         const section = fields.querySelector('[data-build-section="${page}"]');
-        return Math.abs(section.getBoundingClientRect().top - fields.getBoundingClientRect().top) < 3 &&
+        return !section.hidden && document.querySelectorAll('[data-build-section]:not([hidden])').length === 1 &&
           window.buildInputs.every(input => input.isConnected);
       })()`),
-        device + '/' + page + ': navigation scrolls the existing form',
+        device + '/' + page + ': navigation pages the mounted form',
       );
       await shot(`layout-${device}-build-${page}`);
     }
@@ -394,7 +389,7 @@ module.exports = async ({
     await sameFooter(`${device}/options`);
     await shot(`layout-${device}-options`);
     console.log(
-      `${device} PASS: continuous Build form, four Review pages, Explore, keyboard focus, footer placement, rendered contrast. Mocked service only.`,
+      `${device} PASS: paged Build form, four Review pages, Explore, keyboard focus, footer placement, rendered contrast. Mocked service only.`,
     );
   }
   await require('./guide-download-checks.cjs')({

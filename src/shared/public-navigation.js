@@ -25,7 +25,7 @@ export function syncPublicNavigation(view) {
   });
   const toggle = document.getElementById('site-menu-toggle');
   if (toggle) {
-    toggle.dataset.closedLabel = context === 'help' ? 'Help' : 'Menu';
+    toggle.dataset.closedLabel = 'Menu';
     if (toggle.getAttribute('aria-expanded') !== 'true')
       toggle.textContent = toggle.dataset.closedLabel;
   }

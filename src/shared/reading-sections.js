@@ -59,9 +59,9 @@ export function renderReadingSections(
   text,
   page,
   key,
-  { label = 'Draft sections', renderer = renderAssignmentDirections } = {},
+  { label = 'Draft sections', renderer = renderAssignmentDirections, limit = 85 } = {},
 ) {
-  const sections = readingSections(text);
+  const sections = readingSections(text, limit);
   const current = Math.max(0, Math.min(Number(page) || 0, sections.length - 1));
   const button = (index, title) =>
     `<button type="button" data-document-key="${e(key)}" data-document-page="${index}"${index === current ? ' aria-current="page"' : ''}>${e(title)}</button>`;

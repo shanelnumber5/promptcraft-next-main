@@ -286,7 +286,13 @@ const assert = require('node:assert/strict');
   );
   const cards = renderPossibilities(state, { configured: true, pending: false });
   assert(cards.includes('Saved possibilities (1)'));
-  assert.equal((cards.match(/data-view-direction=/g) || []).length, 3);
+  assert.equal((cards.match(/data-view-direction=/g) || []).length, 1);
+  assert(cards.includes('Idea 1 of 3'));
+  assert(
+    renderPossibilities(state, { configured: true }, '', false, 2).includes(
+      'data-view-direction="2"',
+    ),
+  );
   const { renderUtility } = await import('../../src/features/workspace/views.js');
   const { renderWorkspace } = await import('../../src/features/workspace/screen.js');
   const presenceState = structuredClone(state);

@@ -1,97 +1,113 @@
+/* One purpose and one primary action before entering the scenario. */
 .rehearsal {
-  min-height: calc(100svh - 76px);
   display: grid;
-  grid-template-rows: clamp(248px, 45.3svh, 540px) 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  min-height: calc(100svh - 76px);
 }
 .rehearsal-painting {
   position: relative;
+  min-height: 0;
   overflow: hidden;
 }
 .rehearsal-painting img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 49%;
+  object-position: center;
 }
 .rehearsal-paper {
-  display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(28px, 8vw, 116px);
-  padding: clamp(28px, 5.1svh, 64px) clamp(24px, 4.45vw, 64px);
-  background: var(--navy);
-  color: var(--paper);
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  gap: 24px;
+  padding: clamp(28px, 5vw, 80px);
+  background: var(--paper);
+  color: var(--navy);
 }
 .rehearsal-paper h1 {
-  font: 400 clamp(46px, 4.86vw, 76px) / 1 var(--serif);
+  font: 400 clamp(44px, 4vw, 68px) / 1.05 var(--serif);
 }
 .rehearsal-copy {
-  display: grid;
-  gap: clamp(16px, 3.1svh, 28px);
-  font-size: clamp(19px, 1.54vw, 22px);
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 28px;
+  max-width: 38ch;
+  font-size: clamp(19px, 1.5vw, 24px);
 }
 .rehearsal-controls {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px 16px;
-  flex-wrap: wrap;
-  font-size: 20px;
 }
 .scenario-start {
   display: inline-flex;
   align-items: center;
-  background: #f3bf4b;
-  color: var(--navy);
-  padding: 10px 20px;
-  text-decoration: none;
+  justify-content: center;
   min-height: 54px;
+  padding: 12px 24px;
+  border: 1px solid var(--navy);
+  border-radius: 4px;
+  background: var(--navy);
+  color: var(--paper);
+  font-weight: 600;
 }
 .scenario-start:hover {
-  background: #ffda81;
-}
-.rehearsal-skip {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 20px;
+  background: #243b6b;
 }
 .rehearsal-copy .return {
-  justify-content: start;
-  padding-inline: 0;
+  display: inline-flex;
+  flex: none;
+  width: auto;
+  min-height: 44px;
   margin: 0;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+  font-size: 18px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .rehearsal-copy .return:hover {
   background: transparent;
-  text-decoration: underline;
 }
-.rehearsal-paper :is(a, button):focus-visible {
-  outline-color: #ffdf89;
+.rehearsal-paper a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
 }
 @media (max-width: 760px) {
   .rehearsal {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(100px, 24svh) auto;
     min-height: calc(100svh - 68px);
-    grid-template-rows: clamp(165px, 31.5svh, 252px) 1fr;
   }
   .rehearsal-paper {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    gap: 24px;
-    padding: 28px 24px 24px;
+    justify-content: start;
+    padding: 28px 24px;
+    gap: 20px;
   }
   .rehearsal-paper h1 {
-    font-size: clamp(41px, 12.3vw, 52px);
+    font-size: 44px;
   }
-  .rehearsal-copy,
-  .rehearsal-controls {
+  .rehearsal-copy {
+    gap: 20px;
+    font-size: 19px;
+  }
+}
+@media (min-width: 761px) and (max-height: 500px) {
+  .rehearsal-paper {
+    padding: 20px 32px;
+    gap: 16px;
+  }
+  .rehearsal-paper h1 {
+    font-size: 40px;
+  }
+  .rehearsal-copy {
+    gap: 12px;
     font-size: 18px;
-  }
-  .scenario-start {
-    padding-inline: 14px;
-  }
-  .rehearsal-painting img {
-    object-position: center 50%;
   }
 }
