@@ -1,4 +1,6 @@
-export function mountPaintingJourney(menuBackground = null) {
+import { readWorkspace } from '../workspace/storage.js';
+
+export function mountPaintingJourney(menuBackground = null, openInfo = null) {
   function syncJourneyBackground(blocked) {
     document
       .querySelectorAll('main,body>header,.section-controls,.phone-reveal')
@@ -15,8 +17,9 @@ export function mountPaintingJourney(menuBackground = null) {
   const replacement = flight.querySelector('canvas');
   const panel = flight.querySelector('.flight-menu');
   const start = document.querySelector('.scenario-start');
-  if (panel && new URLSearchParams(location.search).get('mockBabbage') === '1')
-    start.href += '&mockBabbage=1';
+  const alternate = document.querySelector('.alternate');
+  const mock = new URLSearchParams(location.search).get('mockBabbage') === '1';
+  if (panel && mock) alternate.href += '&mockBabbage=1';
   function closePanel() {
     panel.inert = true;
     flight.querySelector('.flight-hint').hidden = false;
@@ -44,9 +47,9 @@ export function mountPaintingJourney(menuBackground = null) {
     begin = 0,
     af = 0,
     births = new Map(),
-    view = 'scenario',
+    view = menuBackground?.dataset.route === 'workspace' ? 'workspace' : 'scenario',
     focus = null;
-  let scenarioUrl = null;
+  let destinationUrl = null;
   let returning = false,
     returnRevealing = false,
     returnBegin = 0,
@@ -59,12 +62,82 @@ export function mountPaintingJourney(menuBackground = null) {
     returnStartHorizon = 0.08,
     returnStartHeight = 2.8;
   const routes = {
-    scenario: { distance: 88, height: 2.8, name: 'Gentle garden curve' },
-    workspace: { distance: 96, height: 3.05, name: 'Right-hand sweep' },
+    scenario: {
+      distance: 88,
+      height: 2.8,
+      name: 'Gentle garden curve',
+      title: 'Guided Scenario',
+      copy: 'Follow Maya and Pixel through a classroom example, then choose a response.',
+      action: 'Start scenario',
+    },
+    workspace: {
+      distance: 96,
+      height: 3.05,
+      name: 'Right-hand sweep',
+      title: 'Workshop',
+      copy: 'Rethink an activity you already use, or find a new starting point.',
+      action: 'Bring my activity',
+      colors: ['#ffbf55', '#ff855e', '#ffed95', '#ffad64', '#e77d47', '#ffe7bb'],
+    },
+    lab: {
+      distance: 84,
+      height: 2.35,
+      name: 'Low violet bends',
+      title: 'Babbage’s Idea Lab',
+      copy: 'Browse ideas for getting students to build on one another’s thinking.',
+      action: 'Browse ideas',
+      colors: ['#d695ff', '#ff63c7', '#a79cff', '#f9bbff', '#9283ff', '#ff79ac'],
+    },
+    guide: {
+      distance: 102,
+      height: 4.1,
+      name: 'High blue arc',
+      title: 'Course Guide',
+      copy: 'Review your activity, the choices behind it, and what you want to change next.',
+      action: 'Open Course Guide',
+      colors: ['#65d9ff', '#55ffed', '#86aaff', '#99fff4', '#559fff', '#c9faff'],
+    },
+    about: {
+      distance: 78,
+      height: 3.45,
+      name: 'Green valley',
+      title: 'About & how to play',
+      copy: 'Explore how PromptCraft works and choose where to begin.',
+      action: 'Open introduction',
+      colors: ['#c6ff82', '#66e9ae', '#ffdf70', '#6adf94', '#b8f566', '#88ffe0'],
+    },
   };
+  function preparePanel() {
+    const route = routes[view];
+    panel.querySelector('h2').textContent = route.title;
+    panel.querySelector('p').textContent = route.copy;
+    start.textContent = route.action;
+    alternate.hidden = view !== 'workspace';
+    start.toggleAttribute('data-enter', view === 'workspace');
+    if (view === 'workspace') {
+      const saved = readWorkspace();
+      if (saved.exists && !saved.error) start.textContent = 'Continue your activity';
+      if (saved.error)
+        panel.querySelector('p').textContent = 'Open the Workshop to check your saved work.';
+    }
+    const url = new URL(view === 'about' ? 'index.html?info=about' : 'studio.html', location.href);
+    if (view !== 'about') {
+      url.searchParams.set('view', view === 'scenario' ? 'play' : view);
+      if (view === 'scenario') url.searchParams.set('story', '1');
+      url.searchParams.set('paintingSection', view);
+    }
+    if (mock) url.searchParams.set('mockBabbage', '1');
+    start.href = url.href;
+  }
   const smooth = (u) => u * u * (3 - 2 * u);
   function routeX(distance) {
     switch (view) {
+      case 'lab':
+        return 2 - 3.2 * Math.sin(distance / 14) + 0.75 * Math.sin(distance / 7);
+      case 'guide':
+        return 2 - 6.4 * Math.sin(distance / 39);
+      case 'about':
+        return 2 + 2.8 * Math.sin(distance / 17) - 3.5 * Math.sin(distance / 32);
       case 'workspace':
         return 2 + 4.0 * Math.sin(distance / 31) + 0.65 * Math.sin(distance / 12);
       default:
@@ -126,7 +199,7 @@ export function mountPaintingJourney(menuBackground = null) {
       ? returnStartTravel + (journeyDestination - 6 - returnStartTravel) * smooth(returnProgress)
       : ease * route.distance;
     // Ease into a slow cruise before the menu rises. Keep the beacon ahead.
-    if (!returning && !motion.matches && view === 'scenario') {
+    if (!returning && !motion.matches) {
       const cruise = Math.max(0, (now - begin - 4800) / 1000);
       travel += 2.25 * (cruise < 1 ? cruise * cruise : 2 * cruise - 1);
     }
@@ -742,7 +815,14 @@ export function mountPaintingJourney(menuBackground = null) {
     flight.dataset.lightY = lightY.toFixed(1);
 
     collect = true;
-    const colors = ['#52eeff', '#ff5acb', '#ffbd49', '#9df76e', '#b08bff', '#50b7ff'];
+    const colors = route.colors ?? [
+      '#52eeff',
+      '#ff5acb',
+      '#ffbd49',
+      '#9df76e',
+      '#b08bff',
+      '#50b7ff',
+    ];
     for (let row = 7; row >= 0; row--) {
       let z = row * 4 + 4 - (travel % 4);
       if (z < 1.3 || z > 32) continue;
@@ -1054,9 +1134,18 @@ export function mountPaintingJourney(menuBackground = null) {
         c.restore();
       }
       if (returnProgress >= 1) {
-        if (scenarioUrl) {
+        if (destinationUrl) {
+          if (view === 'about') {
+            finishClose();
+            openInfo();
+            document.querySelector('dialog').animate([{ opacity: 0 }, { opacity: 1 }], {
+              duration: 700,
+              easing: 'cubic-bezier(.333,0,.667,1)',
+            });
+            return;
+          }
           active = false;
-          location.assign(scenarioUrl + '#arrival-light');
+          location.assign(destinationUrl + '#arrival-light');
           return;
         }
         returnRevealing = true;
@@ -1068,23 +1157,12 @@ export function mountPaintingJourney(menuBackground = null) {
         window.scrollTo({ top: originScrollY, behavior: 'instant' });
         window.dispatchEvent(new Event('promptcraft-resume'));
       }
-    } else if (view === 'scenario' && t >= 0.91) {
+    } else if (t >= 0.91) {
       if (panel.inert) {
         panel.inert = false;
         flight.querySelector('.flight-hint').hidden = true;
         start.focus({ preventScroll: true });
       }
-    } else if (t >= 1) {
-      const menu = 'workshop.html';
-      try {
-        sessionStorage.setItem('promptcraft-painting-return-' + view, String(originScrollY));
-      } catch {}
-      active = false;
-      const destination = new URL(menu, location.href);
-      if (new URLSearchParams(location.search).get('mockBabbage') === '1')
-        destination.searchParams.set('mockBabbage', '1');
-      location.assign(destination.href);
-      return;
     }
     if (!motion.matches || returnRevealing) af = requestAnimationFrame(draw);
   }
@@ -1098,20 +1176,32 @@ export function mountPaintingJourney(menuBackground = null) {
     lastFlightFrame = 0;
     af = requestAnimationFrame(draw);
   }
-  start.addEventListener('click', (event) => {
+  function enterDestination(event) {
     if (
       event.defaultPrevented ||
       event.button !== 0 ||
       event.ctrlKey ||
       event.metaKey ||
       event.shiftKey ||
-      event.altKey ||
-      motion.matches
+      event.altKey
     )
       return;
+    if (panel) {
+      try {
+        sessionStorage.setItem('promptcraft-painting-return-' + view, String(originScrollY));
+      } catch {}
+    }
+    if (motion.matches) {
+      if (view === 'about') {
+        event.preventDefault();
+        finishClose();
+        openInfo();
+      }
+      return;
+    }
     event.preventDefault();
     if (!active || returning || returnRevealing) return;
-    scenarioUrl = start.href;
+    destinationUrl = event.currentTarget.href;
     if (panel) {
       closePanel();
       flight.querySelector('.flight-home').disabled = true;
@@ -1121,10 +1211,12 @@ export function mountPaintingJourney(menuBackground = null) {
       document.body.classList.add('starting-scenario');
     }
     flyToLight();
-  });
+  }
+  start.addEventListener('click', enterDestination);
+  alternate?.addEventListener('click', enterDestination);
   window.addEventListener('pageshow', (event) => {
-    if (!event.persisted || !scenarioUrl) return;
-    scenarioUrl = null;
+    if (!event.persisted || !destinationUrl) return;
+    destinationUrl = null;
     returning = false;
     active = true;
     document.body.classList.remove('starting-scenario');
@@ -1162,7 +1254,7 @@ export function mountPaintingJourney(menuBackground = null) {
     }
   });
   function finishClose() {
-    scenarioUrl = null;
+    destinationUrl = null;
     closePanel();
     active = false;
     returning = false;
@@ -1186,6 +1278,7 @@ export function mountPaintingJourney(menuBackground = null) {
   }
   function returnToPainting() {
     if (!active || returning || returnRevealing) return;
+    if (!panel.inert) focus = document.querySelector('#' + view + ' .paper-title') ?? focus;
     closePanel();
     if (motion.matches) {
       finishClose();
@@ -1203,7 +1296,7 @@ export function mountPaintingJourney(menuBackground = null) {
   flight.querySelector('.flight-home').onclick = returnToPainting;
   // Introduction menus return through the same light, without another outward trip.
   const returnRequest = new URL(location.href).searchParams.get('returnToPainting');
-  if (['scenario', 'workspace'].includes(returnRequest))
+  if (Object.hasOwn(routes, returnRequest))
     requestAnimationFrame(() => {
       view = returnRequest;
       focus = document.querySelector('#' + view + ' .paper-title');
@@ -1245,7 +1338,16 @@ export function mountPaintingJourney(menuBackground = null) {
     if (active && e.key === 'Tab') {
       e.preventDefault();
       const back = flight.querySelector('.flight-home');
-      const next = !panel.inert && document.activeElement !== start ? start : back;
+      const controls = panel.inert
+        ? [back]
+        : alternate.hidden
+          ? [back, start]
+          : [back, start, alternate];
+      const next =
+        controls[
+          (controls.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + controls.length) %
+            controls.length
+        ];
       (back.disabled ? flight : next).focus({ preventScroll: true });
     }
     if (e.key === 'Escape' && active && !document.querySelector('dialog').open) finishClose();
@@ -1254,10 +1356,11 @@ export function mountPaintingJourney(menuBackground = null) {
     'click',
     (e) => {
       let b = e.target.closest('[data-open]');
-      if (!b || !['scenario', 'workspace'].includes(b.dataset.open)) return;
+      if (!b || !Object.hasOwn(routes, b.dataset.open)) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       view = b.dataset.open;
+      preparePanel();
       focus = b;
       originScrollY = window.scrollY;
       returning = false;

@@ -15,8 +15,7 @@ export function paintingReturnURL(params = new URLSearchParams(location.search))
   const url = new URL('index.html', location.href);
   if (section) {
     url.hash = section;
-    if (section === 'scenario' || section === 'workspace')
-      url.searchParams.set('returnToPainting', section);
+    url.searchParams.set('returnToPainting', section);
   }
   if (params.get('mockBabbage') === '1') url.searchParams.set('mockBabbage', '1');
   return url;
