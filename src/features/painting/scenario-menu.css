@@ -120,3 +120,12 @@
     font-size: 18px;
   }
 }
+.starting-scenario .quiet,
+.starting-scenario .rehearsal-paper {
+  animation: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 300ms,
+    visibility 300ms;
+}

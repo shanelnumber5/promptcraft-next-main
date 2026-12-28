@@ -245,6 +245,11 @@ module.exports = async ({ send, evaluate, shot, key, accessibleScreen }) => {
   };
   await go('scenario-menu.html', '.rehearsal-painting canvas');
   await checkMotion('.rehearsal-painting canvas');
+  await click('.scenario-start');
+  await waitFor(
+    `document.querySelector('.rehearsal-painting')?.dataset.cameraMode === 'returning'`,
+  );
+  await waitFor(`!!document.querySelector('.guided-speech')`);
   await go('index.html?mockBabbage=1', '#scenario .paper-title');
   await click('#scenario .paper-title');
   await click('[data-open="scenario"]');
@@ -255,6 +260,16 @@ module.exports = async ({ send, evaluate, shot, key, accessibleScreen }) => {
   assert(await evaluate('window.originalCanvas === document.querySelector(".flight canvas")'));
   await shot('cruising-menu');
   await checkMotion('.flight canvas');
+  await click('.scenario-start');
+  await waitFor(
+    `document.querySelector('.flight')?.dataset.cameraMode === 'returning' && Number(document.querySelector('.flight').dataset.travel) > ${arrival + 55}`,
+  );
+  await shot('scenario-light');
+  await waitFor(`!!document.querySelector('.guided-speech')`);
+  await go('index.html?mockBabbage=1', '#scenario .paper-title');
+  await click('#scenario .paper-title');
+  await click('[data-open="scenario"]');
+  await waitFor('document.activeElement.matches(".flight-menu .scenario-start")');
   await click('.flight-home');
   await waitFor('!document.body.classList.contains("flying")');
   await go('index.html?mockBabbage=1', '#workspace .paper-title');

@@ -997,10 +997,12 @@ body {
   position: absolute;
   top: 22px;
   left: 5vw;
-  background: #f8f3e8ee;
-  color: #14234d;
+  background: #14234d;
+  color: #fff;
   min-height: 48px;
-  border: 0;
+  border: 2px solid #fff;
+  border-radius: 6px;
+  box-shadow: 0 3px 12px #07133166;
   padding: 12px 20px;
   font:
     italic 26px Georgia,
@@ -1008,6 +1010,13 @@ body {
   z-index: 2;
 }
 
+.flight-home:hover {
+  background: #294376;
+}
+.flight-home:focus-visible {
+  outline: 3px solid #14234d;
+  outline-offset: 2px;
+}
 .flight-hint {
   position: absolute;
   bottom: 25px;
@@ -1256,6 +1265,10 @@ body.flying .world {
 
 .flight.returning .flight-hint {
   display: block !important;
+}
+.flight:not(.returning) .flight-home:disabled {
+  opacity: 0;
+  transition: opacity 300ms;
 }
 .flight-home:disabled {
   opacity: 0.6;
