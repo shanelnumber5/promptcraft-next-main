@@ -82,7 +82,9 @@ module.exports = async ({ send, evaluate, shot, key, accessibleScreen }) => {
       await click('#' + section + ' .paper-title');
       await click('[data-open="' + section + '"]');
       await waitFor(
-        `location.pathname.endsWith(${JSON.stringify(menu)}) && !!document.querySelector('main h1')`,
+        section === 'scenario'
+          ? `document.activeElement.matches('.flight-menu .scenario-start')`
+          : `location.pathname.endsWith(${JSON.stringify(menu)}) && !!document.querySelector('main h1')`,
       );
       assert.equal(
         await evaluate(`new URL(location.href).searchParams.get('mockBabbage')`),
@@ -227,6 +229,17 @@ module.exports = async ({ send, evaluate, shot, key, accessibleScreen }) => {
   await send('Emulation.setEmulatedMedia', {
     features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }],
   });
+  await go('index.html?mockBabbage=1', '#scenario .paper-title');
+  await click('#scenario .paper-title');
+  await click('[data-open="scenario"]');
+  await evaluate('window.originalCanvas = document.querySelector(".flight canvas"); true');
+  await waitFor('document.activeElement.matches(".flight-menu .scenario-start")');
+  const arrival = await evaluate('Number(document.querySelector(".flight").dataset.travel)');
+  await waitFor(`Number(document.querySelector(".flight").dataset.travel) > ${arrival + 4}`);
+  assert(await evaluate('window.originalCanvas === document.querySelector(".flight canvas")'));
+  await shot('cruising-menu');
+  await click('.flight-home');
+  await waitFor('!document.body.classList.contains("flying")');
   await go('index.html?mockBabbage=1', '#workspace .paper-title');
   await click('#workspace .paper-title');
   await click('[data-open="workspace"]');

@@ -11,6 +11,14 @@ export function mountPaintingJourney(still = null) {
     motion = still ? { matches: true } : matchMedia('(prefers-reduced-motion: reduce)');
   const paintTexture = still ? still.querySelector('img') : document.querySelector('.color img');
   const replacement = flight.querySelector('canvas');
+  const panel = flight.querySelector('.flight-menu');
+  const start = panel?.querySelector('.scenario-start');
+  if (start && new URLSearchParams(location.search).get('mockBabbage') === '1')
+    start.href += '&mockBabbage=1';
+  function closePanel() {
+    panel.inert = true;
+    flight.querySelector('.flight-hint').hidden = false;
+  }
   const c = replacement.getContext('2d');
   const skyCanvas = document.createElement('canvas'),
     skyCache = {
@@ -106,13 +114,19 @@ export function mountPaintingJourney(still = null) {
     c.shadowBlur = 0;
     c.clearRect(0, 0, W, H);
     const route = routes[view],
-      journeyDestination = route.distance + 70;
+      journeyDestination =
+        (returning ? Math.max(route.distance, returnStartTravel) : route.distance) + 70;
     let t = motion.matches ? 1 : Math.min(1, (now - begin) / 5800),
       ease = smooth(t),
       returnProgress = returning ? Math.min(1, (now - returnBegin) / 3200) : 0;
     let travel = returning
       ? returnStartTravel + (journeyDestination - 6 - returnStartTravel) * smooth(returnProgress)
       : ease * route.distance;
+    // Ease into a slow cruise before the menu rises. Keep the beacon ahead.
+    if (!returning && !motion.matches && view === 'scenario') {
+      const cruise = Math.max(0, (now - begin - 4800) / 1000);
+      travel += 1.5 * (cruise < 1 ? cruise * cruise : 2 * cruise - 1);
+    }
     let camx = routeX(travel),
       camh = returning
         ? returnStartHeight + Math.pow(returnProgress, 2) * 0.9
@@ -580,7 +594,7 @@ export function mountPaintingJourney(still = null) {
     // Painted circuit substrate. Its perspective strokes follow the same curved plane as the towers.
     const crest = horizon + f * Math.sqrt((4 * camh) / 1050);
     const horizonYAt = (px) => crest + Math.pow((px - W * 0.5) / (W * 0.5), 2) * H * 0.065;
-    const destination = journeyDestination,
+    const destination = returning ? journeyDestination : Math.max(journeyDestination, travel + 70),
       destX = routeX(destination),
       beaconZ = Math.max(8, destination - travel);
     const lightX = Math.max(W * 0.15, Math.min(W * 0.85, project(destX, 0, beaconZ)[0])),
@@ -1043,8 +1057,14 @@ export function mountPaintingJourney(still = null) {
         window.scrollTo({ top: originScrollY, behavior: 'instant' });
         window.dispatchEvent(new Event('promptcraft-resume'));
       }
+    } else if (view === 'scenario' && t >= 0.91) {
+      if (panel.inert) {
+        panel.inert = false;
+        flight.querySelector('.flight-hint').hidden = true;
+        start.focus({ preventScroll: true });
+      }
     } else if (t >= 1) {
-      const menu = view === 'workspace' ? 'workshop.html' : 'scenario-menu.html';
+      const menu = 'workshop.html';
       try {
         sessionStorage.setItem('promptcraft-painting-return-' + view, String(originScrollY));
       } catch {}
@@ -1081,6 +1101,7 @@ export function mountPaintingJourney(still = null) {
     }
   });
   function finishClose() {
+    closePanel();
     active = false;
     returning = false;
     returnRevealing = false;
@@ -1103,6 +1124,7 @@ export function mountPaintingJourney(still = null) {
   }
   function returnToPainting() {
     if (!active || returning || returnRevealing) return;
+    closePanel();
     if (motion.matches) {
       finishClose();
       return;
@@ -1168,7 +1190,8 @@ export function mountPaintingJourney(still = null) {
     if (active && e.key === 'Tab') {
       e.preventDefault();
       const back = flight.querySelector('.flight-home');
-      (back.disabled ? flight : back).focus({ preventScroll: true });
+      const next = !panel.inert && document.activeElement !== start ? start : back;
+      (back.disabled ? flight : next).focus({ preventScroll: true });
     }
     if (e.key === 'Escape' && active && !document.querySelector('dialog').open) finishClose();
   });
