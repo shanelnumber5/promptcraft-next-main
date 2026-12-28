@@ -1,4 +1,10 @@
 // Reading the menu never changes or replaces saved work.
+const landscape = document.querySelector('.rehearsal-painting');
+if (landscape) {
+  const { mountPaintingJourney } = await import('./journey.js');
+  mountPaintingJourney(landscape);
+}
+
 const enter = document.querySelector('[data-enter]');
 if (enter) {
   const { readWorkspace } = await import('../workspace/storage.js');

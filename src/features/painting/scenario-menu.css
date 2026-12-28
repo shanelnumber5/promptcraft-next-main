@@ -7,17 +7,16 @@
 }
 .rehearsal-painting {
   position: relative;
+  background: linear-gradient(#344a81, #31888d);
   min-height: 0;
   overflow: hidden;
 }
-.rehearsal-painting img {
+.rehearsal-painting canvas {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center;
 }
 .rehearsal-paper {
   display: flex;

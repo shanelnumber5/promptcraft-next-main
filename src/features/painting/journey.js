@@ -1,4 +1,4 @@
-export function mountPaintingJourney() {
+export function mountPaintingJourney(still = null) {
   function syncJourneyBackground(blocked) {
     document
       .querySelectorAll('main,body>header,.section-controls,.phone-reveal')
@@ -7,9 +7,9 @@ export function mountPaintingJourney() {
       });
   }
 
-  const flight = document.querySelector('.flight'),
-    motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const paintTexture = document.querySelector('.color img');
+  const flight = still ?? document.querySelector('.flight'),
+    motion = still ? { matches: true } : matchMedia('(prefers-reduced-motion: reduce)');
+  const paintTexture = still ? still.querySelector('img') : document.querySelector('.color img');
   const replacement = flight.querySelector('canvas');
   const c = replacement.getContext('2d');
   const skyCanvas = document.createElement('canvas'),
@@ -83,7 +83,7 @@ export function mountPaintingJourney() {
       return;
     }
 
-    if (document.querySelector('dialog').open) return;
+    if (!still && document.querySelector('dialog').open) return;
     const interval = 1000 / 30;
     if (!motion.matches && now - lastFlightFrame < interval - 1) {
       af = requestAnimationFrame(draw);
@@ -91,8 +91,9 @@ export function mountPaintingJourney() {
     }
     lastFlightFrame = now;
     const frameStart = performance.now();
-    let W = innerWidth,
-      H = innerHeight;
+    const W = still ? still.clientWidth : innerWidth,
+      H = still ? still.clientHeight : innerHeight;
+    if (!W || !H) return;
     const renderScale = Math.min(1, 960 / W, 600 / H) * quality;
     const rw = Math.round(W * renderScale),
       rh = Math.round(H * renderScale);
@@ -1004,6 +1005,7 @@ export function mountPaintingJourney() {
     commands.sort((a, b) => b.d - a.d);
     for (const command of commands) command.render();
     collect = false;
+    if (still) return;
     const frameCost = performance.now() - frameStart;
     renderAverage = renderAverage ? renderAverage * 0.9 + frameCost * 0.1 : frameCost;
     if (!flight.dataset.sampleAt || now - Number(flight.dataset.sampleAt) > 500) {
@@ -1054,6 +1056,15 @@ export function mountPaintingJourney() {
       return;
     }
     if (!motion.matches || returnRevealing) af = requestAnimationFrame(draw);
+  }
+  // Render the arrival without starting the flight or navigating again.
+  if (still) {
+    active = true;
+    const render = () => draw(5800);
+    new ResizeObserver(render).observe(still);
+    paintTexture.addEventListener('load', render, { once: true });
+    document.addEventListener('visibilitychange', render);
+    return;
   }
 
   document.addEventListener('visibilitychange', () => {
