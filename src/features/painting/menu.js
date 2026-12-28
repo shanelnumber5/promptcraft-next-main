@@ -3,6 +3,31 @@ const landscape = document.querySelector('.rehearsal-painting');
 if (landscape) {
   const { mountPaintingJourney } = await import('./journey.js');
   mountPaintingJourney(landscape);
+  // Clear the controls before the return flight takes over the same view.
+  for (const link of document.querySelectorAll('a.brand, a.return')) {
+    link.addEventListener('click', async (event) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        !Element.prototype.animate
+      )
+        return;
+      event.preventDefault();
+      const fades = [...document.querySelectorAll('.quiet, .rehearsal-paper')].map((element) =>
+        element.animate({ opacity: 0 }, { duration: 220, fill: 'forwards' }),
+      );
+      await Promise.allSettled(fades.map((fade) => fade.finished));
+      window.addEventListener('pageshow', () => fades.forEach((fade) => fade.cancel()), {
+        once: true,
+      });
+      location.assign(link.href);
+    });
+  }
 }
 
 const enter = document.querySelector('[data-enter]');
