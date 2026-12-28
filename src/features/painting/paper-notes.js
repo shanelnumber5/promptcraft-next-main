@@ -34,7 +34,10 @@ export function mountPaperNotes() {
     }
     reset();
     el.addEventListener('pointerenter', open);
-    label.addEventListener('click', open);
+    label.addEventListener('click', () => {
+      open();
+      el.querySelector('[data-open="about"]')?.click();
+    });
     el.addEventListener('focusin', (e) => {
       if (el.dataset.focusLanding !== 'true' && e.target.matches(':focus-visible')) open();
     });

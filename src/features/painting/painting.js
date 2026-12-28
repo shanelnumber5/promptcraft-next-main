@@ -5,8 +5,8 @@ import { mountPaperNotes } from './paper-notes.js';
 import { mountPaintingInformation } from './information.js';
 
 mountPaintingSurface();
-mountPaintingSections();
 mountPaperNotes();
 const openInfo = mountPaintingInformation();
+mountPaintingSections(openInfo);
 mountPaintingJourney(null, openInfo);
 if (new URLSearchParams(location.search).get('info')) openInfo();
