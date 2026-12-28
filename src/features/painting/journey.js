@@ -14,8 +14,8 @@ export function mountPaintingJourney(menuBackground = null) {
     : document.querySelector('.color img');
   const replacement = flight.querySelector('canvas');
   const panel = flight.querySelector('.flight-menu');
-  const start = panel?.querySelector('.scenario-start');
-  if (start && new URLSearchParams(location.search).get('mockBabbage') === '1')
+  const start = document.querySelector('.scenario-start');
+  if (panel && new URLSearchParams(location.search).get('mockBabbage') === '1')
     start.href += '&mockBabbage=1';
   function closePanel() {
     panel.inert = true;
@@ -46,6 +46,7 @@ export function mountPaintingJourney(menuBackground = null) {
     births = new Map(),
     view = 'scenario',
     focus = null;
+  let scenarioUrl = null;
   let returning = false,
     returnRevealing = false,
     returnBegin = 0,
@@ -1031,7 +1032,7 @@ export function mountPaintingJourney(menuBackground = null) {
       if (now - begin > 1800 && renderAverage > 32 && quality > 0.85)
         quality = Math.max(0.85, quality - 0.075);
     }
-    if (menuBackground) {
+    if (menuBackground && !returning) {
       if (!motion.matches) af = requestAnimationFrame(draw);
       return;
     }
@@ -1053,6 +1054,11 @@ export function mountPaintingJourney(menuBackground = null) {
         c.restore();
       }
       if (returnProgress >= 1) {
+        if (scenarioUrl) {
+          active = false;
+          location.assign(scenarioUrl);
+          return;
+        }
         returnRevealing = true;
         returnRevealStart = now;
         flight.dataset.cameraMode = 'revealing';
@@ -1082,6 +1088,51 @@ export function mountPaintingJourney(menuBackground = null) {
     }
     if (!motion.matches || returnRevealing) af = requestAnimationFrame(draw);
   }
+  function flyToLight() {
+    returning = true;
+    returnBegin = performance.now();
+    returnStartTravel = currentTravel;
+    returnStartHorizon = currentHorizon;
+    returnStartHeight = currentHeight;
+    cancelAnimationFrame(af);
+    lastFlightFrame = 0;
+    af = requestAnimationFrame(draw);
+  }
+  start.addEventListener('click', (event) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey ||
+      motion.matches
+    )
+      return;
+    event.preventDefault();
+    if (!active || returning || returnRevealing) return;
+    scenarioUrl = start.href;
+    if (panel) {
+      closePanel();
+      flight.querySelector('.flight-home').disabled = true;
+      flight.querySelector('.flight-hint').hidden = true;
+      flight.focus({ preventScroll: true });
+    } else {
+      document.body.classList.add('starting-scenario');
+    }
+    flyToLight();
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted || !scenarioUrl) return;
+    scenarioUrl = null;
+    returning = false;
+    active = true;
+    document.body.classList.remove('starting-scenario');
+    if (panel) flight.querySelector('.flight-home').disabled = false;
+    begin = performance.now() - 5800;
+    cancelAnimationFrame(af);
+    af = requestAnimationFrame(draw);
+  });
   // Direct menu visits start at cruising speed, without replaying the approach.
   if (menuBackground) {
     active = true;
@@ -1111,6 +1162,7 @@ export function mountPaintingJourney(menuBackground = null) {
     }
   });
   function finishClose() {
+    scenarioUrl = null;
     closePanel();
     active = false;
     returning = false;
@@ -1139,18 +1191,11 @@ export function mountPaintingJourney(menuBackground = null) {
       finishClose();
       return;
     }
-    returning = true;
-    returnBegin = performance.now();
-    returnStartTravel = currentTravel;
-    returnStartHorizon = currentHorizon;
-    returnStartHeight = currentHeight;
+    flyToLight();
     flight.classList.add('returning');
     flight.querySelector('.flight-home').disabled = true;
     flight.focus({ preventScroll: true });
     flight.querySelector('.flight-hint').textContent = 'Returning through the light';
-    cancelAnimationFrame(af);
-    lastFlightFrame = 0;
-    af = requestAnimationFrame(draw);
   }
   window.addEventListener('pageshow', () => {
     if (!active && document.body.classList.contains('flying')) finishClose();
