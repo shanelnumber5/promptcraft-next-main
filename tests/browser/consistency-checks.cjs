@@ -229,6 +229,22 @@ module.exports = async ({ send, evaluate, shot, key, accessibleScreen }) => {
   await send('Emulation.setEmulatedMedia', {
     features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }],
   });
+  const checkMotion = async (selector) => {
+    const sample = `(() => {
+      const source = document.querySelector('${selector}');
+      const sample = document.createElement('canvas');
+      sample.width = 64;
+      sample.height = 20;
+      sample.getContext('2d').drawImage(source, 0, 0, 64, 40);
+      return sample.toDataURL();
+    })()`;
+    await new Promise((resolve) => setTimeout(resolve, 4000));
+    const before = await evaluate(sample);
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    assert.notEqual(await evaluate(sample), before, 'Landscape keeps moving behind the menu');
+  };
+  await go('scenario-menu.html', '.rehearsal-painting canvas');
+  await checkMotion('.rehearsal-painting canvas');
   await go('index.html?mockBabbage=1', '#scenario .paper-title');
   await click('#scenario .paper-title');
   await click('[data-open="scenario"]');
@@ -238,6 +254,7 @@ module.exports = async ({ send, evaluate, shot, key, accessibleScreen }) => {
   await waitFor(`Number(document.querySelector(".flight").dataset.travel) > ${arrival + 4}`);
   assert(await evaluate('window.originalCanvas === document.querySelector(".flight canvas")'));
   await shot('cruising-menu');
+  await checkMotion('.flight canvas');
   await click('.flight-home');
   await waitFor('!document.body.classList.contains("flying")');
   await go('index.html?mockBabbage=1', '#workspace .paper-title');
