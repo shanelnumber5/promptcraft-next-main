@@ -1,4 +1,4 @@
-export function mountPaintingJourney(still = null) {
+export function mountPaintingJourney(menuBackground = null) {
   function syncJourneyBackground(blocked) {
     document
       .querySelectorAll('main,body>header,.section-controls,.phone-reveal')
@@ -7,9 +7,11 @@ export function mountPaintingJourney(still = null) {
       });
   }
 
-  const flight = still ?? document.querySelector('.flight'),
-    motion = still ? { matches: true } : matchMedia('(prefers-reduced-motion: reduce)');
-  const paintTexture = still ? still.querySelector('img') : document.querySelector('.color img');
+  const flight = menuBackground ?? document.querySelector('.flight'),
+    motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const paintTexture = menuBackground
+    ? flight.querySelector('img')
+    : document.querySelector('.color img');
   const replacement = flight.querySelector('canvas');
   const panel = flight.querySelector('.flight-menu');
   const start = panel?.querySelector('.scenario-start');
@@ -91,7 +93,7 @@ export function mountPaintingJourney(still = null) {
       return;
     }
 
-    if (!still && document.querySelector('dialog').open) return;
+    if (!menuBackground && document.querySelector('dialog').open) return;
     const interval = 1000 / 30;
     if (!motion.matches && now - lastFlightFrame < interval - 1) {
       af = requestAnimationFrame(draw);
@@ -99,8 +101,8 @@ export function mountPaintingJourney(still = null) {
     }
     lastFlightFrame = now;
     const frameStart = performance.now();
-    const W = still ? still.clientWidth : innerWidth,
-      H = still ? still.clientHeight : innerHeight;
+    const W = menuBackground ? flight.clientWidth : innerWidth,
+      H = menuBackground ? flight.clientHeight : innerHeight;
     if (!W || !H) return;
     const renderScale = Math.min(1, 960 / W, 600 / H) * quality;
     const rw = Math.round(W * renderScale),
@@ -125,7 +127,7 @@ export function mountPaintingJourney(still = null) {
     // Ease into a slow cruise before the menu rises. Keep the beacon ahead.
     if (!returning && !motion.matches && view === 'scenario') {
       const cruise = Math.max(0, (now - begin - 4800) / 1000);
-      travel += 1.5 * (cruise < 1 ? cruise * cruise : 2 * cruise - 1);
+      travel += 2.25 * (cruise < 1 ? cruise * cruise : 2 * cruise - 1);
     }
     let camx = routeX(travel),
       camh = returning
@@ -1019,7 +1021,6 @@ export function mountPaintingJourney(still = null) {
     commands.sort((a, b) => b.d - a.d);
     for (const command of commands) command.render();
     collect = false;
-    if (still) return;
     const frameCost = performance.now() - frameStart;
     renderAverage = renderAverage ? renderAverage * 0.9 + frameCost * 0.1 : frameCost;
     if (!flight.dataset.sampleAt || now - Number(flight.dataset.sampleAt) > 500) {
@@ -1029,6 +1030,10 @@ export function mountPaintingJourney(still = null) {
       flight.dataset.resolution = rw + '×' + rh;
       if (now - begin > 1800 && renderAverage > 32 && quality > 0.85)
         quality = Math.max(0.85, quality - 0.075);
+    }
+    if (menuBackground) {
+      if (!motion.matches) af = requestAnimationFrame(draw);
+      return;
     }
     if (returning) {
       const bloom = Math.max(0, (returnProgress - 0.45) / 0.55),
@@ -1077,11 +1082,16 @@ export function mountPaintingJourney(still = null) {
     }
     if (!motion.matches || returnRevealing) af = requestAnimationFrame(draw);
   }
-  // Render the arrival without starting the flight or navigating again.
-  if (still) {
+  // Direct menu visits start at cruising speed, without replaying the approach.
+  if (menuBackground) {
     active = true;
-    const render = () => draw(5800);
-    new ResizeObserver(render).observe(still);
+    begin = performance.now() - 5800;
+    const render = () => {
+      cancelAnimationFrame(af);
+      af = requestAnimationFrame(draw);
+    };
+    new ResizeObserver(render).observe(flight);
+    motion.addEventListener('change', render);
     paintTexture.addEventListener('load', render, { once: true });
     document.addEventListener('visibilitychange', render);
     return;
