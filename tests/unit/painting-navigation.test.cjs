@@ -24,11 +24,7 @@ const assert = require('node:assert/strict');
   for (const view of ['lab', 'guide']) {
     const url = paintingReturnURL(new URLSearchParams({ view }));
     assert.equal(url.hash, '#' + view);
-    assert.equal(
-      url.searchParams.has('returnToPainting'),
-      false,
-      'Secondary pages skip the circuit journey',
-    );
+    assert.equal(url.searchParams.get('returnToPainting'), view);
   }
   assert.equal(
     paintingReturnURL(
@@ -87,7 +83,7 @@ const assert = require('node:assert/strict');
   global.location = originalLocation;
   global.document = originalDocument;
   console.log(
-    'PASS: painting returns, main-branch journeys, secondary direct routes, explicit simulation and failed-save navigation protection.',
+    'PASS: painting returns, destination journeys, explicit simulation and failed-save navigation protection.',
   );
 })().catch((error) => {
   console.error(error);

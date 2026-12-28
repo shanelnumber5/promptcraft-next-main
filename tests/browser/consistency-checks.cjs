@@ -81,11 +81,8 @@ module.exports = async ({ send, evaluate, shot, key, accessibleScreen }) => {
       );
       await click('#' + section + ' .paper-title');
       await click('[data-open="' + section + '"]');
-      await waitFor(
-        section === 'scenario'
-          ? `document.activeElement.matches('.flight-menu .scenario-start')`
-          : `location.pathname.endsWith(${JSON.stringify(menu)}) && !!document.querySelector('main h1')`,
-      );
+      await waitFor(`document.activeElement.matches('.flight-menu .scenario-start')`);
+      await shot(device + '-' + section + '-panel');
       assert.equal(
         await evaluate(`new URL(location.href).searchParams.get('mockBabbage')`),
         '1',
@@ -210,20 +207,22 @@ module.exports = async ({ send, evaluate, shot, key, accessibleScreen }) => {
   );
   await click('[data-info-topic="0"]');
   await click('[data-guide-start="workspace"]');
-  await waitFor(
-    `location.pathname.endsWith('workshop.html') && !!document.querySelector('[data-enter]')`,
-  );
+  await waitFor(`document.activeElement.matches('[data-enter]')`);
+  await click('.alternate');
+  await waitFor(`!!document.querySelector('.lab-card')`);
   for (const view of ['lab', 'guide']) {
     await go('index.html?mockBabbage=1', '#' + view + ' .paper-title');
     await click('#' + view + ' .paper-title');
     await click('[data-open="' + view + '"]');
+    await waitFor(`document.activeElement.matches('.flight-menu .scenario-start')`);
+    await click('.scenario-start');
     await waitFor(
       `location.pathname.endsWith('studio.html') && new URL(location.href).searchParams.get('view') === '${view}' && !!document.querySelector('#app h1')`,
     );
     assert.equal(
       await evaluate(`new URL(location.href).searchParams.get('mockBabbage')`),
       '1',
-      'Secondary routes preserve explicit simulation without a journey',
+      'Secondary routes preserve explicit simulation',
     );
   }
   await send('Emulation.setEmulatedMedia', {
@@ -294,9 +293,8 @@ module.exports = async ({ send, evaluate, shot, key, accessibleScreen }) => {
     'Cancelling a journey restores background and opener focus: ' + JSON.stringify(cancelled),
   );
   await click('[data-open="workspace"]');
-  await waitFor(`location.pathname.endsWith('workshop.html')`);
-  await waitFor(`!!document.querySelector('a.brand')`);
-  await click('a.brand');
+  await waitFor(`document.activeElement.matches('[data-enter]')`);
+  await click('.flight-home');
   await waitFor(
     `document.querySelector('.flight')?.dataset.cameraMode === 'closed' && !document.body.classList.contains('flying')`,
   );
@@ -307,6 +305,22 @@ module.exports = async ({ send, evaluate, shot, key, accessibleScreen }) => {
     'Animated return ends at the correct section with restored focus',
   );
   await shot('animated-return-complete');
+  for (const section of ['workspace', 'lab', 'guide', 'about']) {
+    await go('index.html?mockBabbage=1', '#' + section + ' .paper-title');
+    await click('#' + section + ' .paper-title');
+    await click('[data-open="' + section + '"]');
+    await waitFor(`document.activeElement.matches('.flight-menu .scenario-start')`);
+    const distance = await evaluate('Number(document.querySelector(".flight").dataset.travel)');
+    await waitFor(`Number(document.querySelector(".flight").dataset.travel) > ${distance + 5}`);
+    await shot('route-' + section);
+    await click('.scenario-start');
+    await waitFor(`document.querySelector('.flight')?.dataset.cameraMode === 'returning'`);
+    if (section === 'about') await waitFor(`!!document.querySelector('.info-dialog[open]')`);
+    else
+      await waitFor(
+        `new URL(location.href).searchParams.get('view') === '${section}' && !!document.querySelector('#app') && !document.documentElement.dataset.arrival`,
+      );
+  }
   console.log(
     'PASS: entrances and reduced-motion journeys at four sizes; animated journey/cancel/return; information topics and keyboard tabs; direct routes; simulation continuity; final-check paging and feedback focus. Mocked services only.',
   );

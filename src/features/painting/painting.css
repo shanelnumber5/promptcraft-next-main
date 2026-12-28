@@ -1841,3 +1841,13 @@ dialog.info-dialog > .close {
     margin-bottom: 24px;
   }
 }
+.flight-menu .alternate[hidden] {
+  display: none;
+}
+.flight-menu .alternate:not([hidden]) {
+  margin: 8px;
+  background: transparent;
+  color: #14234d;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
