@@ -337,7 +337,7 @@ module.exports = async ({ send, evaluate, shot, key, accessibleScreen }) => {
   for (const section of ['workspace', 'lab', 'guide', 'about']) {
     await go('index.html?mockBabbage=1', '#' + section + ' .paper-title');
     await click('#' + section + ' .paper-title');
-    if (section !== 'about') await click('[data-open="' + section + '"]');
+    await click('[data-open="' + section + '"]');
     await waitFor(`document.activeElement.matches('.flight-menu .scenario-start')`);
     const distance = await evaluate('Number(document.querySelector(".flight").dataset.travel)');
     await waitFor(`Number(document.querySelector(".flight").dataset.travel) > ${distance + 5}`);

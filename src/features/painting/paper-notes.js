@@ -1,7 +1,6 @@
 export function mountPaperNotes() {
   document.querySelectorAll('.reading').forEach((el, index) => {
     el.classList.add('paper-note');
-    el.style.setProperty('--paper-turn', [-0.35, 0.4, -0.2, 0.3, -0.3][index] + 'deg');
     const title = el.querySelector('h2');
     if (!title) return;
     const label = document.createElement('button');
@@ -34,10 +33,7 @@ export function mountPaperNotes() {
     }
     reset();
     el.addEventListener('pointerenter', open);
-    label.addEventListener('click', () => {
-      open();
-      el.querySelector('[data-open="about"]')?.click();
-    });
+    label.addEventListener('click', open);
     el.addEventListener('focusin', (e) => {
       if (el.dataset.focusLanding !== 'true' && e.target.matches(':focus-visible')) open();
     });

@@ -334,10 +334,22 @@ dialog.info-dialog > .close:focus-visible {
   }
 }
 /* The main-menu sheet is the surface. Its small deckle replaces every ink shape. */
+main > .section:is(#scenario, #workspace, #lab, #guide, #about) {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  height: auto;
+  min-height: 100svh;
+  padding: clamp(100px, 20svh, 180px) max(6vw, 24px) 112px;
+  text-align: left;
+}
 .reading.paper-note {
+  --menu-duration: 400ms;
+  --menu-easing: cubic-bezier(0.2, 0.65, 0.3, 1);
   position: relative !important;
   isolation: isolate;
   display: block !important;
+  width: min(640px, 100%) !important;
   max-width: min(640px, 100%) !important;
   padding: 32px !important;
   background: none !important;
@@ -345,13 +357,6 @@ dialog.info-dialog > .close:focus-visible {
   border-radius: 0 !important;
   box-shadow: none !important;
   filter: drop-shadow(4px 9px 8px #0b15332b);
-  transition: filter 0.5s;
-}
-.reading.paper-note:not(.paper-open) {
-  width: max-content !important;
-}
-.reading.paper-note.paper-open {
-  width: min(640px, 100%) !important;
 }
 .reading.paper-note:before {
   content: '';
@@ -368,7 +373,7 @@ dialog.info-dialog > .close:focus-visible {
   mask-size: 100% 100% !important;
   mask-repeat: no-repeat !important;
   clip-path: none !important;
-  transform: rotate(var(--paper-turn, 0deg)) !important;
+  transform: none !important;
   opacity: 1 !important;
   pointer-events: none;
 }
@@ -394,14 +399,16 @@ dialog.info-dialog > .close:focus-visible {
   display: none !important;
 }
 .paper-note h2 {
+  display: block;
+  width: 100%;
+  padding: 0;
+  font:
+    normal clamp(36px, 4.2vw, 60px) / 1.12 Georgia,
+    serif;
+  letter-spacing: -0.03em;
   margin: 0 !important;
   max-width: 100%;
   text-shadow: none !important;
-}
-#lab .paper-note h2 {
-  margin-left: 0 !important;
-  margin-right: 0 !important;
-  font-style: normal;
 }
 .paper-note .paper-title {
   min-height: 44px !important;
@@ -417,14 +424,11 @@ dialog.info-dialog > .close:focus-visible {
   opacity: 0;
   visibility: hidden;
   transition:
-    grid-template-rows 0.75s cubic-bezier(0.2, 0.65, 0.3, 1),
-    opacity 0.5s,
-    visibility 0.5s;
+    grid-template-rows var(--menu-duration) var(--menu-easing),
+    opacity var(--menu-duration) var(--menu-easing),
+    visibility var(--menu-duration);
   transform: none !important;
   pointer-events: none;
-}
-.paper-note:not(.paper-open) .menu-detail {
-  width: 0;
 }
 .paper-detail-content {
   min-height: 0;
@@ -440,9 +444,26 @@ dialog.info-dialog > .close:focus-visible {
   margin-top: 22px !important;
 }
 .paper-note p {
+  max-width: none;
+  margin: 0 0 24px;
+  font:
+    400 21px/1.55 Arial,
+    sans-serif;
   color: #14234d !important;
   text-shadow: none !important;
   -webkit-text-stroke: 0 !important;
+}
+.paper-note .action {
+  font:
+    400 20px/1.4 Arial,
+    sans-serif;
+  text-align: left;
+  transition: background-color var(--menu-duration) var(--menu-easing);
+}
+@media (max-height: 650px) {
+  main > .section:is(#scenario, #workspace, #lab, #guide, #about) {
+    padding-top: 24px;
+  }
 }
 @media (max-width: 760px) {
   .reading.paper-note {
@@ -450,8 +471,10 @@ dialog.info-dialog > .close:focus-visible {
     max-width: 100% !important;
   }
   .paper-note h2 {
-    font-size: 38px !important;
-    line-height: 1.06 !important;
+    font-size: 36px !important;
+  }
+  .paper-note p {
+    font-size: 20px;
   }
   .paper-detail-content > p:first-child {
     margin-top: 20px !important;
@@ -463,7 +486,8 @@ dialog.info-dialog > .close:focus-visible {
 }
 @media (prefers-reduced-motion: reduce) {
   .paper-note,
-  .paper-note .menu-detail {
+  .paper-note .menu-detail,
+  .paper-note .action {
     transition: none !important;
   }
 }
