@@ -415,14 +415,6 @@ dialog .close {
 #lab .reading:before {
   inset: -35px -90px;
 }
-#lab .reading h2 {
-  font-style: italic;
-}
-#lab .reading p {
-  max-width: 570px;
-  margin-left: auto;
-  margin-right: auto;
-}
 #guide {
   align-items: flex-end;
   justify-content: center;
