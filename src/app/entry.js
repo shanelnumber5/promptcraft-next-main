@@ -8,7 +8,11 @@ mountDropdowns();
 mountPublicNavigation();
 const references = document.querySelector('.header-actions [data-action="open-references"]');
 references.addEventListener('click', () =>
-  openReferences(document.getElementById('site-menu-toggle')),
+  openReferences(
+    references.closest('#site-menu-panel')
+      ? document.getElementById('site-menu-toggle')
+      : references,
+  ),
 );
 const params = new URLSearchParams(window.location.search);
 const requested = params.get('view');
@@ -38,6 +42,25 @@ if (params.get('mockBabbage') === '1')
     link.href = url.href;
   });
 if (restart) restart.hidden = view !== 'play';
+if (view === 'play') {
+  const actions = document.querySelector('.header-actions');
+  const menu = actions.querySelector('.site-menu');
+  const project = restart.parentElement;
+  const help = references.parentElement;
+  const wide = matchMedia('(min-width: 700px)');
+  function layoutStoryActions() {
+    const toggle = menu.querySelector('#site-menu-toggle');
+    if (toggle.getAttribute('aria-expanded') === 'true') toggle.click();
+    if (wide.matches) actions.append(restart, references);
+    else {
+      project.append(restart);
+      help.append(references);
+    }
+    menu.hidden = wide.matches;
+  }
+  layoutStoryActions();
+  wide.addEventListener('change', layoutStoryActions);
+}
 document
   .querySelector('.skip-link')
   ?.setAttribute(

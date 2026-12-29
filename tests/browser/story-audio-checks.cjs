@@ -214,9 +214,9 @@ module.exports = async ({
       } else {
         assert.deepEqual(
           await evaluate(
-            `[...document.querySelectorAll('.header-actions button')].filter(item => item.offsetWidth).map(item => item.id)`,
+            `[...document.querySelectorAll('.header-actions button')].filter(item => item.offsetWidth).map(item => item.dataset.action || item.id)`,
           ),
-          ['site-menu-toggle'],
+          width >= 700 ? ['restart-module', 'open-references'] : ['site-menu-toggle'],
         );
         await send('Page.navigate', { url: 'http://127.0.0.1:8783/studio.html?view=scenario' });
       }

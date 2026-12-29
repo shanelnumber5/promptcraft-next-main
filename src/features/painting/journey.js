@@ -168,12 +168,14 @@ export function mountPaintingJourney(menuBackground = null, openInfo = null) {
     }
 
     if (!menuBackground && document.querySelector('dialog').open) return;
-    const interval = 1000 / 30;
-    if (!motion.matches && now - lastFlightFrame < interval - 1) {
+    const interval = 1000 / 60;
+    const elapsed = now - lastFlightFrame;
+    if (!motion.matches && elapsed < interval - 1) {
       af = requestAnimationFrame(draw);
       return;
     }
-    lastFlightFrame = now;
+    // Carry fractional refresh periods forward on high-refresh displays.
+    lastFlightFrame = now - Math.max(0, Math.min(elapsed - interval, interval / 2));
     const frameStart = performance.now();
     const W = menuBackground ? flight.clientWidth : innerWidth,
       H = menuBackground ? flight.clientHeight : innerHeight;
@@ -247,15 +249,17 @@ export function mountPaintingJourney(menuBackground = null, openInfo = null) {
         );
         skyCache.input = skyCache.ctx.getImageData(0, 0, sw, sh);
         skyCache.output = skyCache.ctx.createImageData(sw, sh);
-        skyCache.radii = new Float32Array(sw * sh);
-        skyCache.angles = new Float32Array(sw * sh);
+        // Share rotation coefficients across rings one eighth of a pixel wide.
+        skyCache.radii = new Uint16Array(sw * sh);
+        const rings = Math.ceil(Math.hypot(sw, sh * 1.25) * 8) + 1;
+        skyCache.sin = new Float32Array(rings);
+        skyCache.cos = new Float32Array(rings);
         for (let yy = 0; yy < sh; yy++)
           for (let xx = 0; xx < sw; xx++) {
             const i = yy * sw + xx,
               dx = xx - sw * 0.58,
               dy = (yy - sh * 0.32) * 1.25;
-            skyCache.radii[i] = Math.hypot(dx, dy);
-            skyCache.angles[i] = Math.atan2(dy, dx);
+            skyCache.radii[i] = Math.round(Math.hypot(dx, dy) * 8);
           }
       }
       const bucket = motion.matches ? 0 : Math.floor(now / 200);
@@ -263,17 +267,21 @@ export function mountPaintingJourney(menuBackground = null, openInfo = null) {
         skyCache.frame = bucket;
         const input = skyCache.input.data,
           output = skyCache.output.data;
+        const { sin, cos, radii } = skyCache;
+        for (let ring = 0; ring < sin.length; ring++) {
+          const angle = Math.sin(skyTime + (ring * 2) / sw) * 0.085 + skyTime * 0.04;
+          sin[ring] = Math.sin(angle);
+          cos[ring] = Math.cos(angle);
+        }
         for (let yy = 0; yy < sh; yy++) {
           const sway = (Math.sin((yy * 0.03 * 640) / sw + skyTime) * 3 * sw) / 640;
           for (let xx = 0; xx < sw; xx++) {
             const i = yy * sw + xx,
-              r = skyCache.radii[i],
-              ang =
-                skyCache.angles[i] +
-                Math.sin(skyTime + (r * 0.025 * 640) / sw) * 0.085 +
-                skyTime * 0.04;
-            let sx = Math.round(sw * 0.58 + Math.cos(ang) * r + sway),
-              sy = Math.round(sh * 0.32 + (Math.sin(ang) * r) / 1.25);
+              r = radii[i],
+              dx = xx - sw * 0.58,
+              dy = (yy - sh * 0.32) * 1.25;
+            let sx = Math.round(sw * 0.58 + dx * cos[r] - dy * sin[r] + sway),
+              sy = Math.round(sh * 0.32 + (dx * sin[r] + dy * cos[r]) / 1.25);
             sx = ((sx % sw) + sw) % sw;
             sy = ((sy % sh) + sh) % sh;
             const at = i * 4,
@@ -305,7 +313,7 @@ export function mountPaintingJourney(menuBackground = null, openInfo = null) {
     }
     function project(x, y, z) {
       let dx = x - camx,
-        d = depth([x, y, z]),
+        d = dx * sinHeading + z * cosHeading,
         side = dx * cosHeading - z * sinHeading;
       d = Math.max(0.24, d);
       y = y * currentGrowth - (z * z) / 1050 - (dx * dx) / 1800;
@@ -836,15 +844,15 @@ export function mountPaintingJourney(menuBackground = null, openInfo = null) {
         let tall = seed % 5 < 2,
           h = tall ? 1.65 + (seed % 5) * 0.42 : 0.22 + (seed % 5) * 0.16;
         if (z > 22 && seed % 3 === 0) continue;
-        if (!corridorClear(x, (worldRow + 1) * 4, a, b)) continue;
         const bounds = [
           project(x - 2, 0, z - 2),
           project(x + 2, 0, z - 2),
           project(x - 2, 5, z + 2),
           project(x + 2, 5, z + 2),
         ];
-        if (z > 4 && (bounds.every((p) => p[0] < -80) || bounds.every((p) => p[0] > W + 80)))
+        if (bounds.every((p) => p[0] < -80) || bounds.every((p) => p[0] > W + 80))
           continue;
+        if (!corridorClear(x, (worldRow + 1) * 4, a, b)) continue;
         const key = col + ':' + worldRow;
         if (!births.has(key)) births.set(key, now + (seed % 5) * 115);
         let age = motion.matches ? 1 : Math.max(0, Math.min(1, (now - births.get(key)) / 1250));
@@ -1109,7 +1117,7 @@ export function mountPaintingJourney(menuBackground = null, openInfo = null) {
       flight.dataset.renderMs = renderAverage.toFixed(1);
       flight.dataset.drawCommands = String(commands.length);
       flight.dataset.resolution = rw + '×' + rh;
-      if (now - begin > 1800 && renderAverage > 32 && quality > 0.85)
+      if (now - begin > 1800 && renderAverage > interval && quality > 0.85)
         quality = Math.max(0.85, quality - 0.075);
     }
     if (menuBackground && !returning) {

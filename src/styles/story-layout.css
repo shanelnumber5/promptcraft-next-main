@@ -40,6 +40,8 @@
     color: #182b50;
   }
   & .guided-stage {
+    --board-y: clamp(20px, 3vh, 40px);
+    --board-x: clamp(24px, 12vw, 240px);
     display: grid;
     position: relative;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -48,7 +50,7 @@
     min-height: 0;
     max-width: 1800px;
     margin: auto;
-    padding: clamp(20px, 3vh, 40px) clamp(24px, 12vw, 240px);
+    padding: var(--board-y) var(--board-x);
     gap: 0;
   }
   & .guided-cast {
@@ -60,9 +62,6 @@
     padding: 0;
     background: none;
     pointer-events: none;
-  }
-  & .guided-backdrop {
-    display: none;
   }
   & .guided-portrait {
     display: block;
@@ -104,7 +103,8 @@
   & .guided-portrait:has([data-character='maya']) img {
     left: 16%;
   }
-  & .guided-board {
+  & .guided-board,
+  & .guided-backdrop {
     grid-area: 1 / 1;
     position: relative;
     z-index: 1;
@@ -114,11 +114,26 @@
     min-height: 0;
     padding: 0;
     margin: 0;
-    border: 1px solid #dfd5c2;
+    border: clamp(4px, 0.5vw, 9px) solid #23334b;
     border-radius: 16px;
     background: #fffaf0;
     box-shadow: 0 8px 24px #0c1f3933;
     overflow: auto;
+  }
+  & .guided-board:not(.guided-speech),
+  & .guided-backdrop {
+    position: absolute;
+    grid-area: auto;
+    inset: var(--board-y) var(--board-x);
+    width: auto;
+    height: auto;
+  }
+  & .guided-backdrop {
+    overflow: hidden;
+    z-index: auto;
+    & .guided-board-content {
+      filter: blur(6px);
+    }
   }
   & .guided-board-content {
     display: grid;
@@ -398,7 +413,7 @@
     gap: 16px;
   }
   & .guided-cast {
-    position: relative;
+    position: static;
     grid-area: 1 / 1;
     display: grid;
     min-height: 0;
@@ -415,9 +430,16 @@
     filter: brightness(0.9);
   }
   & .guided-portrait-art {
-    inset: 0;
+    inset: 5% 0 auto;
     height: 100%;
     overflow: visible;
+  }
+  & .guided-portrait-art::before {
+    content: '';
+    display: block;
+    position: absolute;
+    inset: 90.5% 32% 2%;
+    background: radial-gradient(ellipse, #101421cc, transparent 70%);
   }
   & .guided-portrait-art img,
   & .guided-portrait:has([data-character='maya']) img {
@@ -444,19 +466,28 @@
     border-radius: 12px;
     background: #142746;
     color: #f7faff;
+    &[data-speaker='maya'] {
+      background: #f5c455;
+      border-color: #142746;
+      color: #142746;
+      --speaker-name: #142746;
+      & .story-read {
+        border-color: #142746;
+      }
+    }
   }
   & .guided-speech .guided-board-content {
     display: block;
     min-height: 0;
     height: auto;
     padding: 0;
-    color: #f7faff;
+    color: inherit;
   }
   & .guided-speech .guided-board-heading {
     margin: 0 0 10px;
   }
   & .guided-speech .guided-board-heading h2 {
-    color: #c6deff;
+    color: var(--speaker-name, #c6deff);
     font: 650 clamp(20px, 2.1vw, 28px) / 1.2 var(--reference-body) !important;
   }
   & .guided-speech .guided-board-heading p {
@@ -466,7 +497,7 @@
     margin: 0;
     font-size: clamp(20px, 1.8vw, 25px) !important;
     line-height: 1.45;
-    color: #f7faff;
+    color: inherit;
   }
   & .guided-speech .story-read {
     grid-row: 2;
@@ -479,12 +510,15 @@
 @media (max-width: 699px) {
   :root:root body[data-app-view] #app .focused-scene {
     & .guided-stage {
+      --board-x: 8px;
+      --board-y: 8px;
       padding: 12px;
     }
     & .guided-cast {
       display: none;
     }
-    & .guided-board {
+    & .guided-board,
+    & .guided-backdrop {
       border-radius: 10px;
     }
     & .guided-board-content {
@@ -582,21 +616,8 @@
     }
   }
   :root:root body[data-app-view] #app .focused-scene:not(.focus--dialogue) {
-    & .guided-classroom {
-      background: #fffaf0;
-    }
     & .guided-stage {
-      height: auto;
-      min-height: 100%;
-      padding: 0;
-    }
-    & .guided-board {
-      height: auto;
-      min-height: 100%;
-      overflow: visible;
-      border: 0;
-      border-radius: 0;
-      box-shadow: none;
+      padding: var(--board-y) var(--board-x);
     }
     & .guided-board-content {
       padding: 20px;
@@ -604,7 +625,7 @@
   }
   :root:root body[data-app-view] #app .focus--dialogue {
     & .guided-stage {
-      padding: 0 12px 12px;
+      padding: 0 18px 18px;
     }
     & .guided-cast {
       display: grid;
@@ -669,10 +690,64 @@
     }
   }
 }
+/* In wide rooms the cast stands beside the dialogue on the same floor plane. */
+@media (min-width: 1000px) and (min-height: 551px) and (min-aspect-ratio: 6/5) {
+  :root:root body[data-app-view] #app .focused-scene {
+    & .guided-stage {
+      --board-x: 17%;
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+      padding: 0;
+      overflow: hidden;
+    }
+    & .guided-cast {
+      position: absolute;
+      grid-template: minmax(0, 1fr) / 1fr 1fr;
+    }
+    & .guided-portrait {
+      overflow: visible;
+    }
+    & .guided-portrait-art {
+      /* The transparent margin below the shoes extends past the classroom floor. */
+      top: 5%;
+      left: 33%;
+      height: 98%;
+      width: 100%;
+    }
+    & .guided-portrait-art::before {
+      content: '';
+      display: block;
+      position: absolute;
+      inset: 91% 35% 4%;
+      background: radial-gradient(ellipse, #101421cc, transparent 72%);
+    }
+    & .guided-portrait:has([data-character='maya']) .guided-portrait-art {
+      left: -33%;
+    }
+    & .guided-portrait-art img,
+    & .guided-portrait:has([data-character='maya']) img {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: none;
+      object-fit: contain;
+      object-position: center bottom;
+    }
+    & .guided-speech {
+      grid-area: 1 / 1;
+      align-self: end;
+      width: 58%;
+      max-height: 88%;
+      margin-bottom: calc(var(--board-y) + 24px);
+      padding: clamp(14px, 1.2vw, 22px) clamp(18px, 1.6vw, 28px);
+    }
+  }
+}
 @media (max-width: 699px) and (max-height: 650px) {
   :root:root body[data-app-view] #app .focus--dialogue .guided-stage {
-    height: auto;
-    min-height: 100%;
-    grid-template-rows: 180px auto;
+    grid-template-rows: 180px minmax(0, 1fr);
+    & .guided-speech {
+      max-height: 100%;
+      grid-template-rows: max-content max-content;
+    }
   }
 }

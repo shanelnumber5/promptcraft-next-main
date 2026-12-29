@@ -72,6 +72,10 @@ module.exports = async ({ send, evaluate, shot, key, accessibleScreen }) => {
       await pointerClick('.nav-toggle');
     await pointerClick('#sticky-links a[href="#about"]');
     await waitFor(`!!document.querySelector('.info-dialog[open]')`);
+    await click('.info-copy .close');
+    await waitFor(
+      `!document.querySelector('dialog').open && scrollY < 2 && document.activeElement.id === 'main-links'`,
+    );
     for (const [section, menu] of [
       ['scenario', 'scenario-menu.html'],
       ['workspace', 'workshop.html'],
@@ -209,20 +213,57 @@ module.exports = async ({ send, evaluate, shot, key, accessibleScreen }) => {
     'true',
     'Information bookmarks select How to play',
   );
-  for (const [tab, count] of [
-    ['about', 4],
-    ['play', 3],
-  ]) {
+
+  for (const tab of ['about', 'play', 'details']) {
     await click('[data-info-tab="' + tab + '"]');
-    for (let topic = 0; topic < count; topic++) {
-      await click('[data-info-topic="' + topic + '"]');
-      assert(
+    assert.equal(
+      await evaluate("document.querySelectorAll('[data-guide-start]').length"),
+      tab === 'play' ? 2 : 0,
+    );
+    assert.equal(await evaluate('document.activeElement.id'), 'info-title');
+    assert(
+      await evaluate(
+        "document.querySelector('.info-copy .close').getBoundingClientRect().bottom <= innerHeight",
+      ),
+      'Back to main menu remains visible on desktop',
+    );
+    assert(
+      await evaluate(
+        "document.querySelector('.info-description').clientWidth > document.querySelector('.info-pane').clientWidth * .85",
+      ),
+    );
+    if (tab === 'details') {
+      assert.equal(
         await evaluate(
-          `document.activeElement.id === 'info-title' && document.querySelector('[data-info-topic="${topic}"]').getAttribute('aria-current') === 'step'`,
+          "Array.from(document.querySelectorAll('.info-description h3'), h => h.textContent).join(',')",
         ),
-        'Information topics preserve selection and focus',
+        'Creator,Research,Project status',
       );
+      await click('.detail-controls button:nth-child(2)');
+      assert.equal(
+        await evaluate(
+          "document.querySelector('.info-description section:not([hidden]) h3').textContent",
+        ),
+        'Research',
+      );
+      await evaluate("document.querySelector('.detail-controls button:nth-child(2)').focus()");
+      await key('ArrowRight', 'ArrowRight', 39);
+      assert.equal(
+        await evaluate(
+          "document.querySelector('.info-description section:not([hidden]) h3').textContent",
+        ),
+        'Project status',
+      );
+      await click('.detail-controls button:first-child');
     }
+    await click('.info-white');
+    assert(await evaluate("!!document.querySelector('.info-art.show-texture')"));
+    await waitFor(`(() => {
+      const canvas = document.querySelector('.info-texture');
+      return canvas.getContext('2d').getImageData(canvas.width/2,canvas.height/2,1,1).data[3] > 240;
+    })()`);
+    if (tab === 'about') await shot('guide-white-relief');
+    await click('.info-white');
     await accessibleScreen('painting-information-' + tab);
     await shot('painting-information-' + tab);
   }
@@ -234,7 +275,7 @@ module.exports = async ({ send, evaluate, shot, key, accessibleScreen }) => {
     ),
     'Information tabs retain keyboard navigation',
   );
-  await click('[data-info-topic="0"]');
+  await click('[data-info-tab="play"]');
   await click('[data-guide-start="workspace"]');
   await waitFor(`document.activeElement.matches('[data-enter]')`);
   await click('.alternate');

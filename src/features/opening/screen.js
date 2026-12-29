@@ -74,7 +74,7 @@ function renderGuidedClassroom(scene, stage, speaker, listener, answer, handoff,
   const material = `<div class="guided-board-material${board.visual === 'stand' ? ' has-stand' : ''}">${renderBoardContent(board)}</div>${board.note ? `<p class="board-note">${e(board.note)}</p>` : ''}`;
   const response = scene.feedbackSpeaker && scene.choice.options.find((item) => item.id === answer);
   const backdrop = isDialogue
-    ? `<div class="guided-backdrop" aria-hidden="true" inert>${response ? `<div class="guided-board-heading"><h2>${e(scene.choice.question)}</h2></div><strong>Your answer</strong><p>${e(response.label)}</p>` : `<div class="guided-board-heading">${board.label ? `<p>${e(board.label)}</p>` : ''}<h2>${e(board.title)}</h2></div>${material}`}</div>`
+    ? `<div class="guided-backdrop" aria-hidden="true" inert><div class="guided-board-content">${response ? `<div class="guided-board-heading"><h2>${e(scene.choice.question)}</h2></div><strong>Your answer</strong><p>${e(response.label)}</p>` : `<div class="guided-board-heading">${board.label ? `<p>${e(board.label)}</p>` : ''}<h2>${e(board.title)}</h2></div>${material}`}</div></div>`
     : '';
   const boardContent = isDialogue
     ? [scene.dialogue]
@@ -84,7 +84,8 @@ function renderGuidedClassroom(scene, stage, speaker, listener, answer, handoff,
     : isQuestion
       ? renderChoices(scene.choice, answer)
       : material + extra + handoff;
-  return `<div class="guided-classroom"><div class="guided-stage"><div class="guided-cast">${backdrop}${portrait}${companion}</div><section class="guided-board${isDialogue ? ' guided-speech' : ''}" ${isQuestion ? 'aria-label="Scenario question"' : 'aria-labelledby="board-title"'}><div class="guided-board-content">${heading}${boardContent}</div>${isDialogue ? readAloud : ''}</section></div></div>`;
+  const speakerAttribute = isDialogue ? ` data-speaker="${e(speaker.id)}"` : '';
+  return `<div class="guided-classroom"><div class="guided-stage"><div class="guided-cast">${backdrop}${portrait}${companion}</div><section class="guided-board${isDialogue ? ' guided-speech' : ''}"${speakerAttribute} ${isQuestion ? 'aria-label="Scenario question"' : 'aria-labelledby="board-title"'}><div class="guided-board-content">${heading}${boardContent}</div>${isDialogue ? readAloud : ''}</section></div></div>`;
 }
 
 export function renderChoices(choice, answer) {

@@ -1,4 +1,4 @@
-/* One compact header at every size. Navigation lives in Menu. */
+/* One compact header at every size. */
 :root:root body[data-app-view] > header.app-header {
   display: flex !important;
   flex: 0 0 auto !important;
@@ -40,7 +40,8 @@
   & :is(.public-page-chooser, [data-header-story-audio]) {
     display: none !important;
   }
-  & #site-menu-toggle {
+  & #site-menu-toggle,
+  & .header-actions > button {
     display: block !important;
     min-height: 44px;
     padding: 8px 16px !important;
@@ -51,10 +52,22 @@
     -webkit-text-fill-color: #1e2d59 !important;
     font: 600 18px/1.3 var(--reference-body);
   }
+  & .header-actions > button:hover {
+    background: #e6dfd1 !important;
+  }
+  & .header-actions > .site-menu[hidden] {
+    display: none !important;
+  }
+  & .header-actions:has(> button) {
+    gap: 12px;
+  }
   & .brand:focus-visible {
     outline: 3px solid #1e2d59 !important;
     outline-offset: 4px;
   }
+}
+:root:root body[data-app-view='play'] #site-menu-panel .site-menu-group > strong {
+  display: none !important;
 }
 @media (max-width: 699px) {
   :root:root body[data-app-view] {
