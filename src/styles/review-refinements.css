@@ -786,22 +786,11 @@ body[data-menu-context='help'] #site-menu-panel .site-menu-information > strong 
     margin-left: 0 !important;
   }
   :root:root body[data-app-view] #app .info-shell .info-heading {
-    padding: 24px 20px 0 !important;
+    padding-block: 24px 0 !important;
   }
   :root:root body[data-app-view] #app .info-shell .info-heading h1 {
     font-size: 36px !important;
     margin: 0 !important;
-  }
-  :root:root body[data-app-view] #app .info-shell .info-book {
-    padding: 24px 20px !important;
-    gap: 24px !important;
-  }
-  :root:root body[data-app-view] #app .info-shell :is(.info-sidebar, .info-reading) {
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-  :root:root body[data-app-view] #app .info-shell .info-art {
-    margin: 0;
   }
   :root:root body[data-app-view] #app #workspace-panel .workspace-page > .design-page-heading {
     padding-block: 20px 12px !important;

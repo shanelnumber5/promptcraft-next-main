@@ -32,6 +32,40 @@ module.exports = async ({ send, evaluate, waitFor, shot, accessibleScreen }) => 
         label + ': public navigation does not overlap the brand or chooser',
       );
     }
+    if (label.includes('-public-') && !label.includes('-public-home-')) {
+      const information = await evaluate(`(() => {
+        if (innerWidth > 1000) return { aligned: true };
+        const title = document.getElementById('entry-title').getBoundingClientRect();
+        const chooser = document.querySelector('.info-topic-select').getBoundingClientRect();
+        const article = document.querySelector('.info-page').getBoundingClientRect();
+        const artwork = document.querySelector('.info-art').getBoundingClientRect();
+        const gutter = parseFloat(getComputedStyle(document.querySelector('.app-header')).paddingLeft);
+        const aligned = [title, chooser, article, artwork].every(rect => Math.abs(rect.left - gutter) < 1)
+          && Math.abs(chooser.right - (document.documentElement.clientWidth - gutter)) < 1
+          && chooser.bottom <= article.top && article.bottom <= artwork.top;
+        return { aligned, gutter, title: title.toJSON(), chooser: chooser.toJSON(), article: article.toJSON(), artwork: artwork.toJSON() };
+      })()`);
+      if (!information.aligned) await shot(label + '-alignment-failure');
+      assert(
+        information.aligned,
+        label +
+          ': topic chooser, article and artwork align in one column ' +
+          JSON.stringify(information),
+      );
+    }
+    if (label.endsWith('-studio-restore-error')) {
+      assert(
+        await evaluate(`(() => {
+          const gutter = parseFloat(getComputedStyle(document.querySelector('.app-header')).paddingLeft);
+          const recovery = document.querySelector('.workspace-recovery');
+          return recovery && [...recovery.children].every(element => {
+            const rect = element.getBoundingClientRect();
+            return Math.abs(rect.left - gutter) < 1 && rect.right <= document.documentElement.clientWidth - gutter + 1;
+          });
+        })()`),
+        label + ': recovery heading, message and action use the studio gutter',
+      );
+    }
     if (/-(?:story-\d+-|closing-(?:board|dialogue)-)/.test(label)) {
       assert(
         await evaluate(

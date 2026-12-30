@@ -4,6 +4,46 @@ body[data-app-view] {
   --layout-gap: clamp(12px, 2vw, 24px);
 }
 
+/* The topic chooser, article and artwork share one column below desktop width.
+   Reset the older sidebar row span and artwork column to avoid implicit tracks. */
+@media (max-width: 1000px) {
+  :root:root body[data-app-view] #app .info-shell .info-heading {
+    padding-inline: var(--editorial-gutter) !important;
+  }
+  :root:root body[data-app-view] #app .info-shell .info-book {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px !important;
+    padding: 24px var(--editorial-gutter) !important;
+  }
+  :root:root body[data-app-view] #app .info-shell .info-topic-select {
+    width: 100%;
+    max-width: none;
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+  :root:root
+    body[data-app-view]
+    #app
+    .info-shell
+    :is(.info-sidebar, .info-reading, .info-page, .info-art) {
+    grid-column: auto;
+    grid-row: auto;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
+
+/* Recovery pages need the same content inset as the rest of the studio. */
+body[data-app-view='workspace'] #app .workspace-recovery {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 24px var(--editorial-gutter);
+}
+body[data-app-view='workspace'] #app .workspace-recovery h1 {
+  margin-top: 0;
+}
+
 /* Keep each saved design and its actions together as the page grows. */
 body[data-app-view='guide'] #app .course-guide-shell .info-heading {
   display: grid;
