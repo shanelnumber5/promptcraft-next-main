@@ -256,14 +256,16 @@ module.exports = async ({ send, evaluate, shot, key, accessibleScreen }) => {
       );
       await click('.detail-controls button:first-child');
     }
-    await click('.info-white');
+    await pointerClick('.info-art');
     assert(await evaluate("!!document.querySelector('.info-art.show-texture')"));
     await waitFor(`(() => {
       const canvas = document.querySelector('.info-texture');
       return canvas.getContext('2d').getImageData(canvas.width/2,canvas.height/2,1,1).data[3] > 240;
     })()`);
     if (tab === 'about') await shot('guide-white-relief');
-    await click('.info-white');
+    await evaluate("document.querySelector('.info-art').focus()");
+    await key('Enter', 'Enter', 13);
+    await waitFor("document.querySelector('.info-art').getAttribute('aria-pressed') === 'false'");
     await accessibleScreen('painting-information-' + tab);
     await shot('painting-information-' + tab);
   }

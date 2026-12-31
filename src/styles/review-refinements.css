@@ -343,9 +343,6 @@ body.site-menu-open {
   min-width: 0;
   gap: 24px;
 }
-body[data-menu-context='help'] #site-menu-panel .site-menu-information > strong {
-  display: none;
-}
 :root:root body[data-app-view] #site-menu-panel .site-menu-group {
   display: flex;
   flex-direction: column;

@@ -52,6 +52,24 @@
     -webkit-text-fill-color: #1e2d59 !important;
     font: 600 18px/1.3 var(--reference-body);
   }
+  & .header-actions > .guide-return {
+    display: inline-block;
+    white-space: nowrap;
+    padding: 10px 14px;
+    min-height: 44px;
+    font: 600 18px/24px var(--reference-body);
+    background: #1e2d59;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+  }
+  & .guide-return:hover {
+    background: #304978;
+  }
+  & .guide-return:focus-visible {
+    outline: 3px solid #1e2d59;
+    outline-offset: 3px;
+  }
   & .header-actions > button:hover {
     background: #e6dfd1 !important;
   }
@@ -69,7 +87,23 @@
 :root:root body[data-app-view='play'] #site-menu-panel .site-menu-group > strong {
   display: none !important;
 }
+:root:root body[data-menu-context='help'] #site-menu-panel:not([hidden]) {
+  margin: 0;
+  gap: 18px;
+  padding: 20px !important;
+}
+:root:root body[data-menu-context='help'] #site-menu-panel .site-menu-group > strong {
+  display: block;
+  padding-inline: 12px;
+  margin-bottom: 4px;
+}
+:root:root body[data-menu-context='help'] #site-menu-panel .site-menu-group a {
+  padding-inline: 12px !important;
+}
 @media (max-width: 699px) {
+  .guide-return-prefix {
+    display: none;
+  }
   :root:root body[data-app-view] {
     --editorial-gutter: 16px;
   }

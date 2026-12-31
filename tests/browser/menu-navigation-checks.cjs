@@ -11,7 +11,8 @@ module.exports = async ({
   accessibleScreen,
 }) => {
   const go = async (view) => {
-    await send('Page.navigate', { url: 'http://127.0.0.1:8783/?view=' + view });
+    const page = view === 'home' ? 'index.html' : 'studio.html';
+    await send('Page.navigate', { url: 'http://127.0.0.1:8783/' + page + '?view=' + view });
     await waitFor('document.readyState === "complete" && !!document.querySelector("h1")');
     await evaluate('document.fonts.ready');
   };
@@ -33,74 +34,89 @@ module.exports = async ({
       deviceScaleFactor: 1,
       mobile: width < 600,
     });
-    await go('home');
-    await waitFor('document.querySelectorAll("main .paper-title").length === 5');
-    assert(
-      await evaluate(
-        '!!document.querySelector("#water-scene") && !document.querySelector("#public-page")',
-      ),
-      'The painting uses its own section menu',
-    );
-    assert(
-      await evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),
-      'Painting fits the viewport',
-    );
-    await keyboardReach('#scenario .paper-title');
-    await key('Enter', 'Enter', 13);
-    assert(
-      await evaluate(
-        'document.querySelector("#scenario .paper-title").getAttribute("aria-expanded") === "true"',
-      ),
-      'Keyboard activation opens the paper details',
-    );
-    await accessibleScreen(device + ' painting');
-    await shot(device + '-painting-menu');
+    if (process.argv.includes('--guide-only')) {
+      await go('guide');
+      if (device === 'wide-desktop') {
+        await evaluate(`(async () => {
+          const {mountCourseGuide}=await import('/src/features/entry/guide-screen.js');
+          mountCourseGuide(document.querySelector('#app'), {getItem: () => null});
+        })()`);
+        await waitFor('!!document.querySelector(".guide-empty")');
+        assert.deepEqual(
+          await evaluate("Array.from(document.querySelectorAll('.guide-empty a'),a=>a.search)"),
+          ['?view=play&story=1', '?view=workspace'],
+        );
+        await shot('guide-empty');
+      }
+    } else {
+      await go('home');
+      await waitFor('document.querySelectorAll("main .paper-title").length === 5');
+      assert(
+        await evaluate(
+          '!!document.querySelector("#water-scene") && !document.querySelector("#public-page")',
+        ),
+        'The painting uses its own section menu',
+      );
+      assert(
+        await evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),
+        'Painting fits the viewport',
+      );
+      await keyboardReach('#scenario .paper-title');
+      await key('Enter', 'Enter', 13);
+      assert(
+        await evaluate(
+          'document.querySelector("#scenario .paper-title").getAttribute("aria-expanded") === "true"',
+        ),
+        'Keyboard activation opens the paper details',
+      );
+      await accessibleScreen(device + ' painting');
+      await shot(device + '-painting-menu');
 
-    await go('guide');
-    assert.equal(
-      await evaluate('document.getElementById("public-page").value'),
-      'guide',
-      'The studio keeps its current page chooser',
-    );
-    await follow('a.brand');
-    await waitFor('!!document.querySelector("#workspace .paper-title")');
-    await keyboardReach('#workspace .paper-title');
-    await key('Enter', 'Enter', 13);
-    await shot(device + '-painting-workshop');
+      await go('guide');
+      assert.equal(
+        await evaluate('document.getElementById("public-page").value'),
+        'guide',
+        'The studio keeps its current page chooser',
+      );
+      await follow('a.brand');
+      await waitFor('!!document.querySelector("#workspace .paper-title")');
+      await keyboardReach('#workspace .paper-title');
+      await key('Enter', 'Enter', 13);
+      await shot(device + '-painting-workshop');
 
-    await go('about');
-    assert(
-      await evaluate(`(() => {
+      await go('about');
+      assert(
+        await evaluate(`(() => {
       const button = document.querySelector('.info-sidebar button[aria-current]');
       const s = getComputedStyle(button);
       return s.backgroundColor === 'rgba(0, 0, 0, 0)' && s.textDecorationLine.includes('underline')
         && s.textDecorationColor === 'rgb(217, 143, 6)'
         && parseFloat(getComputedStyle(document.querySelector('.info-copy p')).fontSize) >= 18;
     })()`),
-      'Information topics use an underline and readable body type',
-    );
+        'Information topics use an underline and readable body type',
+      );
 
-    await go('lab&page=1');
-    assert.equal(
-      await evaluate('document.querySelectorAll(".lab-card").length'),
-      width < 700 ? 1 : 2,
-      'Page URLs preserve a bounded set of ideas',
-    );
-    assert(
-      await evaluate(
-        `(()=>{const footer=document.querySelector('.lab-footer').getBoundingClientRect();return footer.top>=0 && footer.bottom<=innerHeight+1;})()`,
-      ),
-      'Idea Lab keeps paging controls visible',
-    );
-    assert(
-      await evaluate(`(() => {
+      await go('lab&page=1');
+      assert.equal(
+        await evaluate('document.querySelectorAll(".lab-card").length'),
+        width < 700 ? 1 : 2,
+        'Page URLs preserve a bounded set of ideas',
+      );
+      assert(
+        await evaluate(
+          `(()=>{const footer=document.querySelector('.lab-footer').getBoundingClientRect();return footer.top>=0 && footer.bottom<=innerHeight+1;})()`,
+        ),
+        'Idea Lab keeps paging controls visible',
+      );
+      assert(
+        await evaluate(`(() => {
       const gutter = parseFloat(getComputedStyle(document.body).getPropertyValue('--editorial-gutter'));
       return ['.lab-heading h1', '#idea-search', '.lab-card h2'].every(selector => Math.abs(document.querySelector(selector).getBoundingClientRect().left - gutter) < 1);
     })()`),
-      'Lab title, search, and ideas have the same left edge',
-    );
-    assert(
-      await evaluate(`(() => {
+        'Lab title, search, and ideas have the same left edge',
+      );
+      assert(
+        await evaluate(`(() => {
         const items = [...document.querySelectorAll('.lab-card')];
         const rects = items.map(el => el.getBoundingClientRect());
         return items.every(el => {
@@ -113,17 +129,18 @@ module.exports = async ({
           : rects.length===1)
           && document.documentElement.scrollWidth <= innerWidth;
       })()`),
-      'Idea starters use available columns and keep Explore next to each description',
-    );
-    if (width === 1920) {
-      assert(
-        await evaluate(
-          `([...document.querySelectorAll('.lab-card .lab-button')].filter(el => el.getBoundingClientRect().bottom <= innerHeight).length === 2)`,
-        ),
-        'Full-screen Idea Lab shows both complete idea actions',
+        'Idea starters use available columns and keep Explore next to each description',
       );
+      if (width === 1920) {
+        assert(
+          await evaluate(
+            `([...document.querySelectorAll('.lab-card .lab-button')].filter(el => el.getBoundingClientRect().bottom <= innerHeight).length === 2)`,
+          ),
+          'Full-screen Idea Lab shows both complete idea actions',
+        );
+      }
+      await shot(device + '-lab-hero');
     }
-    await shot(device + '-lab-hero');
 
     await evaluate(`(async () => {
       const { freshWorkspace, saveWorkspace } = await import('/src/features/workspace/storage.js');
@@ -144,11 +161,10 @@ module.exports = async ({
     const libraryLayout = await evaluate(`(() => {
       const entries = [...document.querySelectorAll('.guide-entry')];
       const rects = entries.map(el => el.getBoundingClientRect());
-      const intro = document.querySelector('.guide-library-intro').getBoundingClientRect();
-      const heading = document.querySelector('.info-heading').getBoundingClientRect();
+      const intro = document.querySelector('.notebook-art').getBoundingClientRect();
+      const heading = document.querySelector('.guide-heading').getBoundingClientRect();
       return {
         entries: rects.map(r => r.toJSON()), intro: intro.toJSON(), heading: heading.toJSON(),
-        headingStyle: {display: getComputedStyle(document.querySelector('.info-heading')).display, columns: getComputedStyle(document.querySelector('.info-heading')).gridTemplateColumns},
         nearby: entries.every(el => {
           const copy = el.querySelector('.guide-entry-copy').getBoundingClientRect();
           const actions = el.querySelector('.guide-entry-actions').getBoundingClientRect();
@@ -164,23 +180,37 @@ module.exports = async ({
       'Each saved design keeps its actions beside the content with full touch targets: ' +
         JSON.stringify(libraryLayout),
     );
-    if (width >= 1000) {
-      assert(
-        Math.abs(libraryLayout.entries[0].top - libraryLayout.entries[1].top) < 1 &&
-          libraryLayout.entries[1].left > libraryLayout.entries[0].right &&
-          Math.abs(libraryLayout.intro.left - libraryLayout.entries[1].left) < 1 &&
-          libraryLayout.heading.height <= 200,
-        'Wide library uses two aligned columns and one compact heading row: ' +
-          JSON.stringify(libraryLayout),
-      );
-    } else {
-      assert(
-        libraryLayout.entries[1].top > libraryLayout.entries[0].bottom,
-        'Compact library stacks complete saved-design groups',
-      );
-    }
+    assert(libraryLayout.entries[1].top >= libraryLayout.entries[0].bottom - 1);
+    assert(
+      width > 800
+        ? libraryLayout.intro.right <= libraryLayout.heading.left
+        : libraryLayout.intro.bottom <= libraryLayout.heading.top,
+    );
     await accessibleScreen(device + ' guide library');
     await shot(device + '-guide-library');
+    if (device === 'desktop') {
+      await send('Input.dispatchMouseEvent', {type:'mouseMoved', x:235, y:355});
+      await waitFor("document.querySelector('.notebook-art canvas').getContext('2d').getImageData(235,291,1,1).data[3] > 0");
+      await shot('guide-ripple');
+    }
+    await evaluate("document.querySelector('.notebook-art').click()");
+    await waitFor(`(() => {
+      const canvas=document.querySelector('.notebook-art canvas');
+      return canvas.getContext('2d').getImageData(canvas.width/2,canvas.height/2,1,1).data[3]>240;
+    })()`);
+    if (device === 'desktop') await shot('guide-relief');
+    await evaluate("document.querySelector('.notebook-art').click()");
+    await evaluate("document.querySelector('#guide-tab-completed').click()");
+    await waitFor("!!document.querySelector('[data-show-all]')");
+    await evaluate("document.querySelector('[data-show-all]').click()");
+    assert(
+      await evaluate(`(() => {
+      const back=document.querySelector('.guide-return');
+      return !document.querySelector('#site-menu-toggle') && back.search === '?view=home' &&
+        back.getBoundingClientRect().right <= innerWidth && back.offsetHeight >= 44;
+    })()`),
+      'Course Guide has a direct return link that fits the header',
+    );
     await follow('[data-guide-index="0"]');
     await waitFor('!!document.querySelector("iframe[data-ready]")');
     await key('Escape', 'Escape', 27);
@@ -214,6 +244,35 @@ module.exports = async ({
       await evaluate(
         `localStorage.setItem('promptcraft_assignment_workspace_v1', ${JSON.stringify(JSON.parse(librarySave).promptcraft_assignment_workspace_v1)})`,
       );
+    }
+    if (process.argv.includes('--guide-only')) {
+      await evaluate(`(async()=>{
+        const {renderGuideLibrary}=await import('/src/features/entry/guide-screen.js');
+        const {freshWorkspace}=await import('/src/features/workspace/storage.js');
+        const entries=['Making peer feedback meaningful','Comparing community priorities','Designing an accessible discussion','Evaluating claims','Group projects','Sharing field notes'].map((title,i)=>{
+          const state=freshWorkspace();
+          state.workspace.assignmentTitle=title;
+          state.teacher.subject=i%2?'Introduction to Psychology':'Business Communication';
+          state.finalCheck.approved=i%3===1;
+          return {path:i%2?'workspace':'play',title:i%2?'Workshop':'Guided scenario',state};
+        });
+        renderGuideLibrary(document.querySelector('#app'),entries);
+      })()`);
+      await shot(device + '-six-assignments');
+      await evaluate("document.querySelector('#guide-tab-progress').focus()");
+      await key('ArrowRight', 'ArrowRight', 39);
+      assert.equal(
+        await evaluate("document.querySelectorAll('.guide-entry:not([hidden])').length"),
+        2,
+      );
+      await evaluate("document.querySelector('#guide-tab-progress').click()");
+      assert.equal(
+        await evaluate("document.querySelectorAll('.guide-entry:not([hidden])').length"),
+        4,
+      );
+      await follow('.guide-return');
+      await waitFor('!!document.querySelector("#guide .paper-title")');
+      continue;
     }
     await go('workspace&build=draft&mockBabbage=1');
     await waitFor('!!document.querySelector("#revision")');

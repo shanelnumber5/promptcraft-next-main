@@ -87,6 +87,12 @@ if (view === 'play') {
 } else {
   if (references) references.hidden = true;
   if (view === 'guide') {
+    const back = document.createElement('a');
+    back.className = 'guide-return';
+    back.href = '?view=home';
+    back.innerHTML =
+      '<span aria-hidden="true">← </span><span class="guide-return-prefix">Back to </span>Main menu';
+    document.querySelector('.header-actions').replaceChildren(back);
     const { mountCourseGuide } = await import('../features/entry/guide-screen.js');
     mountCourseGuide(app);
   } else if (infoPages.some(([id]) => id === view) || view === 'home') {

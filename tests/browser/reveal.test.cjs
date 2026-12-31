@@ -30,12 +30,34 @@ exports.measure = async ({ send, evaluate, waitFor, shot }) => {
     const name = guide ? 'guide' : 'menu';
     console.log(name, fps, 'FPS');
     await shot(name + '-ripples');
-    if (guide)
+    if (guide) {
+      assert.equal(await evaluate("document.querySelector('.info-art').dataset.relief"), 'assets/living-painting/info-relief.webp');
+      await evaluate("document.querySelector('#info-tab-play').click()");
       assert(
         await evaluate(
           "document.querySelector('.info-texture').getContext('2d').getImageData(0,0,400,500).data.some((v,i)=>i%4===3 && v>0)",
         ),
       );
+      assert.equal(await evaluate("document.querySelector('.info-art').textContent.trim()"), '');
+      await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+      await send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [{ x: 300, y: 300 }],
+      });
+      await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await waitFor("document.querySelector('.info-art').getAttribute('aria-pressed')==='true'");
+      await shot('play-relief');
+      await evaluate("document.querySelector('.info-art').focus()");
+      for (const type of ['keyDown', 'keyUp'])
+        await send('Input.dispatchKeyEvent', {
+          type,
+          key: 'Enter',
+          code: 'Enter',
+          windowsVirtualKeyCode: 13,
+          text: type === 'keyDown' ? '\r' : '',
+        });
+      await waitFor("document.querySelector('.info-art').getAttribute('aria-pressed')==='false'");
+    }
   }
 };
 if (require.main === module) {

@@ -45,12 +45,17 @@ export function mountPaintingSurface(art = null) {
   const controller = new AbortController();
   const { signal } = controller;
   const host = art || document;
-  const toggle = art ? art.querySelector('.info-white') : document.querySelector('.phone-reveal');
+  const toggle = art || document.querySelector('.phone-reveal');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)'),
     canvas = art ? art.querySelector('canvas') : document.querySelector('#water-scene'),
     ctx = canvas.getContext('2d'),
     colorImage = art ? art.querySelector('img') : document.querySelector('.color img');
+  const reliefSource = art?.dataset.relief;
   let whiteImage = document.querySelector('.white img');
+  if (reliefSource || !whiteImage) {
+    whiteImage = new Image();
+    whiteImage.src = reliefSource || 'assets/living-painting/relief.webp';
+  }
   const rippleScale = art ? 0.45 : 1;
   const mask = document.createElement('canvas'),
     maskCtx = mask.getContext('2d'),
@@ -219,9 +224,8 @@ export function mountPaintingSurface(art = null) {
       const rect = art?.getBoundingClientRect();
       tx = e.clientX - (rect?.left || 0);
       ty = e.clientY - (rect?.top || 0);
-      const interactive = art
-        ? e.target.closest('button')
-        : e.target.closest('a,button,textarea,dialog,.reading,.welcome,header');
+      const interactive =
+        !art && e.target.closest('a,button,textarea,dialog,.reading,.welcome,header');
       targetR = interactive ? 0 : Math.min(w * 0.31, 330) * rippleScale;
       if (
         !interactive &&
@@ -257,7 +261,7 @@ export function mountPaintingSurface(art = null) {
   addEventListener('resize', resize, { signal });
   reduced.addEventListener('change', draw, { signal });
   document.addEventListener('visibilitychange', draw, { signal });
-  toggle.onclick = (e) => {
+  toggle.onclick = () => {
     locked = !locked;
     if (art) {
       ripples = [];
@@ -266,21 +270,20 @@ export function mountPaintingSurface(art = null) {
     tx = w / 2;
     ty = h / 2;
     targetR = locked ? Math.hypot(w, h) : 0;
-    e.target.textContent = locked ? 'Show painting' : 'Reveal white';
-    e.target.setAttribute('aria-pressed', locked);
+    if (!art) toggle.textContent = locked ? 'Show painting' : 'Reveal white';
+    toggle.setAttribute('aria-pressed', locked);
     draw();
   };
   Promise.all([colorImage.decode(), whiteImage.decode()])
     .then(() => {
       if (signal.aborted) return;
-      if (art) whiteImage = makeRelief(colorImage, whiteImage);
+      if (art && !reliefSource) whiteImage = makeRelief(colorImage, whiteImage);
       ready = true;
       resize();
     })
     .catch(() => {
       if (art) {
-        toggle.hidden = true;
-        art.querySelector('.info-art-help').hidden = true;
+        art.disabled = true;
         return;
       }
       document.querySelectorAll('.world>.layer').forEach((n) => (n.style.display = 'block'));

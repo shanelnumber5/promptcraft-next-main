@@ -87,11 +87,9 @@ export function mountDropdowns(root = document) {
     if (panel.id === 'site-menu-panel') {
       const header = toggle.closest('.app-header');
       const top = Math.max(0, header.getBoundingClientRect().bottom);
-      panel.style.left =
-        Math.max(
-          0,
-          innerWidth - panel.getBoundingClientRect().width - (innerWidth > 700 ? 16 : 0),
-        ) + 'px';
+      const width = panel.getBoundingClientRect().width;
+      const right = toggle.getBoundingClientRect().right;
+      panel.style.left = Math.max(0, Math.min(right - width, innerWidth - width)) + 'px';
       panel.style.top = top + 'px';
       panel.style.height = 'auto';
       panel.style.maxHeight = Math.max(0, innerHeight - top - 16) + 'px';

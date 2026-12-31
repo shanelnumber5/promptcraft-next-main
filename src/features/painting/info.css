@@ -18,12 +18,6 @@ dialog.info-dialog > .close:focus-visible {
   grid-template-columns: minmax(0, 1fr) min(42vw, 600px);
   grid-template-rows: 1fr;
 }
-.info-art-help {
-  bottom: 32px;
-  left: 32px;
-  background: #f8f3e8eb;
-  font-size: 18px;
-}
 .info-copy {
   position: relative;
   isolation: isolate;
@@ -206,7 +200,6 @@ dialog.info-dialog > .close:focus-visible {
 .info-primary:focus-visible,
 .info-back:focus-visible,
 .info-tab:focus-visible,
-.info-white:focus-visible,
 .info-topics button:focus-visible {
   outline: 3px solid #257fac;
   outline-offset: 4px;
@@ -259,14 +252,6 @@ dialog.info-dialog > .close:focus-visible {
     color: #14234d;
     font-size: 18px;
     padding: 10px 12px;
-    min-height: 44px;
-  }
-  .info-white {
-    bottom: 20px;
-    font:
-      18px/1.3 Arial,
-      sans-serif;
-    padding: 10px 14px;
     min-height: 44px;
   }
   .info-tabs {

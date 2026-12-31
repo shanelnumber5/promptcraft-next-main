@@ -44,72 +44,11 @@ body[data-app-view='workspace'] #app .workspace-recovery h1 {
   margin-top: 0;
 }
 
-/* Keep each saved design and its actions together as the page grows. */
-body[data-app-view='guide'] #app .course-guide-shell .info-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-  height: auto;
-  margin: 0;
-  padding: clamp(24px, 3vw, 48px) var(--editorial-gutter);
-}
-body[data-app-view='guide'] #app .guide-library-intro {
-  padding: 0;
-  margin: 0;
-  max-width: 58ch;
-}
-body[data-app-view='guide'] #app .guide-library-intro h2 {
-  margin: 0 0 8px;
-  font-size: 28px;
-}
-body[data-app-view='guide'] #app .guide-library-intro p {
-  margin: 0;
-  font-size: 18px;
-  line-height: 1.5;
-  color: var(--reference-muted);
-}
-body[data-app-view='guide'] #app .guide-library {
-  display: block;
-  height: auto;
-  min-height: 0;
-  padding: 0 var(--editorial-gutter) 32px;
-}
-body[data-app-view='guide'] #app .guide-list,
 body[data-app-view='lab'] #app .lab-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 36px clamp(32px, 5vw, 80px);
-}
-body[data-app-view='guide'] #app .guide-list {
-  padding: 16px 0 32px;
-}
-body[data-app-view='guide'] #app .guide-entry {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 20px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-}
-body[data-app-view='guide'] #app .guide-entry-copy {
-  min-width: 0;
-}
-body[data-app-view='guide'] #app .guide-entry h3 {
-  margin: 0 0 12px;
-  font-size: clamp(28px, 2.5vw, 40px);
-}
-body[data-app-view='guide'] #app .guide-entry-copy p {
-  max-width: 65ch;
-  margin: 0;
-  color: var(--reference-muted);
-  font-size: 18px;
-  line-height: 1.5;
-}
-body[data-app-view='guide'] #app .guide-entry-copy .guide-entry-status {
-  padding: 0;
-  margin-bottom: 8px;
 }
 body[data-app-view='guide'] #app .guide-entry-actions {
   display: flex;
@@ -214,14 +153,9 @@ body[data-app-view='lab'] #app .lab-card .lab-button:is(:hover, :focus-visible) 
   background: var(--pc-brand-gold) !important;
 }
 @media (min-width: 1000px) {
-  body[data-app-view='guide'] #app .course-guide-shell .info-heading,
-  body[data-app-view='guide'] #app .guide-list:has(.guide-entry + .guide-entry),
   body[data-app-view='lab'] #app .lab-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: clamp(32px, 5vw, 80px);
-  }
-  body[data-app-view='guide'] #app .course-guide-shell .info-heading {
-    align-items: center;
   }
   body[data-app-view='lab'] #app .lab-heading {
     padding-block: clamp(24px, 3vw, 48px) !important;
